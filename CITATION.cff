@@ -7,6 +7,7 @@ authors:
     given-names: David
 date-released: 2026-12-09
 version: "1.0.0"
+doi: "10.5281/zenodo.25024188"
 repository-code: "https://github.com/davidtorcivia/bounded-tree-alpha-toughness"
 license:
   - CC-BY-4.0
@@ -38,4 +39,5 @@ preferred-citation:
       given-names: David
   year: 2026
   month: 12
-  url: "https://github.com/davidtorcivia/bounded-tree-alpha-toughness"
+  doi: "10.5281/zenodo.25024188"
+  url: "https://doi.org/10.5281/zenodo.25024188"

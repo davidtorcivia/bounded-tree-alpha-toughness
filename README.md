@@ -1,6 +1,10 @@
 # Core Routing, Absorption, and Hamilton Cycles in Tough Graphs
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25024188.svg)](https://doi.org/10.5281/zenodo.25024188)
+
 **Author:** David Torcivia *(with AI assistance from Gemini, Codex, and Claude)*
+
+**Archival DOI (Zenodo):** [10.5281/zenodo.25024188](https://doi.org/10.5281/zenodo.25024188) (`v1.0.0`: [10.5281/zenodo.25024189](https://doi.org/10.5281/zenodo.25024189))
 
 ## Main Results
 
