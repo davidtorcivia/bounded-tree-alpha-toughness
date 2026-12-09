@@ -1,0 +1,135 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{microtype}
+\usepackage{color}
+\definecolor{darkblue}{rgb}{0.0,0.0,0.55}
+\usepackage[colorlinks=true,citecolor=darkblue,linkcolor=darkblue,urlcolor=darkblue]{hyperref}
+
+\allowdisplaybreaks
+\raggedbottom
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem*{theorem*}{Theorem}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem*{remark*}{Remark}
+
+\newcommand{\treealpha}{\operatorname{tree\text{-}\alpha}}
+\newcommand{\tw}{\operatorname{tw}}
+\newcommand{\rk}{\operatorname{rk}}
+\newcommand{\topnode}{\operatorname{top}}
+\newcommand{\MST}{\operatorname{MST}}
+\newcommand{\OFF}{\mathrm{OFF}}
+\newcommand{\ON}{\mathrm{ON}}
+\newcommand{\COVER}{\mathrm{COVER}}
+
+\title[Hamiltonian Cycles in Tough Graphs of Bounded Tree-Independence Number]{Hamiltonian Cycles in Tough Graphs of Bounded Tree-Independence Number}
+
+\author{David Torcivia}
+
+\date{\today}
+
+\begin{document}
+
+\begin{abstract}
+We prove that for every real number $\beta \ge 1$, there exists an explicit polynomial threshold $g(\beta) = O(\lceil \beta \rceil^{16})$ such that every $g(\beta)$-tough graph $G$ on at least $3$ vertices with tree-independence number $\treealpha(G) \le \beta$ is Hamiltonian, and every $(g(\beta) + 1)$-tough such graph is Hamilton-connected. In particular, every $(g(\beta) + r/2)$-tough graph on at least $r + 3$ vertices with $\treealpha(G) \le \beta$ is $r$-Hamiltonian. This extends the chordal toughness theorem ($\beta = 1$) to the full bounded tree-independence hierarchy and yields polynomial toughness and connectivity thresholds for $(P_h, K_{1,d})$-free graphs and graphs of bounded maximum induced-tree order. The proof packs bag-contained $m$-connected cores without Ramsey blowup (leaving an exterior of treewidth $< 2\lceil\beta\rceil m$), combines a Kruskal ball-growing fractional core-tree packing with subcubic terminal-cut rounding, $T$-connector packing, bounded-treewidth path shortcutting, two-stage matroid rounding, and an arbitrary-depth alternating-comb parity toggle with flexible core absorption.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+In 1973, Chv\'atal~\cite{Chvatal1973} introduced the \emph{toughness} $\tau(G)$ of a non-complete graph $G$ as the minimum of $|S|/c(G - S)$ over all vertex cutsets $S \subseteq V(G)$ with $c(G - S) \ge 2$ (setting $\tau(K_n) := \infty$), and conjectured that there exists a universal constant $t_0$ such that every $t_0$-tough graph on at least $3$ vertices is Hamiltonian. Every Hamiltonian graph is trivially $1$-tough. Bauer, Broersma, and Veldman~\cite{BauerBroersmaVeldman2000} disproved the stronger conjecture that $2$-toughness suffices by constructing, for every $\varepsilon > 0$, non-Hamiltonian graphs of toughness exceeding $9/4 - \varepsilon$ (as well as non-Hamiltonian chordal graphs of toughness exceeding $7/4 - \varepsilon$). Despite substantial progress on restricted graph classes (see the survey~\cite{BauerBroersmaSchmeichel2006}), Chv\'atal's conjecture remains open in general.
+
+One of the most studied testbeds for the conjecture is the class of chordal graphs, which are precisely the graphs admitting a tree decomposition whose bags are cliques---equivalently, graphs of tree-independence number $1$. Chen, Jacobson, K\'ezdy, and Lehel~\cite{ChenJacobsonKezdyLehel1998} proved that every $18$-tough chordal graph is Hamiltonian, Kabela and Kaiser~\cite{KabelaKaiser2017} lowered this bound to $10$ (see also~\cite{BroersmaXiongYoshimoto2007} for $k$-trees), and Huang~\cite{Huang2026} proved via a hypergraph Hall theorem that every $5$-tough chordal graph is Hamilton-connected. In an orthogonal direction, Shan~\cite{Shan2026} recently established Chv\'atal's conjecture for dense almost-regular graphs.
+
+The \emph{tree-independence number} $\treealpha(G)$, introduced independently by Yolov~\cite{Yolov2018} and by Dallard, Milani\v{c}, and \v{S}torgel~\cite{DallardMilanicStorgel2024II}, is the minimum over all tree decompositions $(T, \{X_u\}_{u \in V(T)})$ of $G$ of $\max_{u \in V(T)} \alpha(G[X_u])$. It generalizes both chordal graphs ($\treealpha(G) = 1$, where every bag is a clique) and graphs of bounded independence number ($\treealpha(G) \le \alpha(G)$ via a single bag), and encompasses many rich hereditary classes such as $(P_h, K_{1,d})$-free graphs and graphs excluding large induced trees~\cite{DallardMilanicStorgel2024III,DallardEtAl2024IV}. Notably, the $(9/4 - \varepsilon)$-tough non-Hamiltonian graphs of Bauer, Broersma, and Veldman~\cite{BauerBroersmaVeldman2000} already occur at $\treealpha(G) = 2$, showing that the transition from $\beta = 1$ to $\beta = 2$ crosses the known lower-bound barrier for Chv\'atal's conjecture.
+
+\subsection{Main results}
+
+Our main result establishes Chv\'atal's toughness conjecture---together with a $+1$ upgrade to Hamilton-connectedness---across every fixed level of the tree-independence hierarchy, with an explicit polynomial threshold in $\lceil \beta \rceil$.
+
+\begin{theorem}[Main Theorem]\label{thm:main}
+For every real number $\beta \ge 1$, put $b := \lceil \beta \rceil$ and define
+\begin{equation}\label{eq:g-beta-closed}
+  g(\beta) \;:=\; 165{,}888{,}000\, w^4 + 72 \;=\; O\!\left(\lceil \beta \rceil^{16}\right),
+\end{equation}
+where $w := 240{,}000\, b(2b - 1)(2b + 2)(4b + 5)$. Then for every graph $G$ on $|V(G)| \ge 3$ vertices with $\treealpha(G) \le \beta$:
+\begin{enumerate}
+  \item if $\tau(G) \ge g(\beta)$, then $G$ is Hamiltonian;
+  \item if $\tau(G) \ge g(\beta) + 1$, then $G$ is Hamilton-connected.
+\end{enumerate}
+\end{theorem}
+
+The explicit formula~\eqref{eq:g-beta-closed} is chosen for algebraic simplicity to establish polynomial dependence on $\beta$, with no attempt to optimize the degree or leading constant; for instance, at $\beta = 1$ we have $g(1) \approx 9.2 \times 10^{35}$, compared with the chordal bounds $10$ of Kabela--Kaiser~\cite{KabelaKaiser2017} and $5$ of Huang~\cite{Huang2026}.
+
+Three immediate corollaries follow directly from Theorem~\ref{thm:main}. First, because deleting at most $r$ vertices preserves $\treealpha$ and reduces toughness by at most $r/2$, we obtain an $r$-Hamiltonicity and $r$-Hamilton-connectedness threshold.
+
+\begin{corollary}[$r$-Hamiltonicity]\label{cor:r-hamiltonian}
+For every real number $\beta \ge 1$ and every integer $r \ge 0$, every $(g(\beta) + r/2)$-tough graph $G$ on at least $r + 3$ vertices with $\treealpha(G) \le \beta$ is $r$-Hamiltonian, and every $(g(\beta) + r/2 + 1)$-tough such graph is $r$-Hamilton-connected (meaning $G - R$ is Hamilton-connected for every $R \subseteq V(G)$ with $|R| \le r$).
+\end{corollary}
+
+Second, Dallard, Krnc, Kwon, Milani\v{c}, Munaro, \v{S}torgel, and Wiederrecht~\cite[Theorem~1.5]{DallardEtAl2024IV} proved via Gy\'arf\'as-path decompositions that every $(P_h, K_{1,d})$-free graph satisfies $\treealpha(G) \le (d - 1)(h - 2)$. In Lemma~\ref{lem:gyarfas-tree-alpha}, we include a brief self-contained pivot-peeling proof of this bound that simultaneously establishes $\treealpha(G) \le \binom{t}{2}$ for every graph whose maximum induced-tree order is $t(G) \le t$. Together with $\tau(G) \ge \kappa(G)/(t - 1)$ (resp., $\kappa(G)/(d - 1)$), this yields depth-free polynomial connectivity and toughness thresholds for both classes.
+
+\begin{corollary}[Induced-tree connectivity threshold]\label{cor:induced-tree}
+Let $t \ge 2$ be an integer, and let $G$ be a graph on $|V(G)| \ge 3$ vertices containing no induced tree on more than $t$ vertices. If $\kappa(G) \ge (t - 1)\, g\bigl(\binom{t}{2}\bigr)$, then $G$ is Hamiltonian; if $\kappa(G) \ge (t - 1)\bigl(g\bigl(\binom{t}{2}\bigr) + 1\bigr)$, then $G$ is Hamilton-connected.
+\end{corollary}
+
+\begin{corollary}[$(P_h, K_{1,d})$-free graphs]\label{cor:Ph-K1d}
+Let $h \ge 3$ and $d \ge 2$ be integers, and let $G$ be a $(P_h, K_{1,d})$-free graph on $|V(G)| \ge 3$ vertices.
+\begin{enumerate}
+  \item If $\tau(G) \ge g\bigl((d - 1)(h - 2)\bigr)$---in particular, if $\kappa(G) \ge (d - 1)\, g\bigl((d - 1)(h - 2)\bigr)$---then $G$ is Hamiltonian.
+  \item If $\tau(G) \ge g\bigl((d - 1)(h - 2)\bigr) + 1$---in particular, if $\kappa(G) \ge (d - 1)\bigl(g\bigl((d - 1)(h - 2)\bigr) + 1\bigr)$---then $G$ is Hamilton-connected.
+\end{enumerate}
+\end{corollary}
+
+\begin{remark*}[No bounded-treewidth corollary]
+Every non-complete graph $G$ of treewidth at most $k$ is $k$-degenerate, so $\delta(G) \le k$ and $\tau(G) \le k/2 < g(k + 1)$. Hence bounded treewidth does not produce a nontrivial toughness corollary of Theorem~\ref{thm:main}; rather, bounded treewidth enters strictly internally in our proof on the residual exterior $G[E]$ after packing $m$-connected cores.
+\end{remark*}
+
+\subsection{External dependencies and proof roadmap}
+
+We separate the standard published results invoked as black boxes from the self-contained lemmas proved in this paper. Our argument invokes four published theorems:
+\begin{enumerate}
+  \item \textbf{Chv\'atal--Erd\H{o}s Theorem}~\cite{ChvatalErdos1972}: every graph $H$ with $\kappa(H) \ge \alpha(H) + 1$ is Hamilton-connected (we include the short self-contained proof in Lemma~\ref{lem:chvatal-erdos-hc}).
+  \item \textbf{Hall's Marriage Theorem}~\cite{Hall1935}: the standard bipartite matching criterion.
+  \item \textbf{Farkas's Lemma}: finite-dimensional linear programming duality.
+  \item \textbf{DeVos--McDonald--Pivotto Theorem}~\cite[Theorem~1.6]{DeVosMcDonaldPivotto2016}: if every edge-cut separating a terminal set $Z$ in a finite multigraph $F$ has size at least $6k + 6$, then $F$ contains $k$ pairwise edge-disjoint $Z$-connectors (subgraphs, introduced by West and Wu~\cite{WestWu2012}, that can be turned into a connected graph with vertex set $Z$ by repeatedly splitting pairs of edges at nonterminals).
+\end{enumerate}
+In Section~\ref{sec:shortcut-matroid} we also use Edmonds's elementary fact~\cite{Edmonds1970} that the $k$-fold union $M_{\mathrm{graphic}}(K_N)^{\vee k}$ of graphic matroids is a matroid whose bases are edge-disjoint unions of $k$ spanning trees. The proof uses no Ramsey theory, no topological matching theorems, no spanning-tree polytope characterization, no splitting-off, and no probabilistic local lemma.
+
+The proof proceeds through six stages:
+
+\begin{itemize}
+  \item \textbf{Section~\ref{sec:prelims-and-cores} (Core Packing, Double Reserves, and Hall Pools):} Rather than packing cliques inside bags (which would incur exponential Ramsey bounds $R(m + 1, b + 1)$ on the residual bags), Lemma~\ref{lem:core-packing} extracts an inclusion-maximal packing of pairwise disjoint $m$-connected bag-contained cores $P_1, \dots, P_N$. Splitting any residual bag along cuts of size $< m$ terminates in at most $b$ pairwise anticomplete pieces of size $\le m$, giving exterior bag size $< 2bm = w$ without Ramsey blowup. Inside each core $P_i$, Lemma~\ref{lem:double-reserve} extracts $s = 4b + 4$ disjoint connected dominating sets (total size $\le B$) split into two candidate reserves $R_i^0, R_i^1$ of $2b + 2$ sets each. Lemma~\ref{lem:hall-pools} uses Hall's theorem on the acyclic exterior orientation $\vec{D}_E$ to assign each exterior vertex $x \in E$ a private out-neighbor pool $Q(x)$ of size $D$ (plus two private anchors $c_u, c_v$ for Hamilton-connectedness) while leaving one complete half $R_i \in \{R_i^0, R_i^1\}$ untouched in every core.
+
+  \item \textbf{Section~\ref{sec:fractional-packing} (Fractional Core-Tree Packing without $O(\log n)$ Loss):} Standard metric ball-growing arguments for multicommodity cuts incur a logarithmic loss $O(\log n)$ because regions are carved sequentially. Theorem~\ref{thm:fractional-packing} avoids any logarithmic factor via Farkas's lemma and Kruskal's minimum spanning tree identity $\MST(d) = 2\int_0^\infty (c(t) - 1)\,dt$: at every radius $t > 0$, all $c(t)$ open balls are simultaneously disjoint and anticomplete. Empty balls contribute at least $m$ core vertices each to the boundary $S(t) \cap C$ (with no dependence on $|P_a|$), while live balls invoke global $\tau$-toughness directly. This gives a universal fractional packing of core-to-core paths with core load $\le 8/m$ and exterior load $\le 2/\tau$.
+
+  \item \textbf{Section~\ref{sec:rounding} (Subcubic Rounding and $T$-Connector Lifting):} Lemma~\ref{lem:subcubic-rounding} gives a self-contained iterative laminar rounding proof producing a subgraph $F$ with terminal cut size $\ge R$ and nonterminal degrees $d_F(u) \le 3$. Theorem~\ref{thm:singleton-block-rounding} applies DeVos--McDonald--Pivotto~\cite[Theorem~1.6]{DeVosMcDonaldPivotto2016} on $F$ at $R = 6k + 6$: as in the subcubic setting of~\cite{WestWu2012,DeVosMcDonaldPivotto2016}, nonterminal degrees at most $3$ force each $Z$-connector to have degree $0$ or $2$ at every nonterminal, so edge-disjoint $Z$-connectors are automatically vertex-disjoint on all nonterminals. Sequential one-segment fundamental-cut trimming (updating the spanning tree after every path replacement) and single-core block lifting then yield $k$ globally vertex-disjoint core spanning trees. Splitting each physical core vertex into $a := \lceil 8M_K/m \rceil$ clones (Corollary~\ref{cor:core-clones}) breaks circularity between core connectivity $m$ and the tree count $K$: in Stage~1 below, sampling $J$ of $K$ trees multiplies $aB$ by $J/K$, cancelling $K$ so that $m = 120{,}000\,B$ depends only on $b$.
+
+  \item \textbf{Section~\ref{sec:shortcut-matroid} (Bounded-Treewidth Shortcutting and Decoupled Two-Stage Selection):} Lemma~\ref{lem:shortcutting} greedily shortcuts each of the $K$ preliminary core spanning trees so that every path hits each $Q(x) \cap E$ at most $L = 2w$ times; a tree-decomposition footprint invariant and an explicit root-top orientation on the rooted tree $T_E$ bound the resulting exterior vertex load by $D$. Following the matroid iterative-rounding framework of Kir\'aly, Lau, and Singh~\cite{KiralyLauSingh2012}, Lemma~\ref{lem:matroid-rounding} gives a short self-contained rounding bound with additive row error $2\Delta$ for weighted nonnegative constraints. Theorem~\ref{thm:two-stage} decouples exterior-rich and core-rich pools without $3$-matroid intersection: Stage~1 selects $J$ trees forming a subgraph $H$ respecting all exterior-rich pools and core port blocks; Theorem~\ref{thm:singleton-block-rounding} applied strictly inside $H$ recovers $q = 7$ globally vertex-disjoint core spanning trees $T_1, \dots, T_7$ inheriting the exterior-rich guarantee; and Stage~2 rounds any $q' \ge 5$ surviving trees (all $7$ for Hamiltonicity, or at least $5$ avoiding $\{c_u, c_v\}$ for Hamilton-connectedness) down to two globally vertex-disjoint core spanning trees $T_1^*, T_2^*$ leaving at least $2$ unused children in every $Q(x)$ ($x \in E$) and hitting each $R_i$ in at most $1$ vertex.
+
+  \item \textbf{Section~\ref{sec:comb-and-absorption} (Alternating-Comb Parity Toggle, Flexible Absorption, and Assembly of Theorem~\ref{thm:main}):} Unused Hall children organize all remaining exterior vertices into vertex-disjoint rooted binary trees. Lemmas~\ref{lem:binary-tree-toggle} and~\ref{lem:alternating-comb} build an arbitrary-length alternating-comb parity toggle along each path of $T_2^*$ whose exact core-endpoint symmetric difference is its two core endpoints. Toggling a unique subforest $F \subseteq T_2^*$ turns the baseline path system (which retains $T_1^*$ for global connectivity, and a single compulsory $u$-$v$ path $P_{uv}^*$ in the Hamilton-connectedness proof) into a connected even excursion multigraph leaving at least $2b + 1 \ge 2b$ untouched connected dominating sets in every core. Lemma~\ref{lem:flexible-absorption} closes the excursion system into a Hamilton cycle preserving every path intact via greedy endpoint merging, connected-dominating-set bridges, and Lemma~\ref{lem:chvatal-erdos-hc}.
+
+  \item \textbf{Section~\ref{sec:corollaries} (Corollaries and Concluding Remarks):} We prove Corollaries~\ref{cor:r-hamiltonian}, \ref{cor:induced-tree}, and~\ref{cor:Ph-K1d} (including the self-contained Gy\'arf\'as pivot-peeling proof of Lemma~\ref{lem:gyarfas-tree-alpha}) and conclude with open problems on sharper constants.
+\end{itemize}
+
+\input{sec_cores_and_hall}
+\input{sec_rounding}
+\input{sec_shortcut_matroid}
+\input{sec_comb_and_absorption}
+\input{sec_corollaries}
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}
