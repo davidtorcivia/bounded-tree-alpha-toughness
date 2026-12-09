@@ -10,7 +10,7 @@ A \emph{tree decomposition} of a graph $G$ is a pair $(T, \{X_u\}_{u \in V(T)})$
   \item for every edge $xy \in E(G)$, there exists $u \in V(T)$ with $\{x, y\} \subseteq X_u$;
   \item for every $v \in V(G)$, the set $T_v := \{u \in V(T) : v \in X_u\}$ induces a nonempty connected subtree of $T$.
 \end{enumerate}
-The \emph{width} of $(T, \{X_u\}_{u \in V(T)})$ is $\max_{u \in V(T)} (|X_u| - 1)$, and the \emph{treewidth} $\tw(G)$ of a nonempty graph $G$ is the minimum width over all tree decompositions of $G$~\cite{RobertsonSeymour1986,Diestel2025}. The \emph{independence number} of $(T, \{X_u\}_{u \in V(T)})$ is $\max_{u \in V(T)} \alpha(G[X_u])$, and the \emph{tree-independence number} $\treealpha(G)$ is the minimum independence number over all tree decompositions of $G$~\cite{Yolov2018,DallardMilanicStorgel2024II}. Restricting each bag $X_u$ to $X_u \setminus S$ yields a tree decomposition of $G - S$, so $\treealpha(G - S) \le \treealpha(G)$ for every $S \subseteq V(G)$. Because $\treealpha(G)$ is an integer, for any real number $\beta \ge 1$ the condition $\treealpha(G) \le \beta$ implies $\treealpha(G) \le b$ where $b := \lceil \beta \rceil \in \mathbb{Z}_{\ge 1}$.
+The \emph{width} of $(T, \{X_u\}_{u \in V(T)})$ is $\max_{u \in V(T)} (|X_u| - 1)$, and the \emph{treewidth} $\tw(G)$ of a nonempty graph $G$ is the minimum width over all tree decompositions of $G$~\cite{RobertsonSeymour1986,Diestel2025} (with the convention $\tw(\varnothing) := -1$). The \emph{independence number} of $(T, \{X_u\}_{u \in V(T)})$ is $\max_{u \in V(T)} \alpha(G[X_u])$, and the \emph{tree-independence number} $\treealpha(G)$ is the minimum independence number over all tree decompositions of $G$~\cite{Yolov2018,DallardMilanicStorgel2024II}. Restricting each bag $X_u$ to $X_u \setminus S$ yields a tree decomposition of $G - S$, so $\treealpha(G - S) \le \treealpha(G)$ for every $S \subseteq V(G)$. Because $\treealpha(G)$ is an integer, for any real number $\beta \ge 1$ the condition $\treealpha(G) \le \beta$ implies $\treealpha(G) \le b$ where $b := \lceil \beta \rceil \in \mathbb{Z}_{\ge 1}$.
 
 Following Chv\'atal~\cite{Chvatal1973}, the \emph{toughness} of a non-complete graph $G$ is
 \[
@@ -21,20 +21,20 @@ while $\tau(K_n) := \infty$. For a real number $t \ge 0$, a graph $G$ is \emph{$
 We record three elementary tools used throughout the paper.
 
 \begin{proposition}[Basic properties of toughness]\label{prop:toughness-basic}
-Let $G$ be a $t$-tough graph with $t > 0$.
+Let $G$ be a graph.
 \begin{enumerate}
-  \item If $G$ is non-complete, then $\delta(G) \ge \kappa(G) \ge 2t$.
-  \item For every integer $r \ge 0$ and every subset $R \subseteq V(G)$ with $|R| \le r$, the graph $G - R$ is $(t - r/2)$-tough.
+  \item If $G$ is non-complete, then $\delta(G) \ge \kappa(G) \ge 2\tau(G)$. In particular, if $G$ is $t$-tough with $t > 0$, then $G$ is connected and (when non-complete) $\delta(G) \ge \kappa(G) \ge 2t$.
+  \item For every real $t \ge 0$, every integer $r \ge 0$, and every subset $R \subseteq V(G)$ with $|R| \le r$, if $G$ is $t$-tough then $G - R$ is $\max\{0, t - r/2\}$-tough.
   \item If $G$ is $K_{1, d}$-free for an integer $d \ge 2$, then $\tau(G) \ge \kappa(G) / (d - 1)$.
 \end{enumerate}
 \end{proposition}
 
 \begin{proof}
-For~(1), if $G$ were disconnected then $S = \varnothing$ would satisfy $c(G - S) \ge 2$ and $|S| = 0 < 2t$, impossible. Since $G$ is connected and non-complete, it has a vertex cut $S$ of size $\kappa(G)$ with $c(G - S) \ge 2$, whence $\delta(G) \ge \kappa(G) = |S| \ge t \cdot c(G - S) \ge 2t$.
+For~(1), if $G$ is disconnected then $S = \varnothing$ satisfies $c(G - S) \ge 2$, so $\tau(G) = \kappa(G) = 0$ and $\delta(G) \ge \kappa(G) = 2\tau(G)$ holds. If $G$ is connected and non-complete, it has a vertex cut $S$ of size $\kappa(G)$ with $c(G - S) \ge 2$, whence $\delta(G) \ge \kappa(G) = |S| \ge \tau(G) \cdot c(G - S) \ge 2\tau(G)$. The second assertion follows immediately since any disconnected graph has $\tau(G) = 0$.
 
-For~(2), if $G - R$ is complete then $\tau(G - R) = \infty$. Otherwise, let $S \subseteq V(G) \setminus R$ satisfy $c((G - R) - S) \ge 2$. Putting $S' := S \cup R$, we have $c(G - S') = c((G - R) - S) \ge 2$, so $|S| + r \ge |S'| \ge t \cdot c(G - S')$. Dividing by $c((G - R) - S) \ge 2$ gives $|S| / c((G - R) - S) \ge t - r/2$.
+For~(2), if $G - R$ is complete (or empty) then $\tau(G - R) = \infty$. Otherwise, let $S \subseteq V(G) \setminus R$ satisfy $c((G - R) - S) \ge 2$. Clearly $|S| / c((G - R) - S) \ge 0$. Putting $S' := S \cup R$, we have $c(G - S') = c((G - R) - S) \ge 2$, so $|S| + r \ge |S'| \ge t \cdot c(G - S')$. Dividing by $c((G - R) - S) \ge 2$ gives $|S| / c((G - R) - S) \ge \max\{0, t - r/2\}$.
 
-For~(3), if $G$ is complete the bound is vacuous. Otherwise let $S \subseteq V(G)$ satisfy $c(G - S) \ge 2$. Every connected component $K$ of $G - S$ has neighborhood $N_G(K) \subseteq S$ separating $K$ from the remaining components, so $|N_G(K)| \ge \kappa(G)$. Conversely, every vertex $s \in S$ has neighbors in at most $d - 1$ components of $G - S$, since choosing one neighbor per component yields an induced star centered at $s$. Counting pairs $(s, K)$ with $s \in N_G(K)$ yields $\kappa(G) \cdot c(G - S) \le (d - 1)|S|$, proving $\tau(G) \ge \kappa(G)/(d - 1)$.
+For~(3), if $G$ is complete the bound is vacuous, and if $G$ is disconnected then $\kappa(G) = \tau(G) = 0$. Otherwise let $S \subseteq V(G)$ satisfy $c(G - S) \ge 2$. Every connected component $K$ of $G - S$ has neighborhood $N_G(K) \subseteq S$ separating $K$ from the remaining components, so $|N_G(K)| \ge \kappa(G)$. Conversely, every vertex $s \in S$ has neighbors in at most $d - 1$ components of $G - S$, since choosing one neighbor per component yields an induced star centered at $s$. Counting pairs $(s, K)$ with $s \in N_G(K)$ yields $\kappa(G) \cdot c(G - S) \le (d - 1)|S|$, proving $\tau(G) \ge \kappa(G)/(d - 1)$.
 \end{proof}
 
 \begin{lemma}[Degeneracy and acyclic orientation from bounded bags]\label{lem:tw-degeneracy}
@@ -44,21 +44,21 @@ Let $w \ge 1$ be an integer, and suppose a graph $H$ admits a tree decomposition
 \begin{proof}
 The bound $\tw(H) \le w - 1$ holds by definition. Let $H'$ be any nonempty induced subgraph of $H$. Restricting each bag to $V(H')$ yields a tree decomposition of $H'$ with all bags of size at most $w$; choose such a decomposition $(T', \{Y_u\}_{u \in V(T')})$ minimizing $|V(T')|$. If $|V(T')| = 1$, every vertex of $H'$ has degree at most $|V(H')| - 1 \le w - 1$. Otherwise let $u$ be a leaf of $T'$ with unique neighbor $u'$. By minimality of $|V(T')|$, we cannot have $Y_u \subseteq Y_{u'}$ (else deleting $u$ leaves a valid decomposition), so there exists $v \in Y_u \setminus Y_{u'}$. Since $T'_v$ is connected and avoids $u'$, we have $T'_v = \{u\}$, and hence $N_{H'}(v) \subseteq Y_u \setminus \{v\}$ has size at most $w - 1$.
 
-Thus $H$ is $(w - 1)$-degenerate. Repeatedly deleting a vertex of degree at most $w - 1$ in the remaining graph produces an ordering $v_1, \dots, v_n$ of $V(H)$ such that each $v_j$ has at most $w - 1$ neighbors in $\{v_1, \dots, v_{j-1}\}$. Greedy coloring in the order $v_1, \dots, v_n$ gives a proper $w$-coloring of $H$, and orienting every edge $v_i v_j \in E(H)$ with $i < j$ as $(v_i, v_j)$ gives an acyclic orientation $\vec{D}_H$ of maximum in-degree at most $w - 1$.
+Thus $H$ is $(w - 1)$-degenerate. Repeatedly deleting a vertex of degree at most $w - 1$ in the remaining graph and listing the vertices in reverse deletion order produces an ordering $v_1, \dots, v_n$ of $V(H)$ such that each $v_j$ has at most $w - 1$ neighbors in $\{v_1, \dots, v_{j-1}\}$. Greedy coloring in the order $v_1, \dots, v_n$ gives a proper $w$-coloring of $H$, and orienting every edge $v_i v_j \in E(H)$ with $i < j$ as $(v_i, v_j)$ gives an acyclic orientation $\vec{D}_H$ of maximum in-degree at most $w - 1$.
 \end{proof}
 
 We also record the Hamilton-connectedness form of the Chv\'atal--Erd\H{o}s theorem~\cite{ChvatalErdos1972} with a short self-contained proof.
 
 \begin{lemma}[Hamilton-connectedness via Chv\'atal--Erd\H{o}s]\label{lem:chvatal-erdos-hc}
-Every graph $H$ with $\kappa(H) \ge \alpha(H) + 1$ is Hamilton-connected. In particular, every such graph on at least $3$ vertices is Hamiltonian.
+Every nonempty graph $H$ with $\kappa(H) \ge \alpha(H) + 1$ is Hamilton-connected. In particular, every such graph on at least $3$ vertices is Hamiltonian.
 \end{lemma}
 
 \begin{proof}
 Put $s := \alpha(H) \ge 1$, so $\kappa(H) \ge s + 1 \ge 2$ and $H$ is connected. Let $u, v \in V(H)$ be distinct vertices, and let $P = (x_0, x_1, \dots, x_r)$ be a longest $u$-$v$ path in $H$, with $x_0 = u$ and $x_r = v$. Suppose for contradiction that $V(H) \setminus V(P) \ne \varnothing$, let $K$ be a connected component of $H - V(P)$, and set $A := N_H(K) \subseteq V(P)$.
 
-No two consecutive vertices $x_i, x_{i+1}$ of $P$ can both belong to $A$: otherwise, taking neighbors $y_1, y_2 \in V(K)$ of $x_i, x_{i+1}$ and a path $Q$ between $y_1$ and $y_2$ in $K$, replacing $x_i x_{i+1}$ by $x_i y_1 Q y_2 x_{i+1}$ yields a strictly longer $u$-$v$ path. Since $r \ge 1$, at least one of $x_0, x_1$ lies outside $A$, so $V(P) \setminus A \ne \varnothing$. Hence $A$ separates $K$ from $V(P) \setminus A$, forcing $|A| \ge \kappa(H) \ge s + 1$.
+No two consecutive vertices $x_i, x_{i+1}$ of $P$ can both belong to $A$: otherwise, taking neighbors $y_1, y_2 \in V(K)$ of $x_i, x_{i+1}$ and a $y_1$-$y_2$ path $Q$ in $K$ (of length $0$ if $y_1 = y_2$), replacing $x_i x_{i+1}$ by $x_i y_1 Q y_2 x_{i+1}$ yields a strictly longer $u$-$v$ path. Since $r \ge 1$, at least one of $x_0, x_1$ lies outside $A$, so $V(P) \setminus A \ne \varnothing$. Hence $A$ separates $K$ from $V(P) \setminus A$, forcing $|A| \ge \kappa(H) \ge s + 1$.
 
-Set $A' := A \setminus \{v\}$, so $|A'| \ge s$, and let $S := \{x_{i+1} : x_i \in A'\}$. Pick any $w \in V(K)$. By non-consecutiveness, $S \cap A = \varnothing$, so $w$ is non-adjacent to every vertex in $S$. Moreover, $S$ is an independent set: if $x_{i+1} x_{j+1} \in E(H)$ for some $x_i, x_j \in A'$ with $i < j$, then taking neighbors $y_1, y_2 \in V(K)$ of $x_i, x_j$ and a $y_1$-$y_2$ path $Q$ in $K$, the walk
+Set $A' := A \setminus \{v\}$, so $|A'| \ge s$, and let $S := \{x_{i+1} : x_i \in A'\}$. Pick any $w \in V(K)$. By non-consecutiveness, $S \cap A = \varnothing$, so $w$ is non-adjacent to every vertex in $S$. Moreover, $S$ is an independent set: if $x_{i+1} x_{j+1} \in E(H)$ for some $x_i, x_j \in A'$ with $i < j$, then taking neighbors $y_1, y_2 \in V(K)$ of $x_i, x_j$ and a $y_1$-$y_2$ path $Q$ in $K$ (of length $0$ if $y_1 = y_2$), the walk
 \[
   x_0 \cdots x_i \, y_1 Q y_2 \, x_j x_{j-1} \cdots x_{i+1} \, x_{j+1} x_{j+2} \cdots x_r
 \]
@@ -87,7 +87,7 @@ The dependency graph is strictly acyclic:
 \[
   b \;\longrightarrow\; s \;\longrightarrow\; B \;\longrightarrow\; m \;\longrightarrow\; w \;\longrightarrow\; (L, D) \;\longrightarrow\; J \;\longrightarrow\; K \;\longrightarrow\; g(\beta).
 \]
-In particular, $m$ does \emph{not} depend on $w, L, D, J$, or $K$. As we verify in Section~\ref{sec:shortcut-matroid}, core-cloning splits each core vertex into $a := \lceil 8M_K / m \rceil$ clones, and Stage~1 sampling multiplies $aB$ by $J/K$, cancelling $K$ so that only the fixed ratio $B/m = 1/120{,}000$ remains. Since $B = \Theta(b^3)$ and $w = 2bm = \Theta(b^4)$, we have $g(\beta) = \Theta(w^4) = O(\lceil \beta \rceil^{16})$. These constants are chosen for algebraic transparency rather than numerical tightness; at $b = 1$, we have $B = 36$, $m = 4{,}320{,}000$, $w = 8{,}640{,}000$, and $g(1) \approx 9.2 \times 10^{35}$.
+In particular, $m$ does \emph{not} depend on $w, L, D, J$, or $K$. As we verify in Section~\ref{sec:shortcut-matroid}, core-cloning splits each core vertex into $a := \lceil 8M_K / m \rceil$ clones, and Stage~1 sampling multiplies $aB$ by $J/K$, cancelling $K$ so that only the fixed ratio $B/m = 1/120{,}000$ remains. Since $B = \Theta(b^3)$ and $w = 2bm = \Theta(b^4)$, we have $g(\beta) = \Theta(w^4) = O(\lceil \beta \rceil^{16})$ (cf.\ Remark~\ref{rem:real-poly}).
 
 For every $b \ge 1$, note that $B \ge 36$, $m \ge 4.32 \times 10^6$, $w \ge 8.64 \times 10^6$, $D = 40w^2 > 10^{15}$, $K = 2{,}304{,}000\,w^4 > 10^{34}$, and $B = m/120{,}000 \le w/240{,}000$. Table~\ref{tab:inequalities} collects all twelve parameter inequalities used across the paper, together with their one-line verifications valid for every integer $b \ge 1$ (writing $\Delta_1 := 2(w - 1)L + 2 = 4w^2 - 4w + 2$ and $a := \lceil 8M_K / m \rceil$).
 
@@ -95,7 +95,7 @@ For every $b \ge 1$, note that $B \ge 36$, $m \ge 4.32 \times 10^6$, $w \ge 8.64
 \centering
 \caption{Exact parameter inequalities valid for all $b = \lceil \beta \rceil \ge 1$.}\label{tab:inequalities}
 \small
-\begin{tabular}{@{}cl>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}p{6.5cm}@{}}
+\begin{tabular}{@{}c>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{4.25cm}>{\raggedright\arraybackslash}p{6.55cm}@{}}
 \toprule
 Label & Where used & Inequality & Verification for all $b \ge 1$ \\
 \midrule
@@ -103,21 +103,19 @@ Label & Where used & Inequality & Verification for all $b \ge 1$ \\
 (I2) & Lemma~\ref{lem:core-packing} & $2g(\beta) > w$ & $g(\beta) = 165{,}888{,}000\,w^4 + 72 > w$. \\[3pt]
 (I3) & Lemma~\ref{lem:hall-pools} & $g(\beta) \ge w - 1 + Bw(D + 2)$ & $B \le \frac{w}{240{,}000}$, so $w - 1 + Bw(40w^2 + 2) < w^4 < g(\beta)$. \\[3pt]
 (I4) & Theorem~\ref{thm:main}(2) & $2(g(\beta) + 1) - 1 \ge 2B$ & $g(\beta) > m > B$. \\[3pt]
-(I5) & Theorem~\ref{thm:fractional-packing} & $g(\beta) \ge m$ & $g(\beta) > w = 2bm \ge m$. \\[3pt]
+(I5) & Corollary~\ref{cor:core-clones} (via Theorem~\ref{thm:fractional-packing}) & $g(\beta) \ge m$ & $g(\beta) > w = 2bm \ge m$. \\[3pt]
 (I6) & Corollary~\ref{cor:core-clones} & $2M_K / g(\beta) \le 1$ & Exact equality $g(\beta) = 2M_K = 72(K + 1)$. \\[3pt]
 (I7) & Lemma~\ref{lem:shortcutting}(2) & $L > w - 1$ & $L = 2w > w - 1$. \\[3pt]
 (I8) & Lemma~\ref{lem:shortcutting}(3) & $(L + 2 - w)p \le (w - 1)D \Rightarrow p \le D - 1$ & $(w + 2)p \le (w - 1)D < (w + 2)D \Rightarrow p < D$. \\[3pt]
 (I9) & Theorem~\ref{thm:two-stage} Stage~1(a) & $\frac{J}{K}D^2 + 2\Delta_1 + (w - 1)L \le \frac{D}{2} - 2$ & $\frac{D}{4} + 5(w - 1)(2w) + 4 = \frac{D}{2} - (10w - 4) \le \frac{D}{2} - 2$. \\[3pt]
 (I10) & Theorem~\ref{thm:two-stage} Stage~1(b) & $D \cdot M_7 \le J$ & $288\,D \le 360\,D = J$. \\[3pt]
-(I11) & Theorem~\ref{thm:two-stage} Stage~1(c) & $\frac{J}{K}aB + 2\Delta_1 \le \frac{J}{M_7}$ & Multiply by $\frac{288}{J}$: $\frac{864}{1250}\bigl(1 + \frac{1}{K}\bigr) + \frac{288 B}{K} + \frac{288\cdot 2\Delta_1}{J} < \frac{3}{4} + \frac{4}{25} < 1$. \\[3pt]
+(I11) & Theorem~\ref{thm:two-stage} Stage~1(c) & $\frac{J}{K}aB + 2\Delta_1 \le \frac{J}{M_7}$ & Multiply by $\frac{288}{J}$: $\frac{432}{625}\bigl(1 + \frac{1}{K}\bigr) + \frac{288 B}{K} + \frac{288\cdot 2\Delta_1}{J} < \frac{3}{4} + \frac{4}{25} < 1$. \\[3pt]
 (I12) & Theorem~\ref{thm:two-stage} Stage~2 & $\frac{2}{q'}D + 4 \le \frac{D}{2} - 2$ ($q' \ge 5$) & $\frac{2}{5}D + 4 \le \frac{D}{2} - 2 \iff D \ge 60$. \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \subsection{Core packing and bounded exterior treewidth}
-
-A central reason our threshold remains polynomial in $b$---avoiding any Ramsey-type blowup---is that we pack $m$-connected bag-contained cores rather than cliques. Removing a maximal packing of cliques from a bag of independence number at most $b$ bounds only the clique number of the residual bag, which would force exponential Ramsey bounds $R(m + 1, b + 1)$ on the residual bag size. By contrast, repeatedly splitting a residual bag along separators of size at most $m - 1$ terminates in pairwise anticomplete pieces of size at most $m$; bounded independence number bounds the number of terminal pieces directly by $b$ and the number of cuts by $b - 1$, yielding a linear bag bound in $bm$.
 
 \begin{lemma}[Core Packing Lemma]\label{lem:core-packing}
 Let $b, m \ge 1$ be integers, let $G$ be a graph with a tree decomposition $(T, \{X_u\}_{u \in V(T)})$ satisfying $\alpha(G[X_u]) \le b$ for every $u \in V(T)$, and let $\mathcal{P} = \{P_1, \dots, P_N\}$ be an inclusion-maximal collection of pairwise vertex-disjoint subsets of $V(G)$ such that each $P_i$ is contained in a single bag $X_{u_i}$ and induces an $m$-connected subgraph $G[P_i]$. Set $C := \bigsqcup_{i=1}^N P_i$, $E := V(G) \setminus C$, and $w := 2bm$. Then:
@@ -127,7 +125,7 @@ Let $b, m \ge 1$ be integers, let $G$ be a graph with a tree decomposition $(T, 
   \[
     |B_u| \;\le\; (2b - 1)m - (b - 1) \;\le\; w - 1 \;<\; w.
   \]
-  \item The restricted tree decomposition $(T, \{B_u\}_{u \in V(T)})$ of $G[E]$ has all bags of size at most $w - 1$. Consequently, $\tw(G[E]) \le w - 2 < w - 1$, the graph $G[E]$ is $(w - 1)$-degenerate and $w$-colorable, and $G[E]$ admits an acyclic orientation $\vec{D}_E$ of maximum in-degree at most $w - 1$.
+  \item The restricted tree decomposition $(T, \{B_u\}_{u \in V(T)})$ of $G[E]$ has all bags of size at most $w - 1$. Consequently, $\tw(G[E]) \le w - 2 < w - 1$ (with $\tw(\varnothing) = -1$), the graph $G[E]$ is $(w - 1)$-degenerate and $w$-colorable, and $G[E]$ admits an acyclic orientation $\vec{D}_E$ of maximum in-degree at most $w - 1$.
   \item If $G$ is non-complete and $2\tau(G) > w - 1$ (in particular, if $2\tau(G) > w$), then $N \ge 1$.
 \end{enumerate}
 \end{lemma}
@@ -155,7 +153,7 @@ Let $b \ge 1$ be an integer. Every nonempty connected graph $H$ with $\alpha(H) 
 \end{lemma}
 
 \begin{proof}
-Pick an arbitrary vertex $v_1 \in V(H)$ and set $S_1 := \{v_1\}$ and $I_1 := \{v_1\}$. While $S_k$ does not dominate $H$, the set $V(H) \setminus N_H[S_k]$ is nonempty; since $H$ is connected, a shortest path from $S_k$ to $V(H) \setminus N_H[S_k]$ has length at least $2$, so there exist $v_{k+1} \in V(H) \setminus N_H[S_k]$ and a neighbor $u_k \in N_H(S_k) \cap N_H(v_{k+1})$. Set $S_{k+1} := S_k \cup \{u_k, v_{k+1}\}$ and $I_{k+1} := I_k \cup \{v_{k+1}\}$.
+Pick an arbitrary vertex $v_1 \in V(H)$ and set $S_1 := \{v_1\}$ and $I_1 := \{v_1\}$. While $S_k$ does not dominate $H$, the set $V(H) \setminus N_H[S_k]$ is nonempty; since $H$ is connected, a shortest path from $S_k$ to $V(H) \setminus N_H[S_k]$ has length exactly $2$, so there exist $v_{k+1} \in V(H) \setminus N_H[S_k]$ and a neighbor $u_k \in N_H(S_k) \cap N_H(v_{k+1})$. Set $S_{k+1} := S_k \cup \{u_k, v_{k+1}\}$ and $I_{k+1} := I_k \cup \{v_{k+1}\}$.
 
 Inductively, $H[S_k]$ is connected, $|S_k| = 2k - 1$, and $I_k = \{v_1, \dots, v_k\}$ is an independent set (since $v_{k+1} \notin N_H[S_k] \supseteq N_H[I_k]$). Hence the process stops at some $k \le \alpha(H) \le b$, yielding a connected dominating set $S = S_k$ of size $2k - 1 \le 2b - 1$.
 \end{proof}
@@ -194,7 +192,7 @@ and splitting into $R^0$ and $R^1$ completes the proof.
 
 \subsection{Hall out-neighbor pools}
 
-Given a core decomposition $V(G) = C \sqcup E$ with $C = \bigsqcup_{i=1}^N P_i$ and an acyclic orientation $\vec{D}_E$ of $G[E]$, extend $\vec{D}_E$ to a directed graph $\vec{D}$ on $V(G)$ by orienting every edge of $G$ between $E$ and $C$ from $E$ to $C$ (leaving edges inside $C$ unoriented). Then $\vec{D}$ is acyclic because $\vec{D}_E$ is acyclic and every vertex in $C$ has out-degree $0$ in $\vec{D}$. Write $N_{\vec{D}}^+(x)$ and $N_{\vec{D}}^-(x)$ for the out- and in-neighborhoods of $x$ in $\vec{D}$.
+Given a core decomposition $V(G) = C \sqcup E$ with $C = \bigsqcup_{i=1}^N P_i$ and an acyclic orientation $\vec{D}_E$ of $G[E]$, extend $\vec{D}_E$ to a directed graph $\vec{D}$ on $V(G)$ by orienting every edge of $G$ between $E$ and $C$ from $E$ to $C$ (leaving edges inside $C$ unoriented). Then $\vec{D}$ is acyclic because $\vec{D}_E$ is acyclic and every vertex in $C$ has out-degree $0$ in $\vec{D}$. Write $N_{\vec{D}}^+(x)$ and $N_{\vec{D}}^-(x)$ for the out- and in-neighborhoods of $x$ in $\vec{D}$, and for a subset $I \subseteq V(G)$ set $N_{\vec{D}}^{\pm}(I) := \bigcup_{x \in I} N_{\vec{D}}^{\pm}(x)$.
 
 \begin{lemma}[Hall $D$-Neighbor Pool Extraction]\label{lem:hall-pools}
 Let $G$ be a non-complete $\tau$-tough graph ($\tau > 0$) with $V(G) = C \sqcup E$ and $C = \bigsqcup_{i=1}^N P_i$ ($N \ge 1$). Suppose that:
@@ -219,7 +217,7 @@ Every slot $O \in \mathcal{O}$ satisfies $1 \le |O| \le B$. Form the bipartite g
 
 Let $X \subseteq E \cup \{u, v\}$ be any nonempty subset, and set $X_0 := X \cap E$.
 \begin{itemize}
-  \item \textit{Case 1: $X_0 \ne \varnothing$.} Since $G[E]$ is $w$-colorable, $X_0$ contains an independent set $I \subseteq X_0$ of size $|I| \ge |X_0| / w$. We claim $|N_G(I)| \ge \tau |I|$: if $|I| = 1$, then $|N_G(I)| \ge \delta(G) \ge 2\tau > \tau |I|$ by Proposition~\ref{prop:toughness-basic}(1); if $|I| \ge 2$, then $I$ consists of isolated vertices of $G - N_G(I)$, so $c(G - N_G(I)) \ge |I| \ge 2$ and $\tau$-toughness gives $|N_G(I)| \ge \tau |I|$. Every edge incident with $I$ is oriented in $\vec{D}$, and $|N_{\vec{D}}^-(x)| = |N_{\vec{D}_E}^-(x)| \le w - 1$ for every $x \in I$, so
+  \item \textit{Case 1: $X_0 \ne \varnothing$.} Since $G[E]$ is $w$-colorable, $X_0$ contains an independent set $I \subseteq X_0$ of size $|I| \ge |X_0| / w$. We claim $|N_G(I)| \ge \tau |I|$: if $|I| = 1$, then $|N_G(I)| \ge \delta(G) \ge 2\tau > \tau |I|$ by Proposition~\ref{prop:toughness-basic}(1); if $|I| \ge 2$, then $I$ consists of isolated vertices of $G - N_G(I)$, so $c(G - N_G(I)) \ge |I| \ge 2$ and $\tau$-toughness gives $|N_G(I)| \ge \tau |I|$. Because $I$ is an independent set and every edge incident with $I$ is oriented in $\vec{D}$, we have $N_G(I) = N_{\vec{D}}^+(I) \cup N_{\vec{D}}^-(I)$; since $|N_{\vec{D}}^-(x)| = |N_{\vec{D}_E}^-(x)| \le w - 1$ for every $x \in I$, it follows that
   \[
     |N_{\vec{D}}^+(I)| \;\ge\; |N_G(I)| - |N_{\vec{D}}^-(I)| \;\ge\; (\tau - w + 1)|I| \;\ge\; \frac{\tau - w + 1}{w}\,|X_0| \;\ge\; B(D + 2)|X_0|.
   \]
@@ -236,8 +234,6 @@ Given the child pools $\{Q(x) : x \in E\}$ from Lemma~\ref{lem:hall-pools}, we p
 
 
 \section{Universal Fractional Core-Tree Packing}\label{sec:fractional-packing}
-
-We now show that global toughness alone---with no assumption on tree-independence number---guarantees a fractional packing of arbitrary-length core-to-core paths crossing every partition of the cores with small vertex loads. Unlike sequential region-growing arguments for multicommodity cuts, which incur a logarithmic factor $O(\log n)$, Kruskal's integral identity $\MST(d) = 2\int_0^\infty (c(t) - 1)\,dt$ grows all $c(t)$ balls simultaneously at every radius $t > 0$, letting global toughness pay directly for $c(t) - 1$ at every $t$ without logarithmic loss and without depending on core sizes $|P_i|$ beyond the lower bound $|P_i| \ge m$.
 
 Let $G$ be a graph and let $P_1, \dots, P_N \subseteq V(G)$ ($N \ge 1$) be pairwise disjoint vertex sets, with $C := \bigsqcup_{i=1}^N P_i$ and $E := V(G) \setminus C$. A \emph{core-to-core path} is a simple path $P$ in $G$ whose two endpoints lie in distinct sets $P_a, P_b$ ($a \ne b$) and all of whose internal vertices lie in $E$ (in particular, a single edge between $P_a$ and $P_b$ is a core-to-core path of length $1$). Let $\mathcal{P}(G)$ (or simply $\mathcal{P}$) denote the family of all core-to-core paths in $G$. For any partition $\Pi$ of $[N]$ into $r(\Pi) := |\Pi|$ nonempty parts, write $a \sim_\Pi b$ if $a, b \in [N]$ lie in the same part of $\Pi$ (and $a \not\sim_\Pi b$ otherwise), and let $\mathcal{P}(\Pi) \subseteq \mathcal{P}$ be the set of core-to-core paths whose endpoints belong to cores in different parts of $\Pi$.
 
@@ -326,7 +322,9 @@ Let $\mathcal{K}_1, \dots, \mathcal{K}_{c(t)}$ be the connected components of $H
 \[
   B_j(t) \;:=\; \bigl\{\, v \in V(G) : \min_{a \in \mathcal{K}_j} d_a(v) < t \,\bigr\}.
 \]
-By~\eqref{eq:ball-tri}, if two vertices $u \in B_i(t)$ and $v \in B_j(t)$ ($i \ne j$) were equal or adjacent in $G$, then picking $a \in \mathcal{K}_i$ and $b \in \mathcal{K}_j$ with $d_a(u) < t$ and $d_b(v) < t$ would give $d(a, b) < 2t$, contradicting that $\mathcal{K}_i$ and $\mathcal{K}_j$ are distinct components of $H(t)$. Thus $B_1(t), \dots, B_{c(t)}(t)$ are pairwise disjoint and pairwise anticomplete in $G$. Moreover, every vertex of $B_j(t)$ satisfies $d^* < t$, so $B_j(t) \cap S(t) = \varnothing$. For any edge $uv \in E(G)$ with $u \in B_j(t)$ and $v \notin B_j(t)$, anticompleteness implies $v \notin \bigcup_{i=1}^{c(t)} B_i(t)$ and hence $d^*(v) \ge t$, while picking $a \in \mathcal{K}_j$ with $d_a(u) < t$ and applying~\eqref{eq:edge-lip} gives $d^*(v) \le d_a(v) \le d_a(u) + \tilde{\mu}(v) < t + \tilde{\mu}(v)$; thus $v \in S(t)$. Consequently, $N_G(B_j(t)) \subseteq S(t)$ for every $j \in [c(t)]$.
+By~\eqref{eq:ball-tri}, if two vertices $u \in B_i(t)$ and $v \in B_j(t)$ ($i \ne j$) were equal or adjacent in $G$, then picking $a \in \mathcal{K}_i$ and $b \in \mathcal{K}_j$ with $d_a(u) < t$ and $d_b(v) < t$ would give $d(a, b) < 2t$, contradicting that $\mathcal{K}_i$ and $\mathcal{K}_j$ are distinct components of $H(t)$. Thus $B_1(t), \dots, B_{c(t)}(t)$ are pairwise disjoint and pairwise anticomplete in $G$.
+
+Moreover, every vertex of $B_j(t)$ satisfies $d^* < t$, so $B_j(t) \cap S(t) = \varnothing$. For any edge $uv \in E(G)$ with $u \in B_j(t)$ and $v \notin B_j(t)$, anticompleteness implies $v \notin \bigcup_{i=1}^{c(t)} B_i(t)$ and hence $d^*(v) \ge t$, while picking $a \in \mathcal{K}_j$ with $d_a(u) < t$ and applying~\eqref{eq:edge-lip} gives $d^*(v) \le d_a(v) \le d_a(u) + \tilde{\mu}(v) < t + \tilde{\mu}(v)$; thus $v \in S(t)$. Consequently, $N_G(B_j(t)) \subseteq S(t)$ for every $j \in [c(t)]$.
 
 Partition $[c(t)]$ into the $r_{\mathrm{live}}(t)$ indices $j$ with $B_j(t) \ne \varnothing$ and the $r_{\mathrm{empty}}(t)$ indices $j$ with $B_j(t) = \varnothing$, so $r_{\mathrm{live}}(t) + r_{\mathrm{empty}}(t) = c(t)$.
 \begin{itemize}

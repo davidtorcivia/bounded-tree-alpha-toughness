@@ -1,7 +1,5 @@
 \section{Bounded-Treewidth Shortcutting and Two-Stage Matroid Rounding}\label{sec:shortcut-matroid}
 
-In this section we shortcut the $K$ preliminary core spanning trees $\mathcal{P}_{\mathrm{orig}}$ from Corollary~\ref{cor:core-clones} against the Hall pools $\{Q(x)\}$, bound the resulting exterior vertex load via a tree-decomposition footprint invariant and an explicit root-top orientation, and apply two decoupled rounds of elementary matroid basis rounding to extract $7$ globally vertex-disjoint trees $T_1, \dots, T_7$ and then two final trees $T_1^*, T_2^*$.
-
 \subsection{Bounded-treewidth path shortcutting}
 
 We first record a two-line tree-intersection principle used twice in this section. Given a rooted tree $T$ and any nonempty connected subtree $S \subseteq T$, write $\topnode(S)$ for the unique vertex of $S$ closest to the root of $T$. If two nonempty connected subtrees $S_1, S_2 \subseteq T$ intersect at a vertex $u \in V(S_1) \cap V(S_2)$, then both $\topnode(S_1)$ and $\topnode(S_2)$ are ancestors of $u$, so one is an ancestor of the other; the deeper one lies on the path from the shallower one to $u$, and therefore belongs to both $S_1$ and $S_2$. Thus:
@@ -12,7 +10,7 @@ We first record a two-line tree-intersection principle used twice in this sectio
 \begin{lemma}[Bounded-Treewidth Path Shortcutting]\label{lem:shortcutting}
 Assume the parameter chain~\eqref{eq:param-chain}. Let $(T_E, \{B_t\}_{t \in V(T_E)})$ be a tree decomposition of $G[E]$ with $|B_t| \le w - 1$ for every $t \in V(T_E)$, let $\{Q(x) : x \in E\}$ be pairwise disjoint subsets of $V(G)$ with $Q(x) \subseteq N_G(x)$ and $|Q(x)| = D$, and let $\mathcal{P}_{\mathrm{orig}}$ be the indexed family of $K(N - 1)$ core-to-core paths from Corollary~\ref{cor:core-clones} (whose exterior traces $\{V(P) \cap E : P \in \mathcal{P}_{\mathrm{orig}}\}$ are pairwise disjoint).
 
-Independently shorten each path $P_{\mathrm{orig}} \in \mathcal{P}_{\mathrm{orig}}$ by repeating the following step until no such vertex exists: if there is a vertex $x \in E$ with $|V(P) \cap Q(x) \cap E| > L = 2w$, let $y_{\mathrm{first}}$ and $y_{\mathrm{last}}$ be the first and last vertices of $V(P) \cap Q(x) \cap E$ along $P$, replace the subpath of $P$ between $y_{\mathrm{first}}$ and $y_{\mathrm{last}}$ by the length-$2$ path $y_{\mathrm{first}} x y_{\mathrm{last}}$, and erase any resulting cycle if $x$ already lay on $P$ to restore simplicity. Let $\mathcal{P}_{\mathrm{short}}$ denote the resulting indexed family of $K$ core spanning trees (with the same core endpoints as $\mathcal{P}_{\mathrm{orig}}$). For each $P_{\mathrm{orig}} \in \mathcal{P}_{\mathrm{orig}}$, define its original tree footprint and vertex shadow by
+Independently shorten each path $P_{\mathrm{orig}} \in \mathcal{P}_{\mathrm{orig}}$ by repeating the following step until no such vertex exists: if there is a vertex $x \in E$ with $|V(P) \cap Q(x) \cap E| > L$, let $y_{\mathrm{first}}$ and $y_{\mathrm{last}}$ be the first and last vertices of $V(P) \cap Q(x) \cap E$ along $P$, replace the subpath of $P$ between $y_{\mathrm{first}}$ and $y_{\mathrm{last}}$ by the length-$2$ path $y_{\mathrm{first}} x y_{\mathrm{last}}$, and erase any resulting cycle if $x$ already lay on $P$ to restore simplicity. Let $\mathcal{P}_{\mathrm{short}}$ denote the resulting indexed family of $K$ core spanning trees (with the same core endpoints as $\mathcal{P}_{\mathrm{orig}}$). For each $P_{\mathrm{orig}} \in \mathcal{P}_{\mathrm{orig}}$, define its original tree footprint and vertex shadow by
 \[
   T_P \;:=\; \bigcup_{v \in V(P_{\mathrm{orig}}) \cap E} T_v \;\subseteq\; T_E,
   \qquad
@@ -20,7 +18,7 @@ Independently shorten each path $P_{\mathrm{orig}} \in \mathcal{P}_{\mathrm{orig
 \]
 where $T_v := \{t \in V(T_E) : v \in B_t\}$. Then:
 \begin{enumerate}
-  \item Every shortcutting sequence terminates, preserving both core endpoints and keeping all internal vertices in $E$, and every $P \in \mathcal{P}_{\mathrm{short}}$ satisfies $|V(P) \cap Q(x) \cap E| \le L = 2w$ for all $x \in E$.
+  \item Every shortcutting sequence terminates, preserving both core endpoints and keeping all internal vertices in $E$, and every $P \in \mathcal{P}_{\mathrm{short}}$ satisfies $|V(P) \cap Q(x) \cap E| \le L$ for all $x \in E$.
   \item \emph{(Footprint Invariant)} At every stage of the shortcutting process (and in particular for the final path $P \in \mathcal{P}_{\mathrm{short}}$), we have $V(P) \cap E \subseteq A_P$.
   \item \emph{(Bounded Exterior Load)} Every exterior vertex $x \in E$ belongs to at most $D$ paths of $\mathcal{P}_{\mathrm{short}}$.
 \end{enumerate}
@@ -28,7 +26,7 @@ where $T_v := \{t \in V(T_E) : v \in B_t\}$. Then:
 
 \begin{proof}
 \smallskip\noindent\textit{Proof of~(1).}
-At each shortcutting step, the replaced subpath contains at least $L + 1 = 2w + 1 \ge 3$ vertices of $Q(x) \cap E$ (all strictly internal to $P$) and is replaced by $y_{\mathrm{first}} x y_{\mathrm{last}}$ (adding at most one new vertex $x \in E$ while removing at least $L - 1 \ge 2$ internal vertices), followed by loop erasure which can only decrease $|V(P)|$. Thus $|V(P)|$ strictly decreases at every step, the two core endpoints are untouched, all internal vertices stay in $E$, and termination guarantees $|V(P) \cap Q(x) \cap E| \le L$ for all $x \in E$.
+At each shortcutting step, the replaced subpath contains at least $L + 1 \ge 3$ vertices of $Q(x) \cap E$ (all strictly internal to $P$) and is replaced by $y_{\mathrm{first}} x y_{\mathrm{last}}$ (adding at most one new vertex $x \in E$ while removing at least $L - 1 \ge 2$ internal vertices), followed by loop erasure which can only decrease $|V(P)|$. Thus $|V(P)|$ strictly decreases at every step, the two core endpoints are untouched, all internal vertices stay in $E$, and termination guarantees $|V(P) \cap Q(x) \cap E| \le L$ for all $x \in E$.
 
 \smallskip\noindent\textit{Proof of~(2).}
 Fix $P_{\mathrm{orig}} \in \mathcal{P}_{\mathrm{orig}}$. If $V(P_{\mathrm{orig}}) \cap E = \varnothing$ (a length-$1$ core-to-core edge), then $T_P = \varnothing$, $A_P = \varnothing$, no shortcutting step ever applies, and $V(P) \cap E = \varnothing \subseteq A_P$ holds vacuously. Assume now that $V(P_{\mathrm{orig}}) \cap E \ne \varnothing$. Since $P_{\mathrm{orig}} - C$ is a connected path in $G[E]$, the union $T_P = \bigcup_{v \in V(P_{\mathrm{orig}}) \cap E} T_v$ is a nonempty connected subtree of $T_E$, and initially $V(P_{\mathrm{orig}}) \cap E \subseteq A_P$.
@@ -40,14 +38,14 @@ Suppose inductively that the current path $P$ satisfies $V(P) \cap E \subseteq A
 by~(I7), contradicting that the shortcutting condition $|V(P) \cap Q(x) \cap E| > L$ was triggered at $x$. Thus $x \in A_P$, preserving $V(P) \cap E \subseteq A_P$.
 
 \smallskip\noindent\textit{Proof of~(3).}
-Fix $x \in E$. Because the original exterior traces $\{V(P_{\mathrm{orig}}) \cap E : P_{\mathrm{orig}} \in \mathcal{P}_{\mathrm{orig}}\}$ are pairwise disjoint, at most one path $P_{\mathrm{orig}} \in \mathcal{P}_{\mathrm{orig}}$ contains $x$. Let $P_1, \dots, P_p$ be the remaining paths in $\mathcal{P}_{\mathrm{short}}$ that contain $x$ (so $x$ was added to each $P_j$ during some shortcutting step). At the moment $x$ was added to $P_j$, the current path satisfied $|V(P) \cap Q(x) \cap E| \ge L + 1$, so by~(2) we have $|A_{P_j} \cap Q(x) \cap E| \ge L + 1$ for every $j \in [p]$.
+Fix $x \in E$. Because the original exterior traces $\{V(P_{\mathrm{orig}}) \cap E : P_{\mathrm{orig}} \in \mathcal{P}_{\mathrm{orig}}\}$ are pairwise disjoint, at most one path $P_{\mathrm{orig}} \in \mathcal{P}_{\mathrm{orig}}$ contains $x$. Let $Q_1, \dots, Q_p$ be the remaining paths in $\mathcal{P}_{\mathrm{short}}$ that contain $x$ (so $x$ was added to each $Q_j$ during some shortcutting step). At the moment $x$ was added to $Q_j$, the current path satisfied $|V(P) \cap Q(x) \cap E| \ge L + 1$, so by~(2) we have $|A_{Q_j} \cap Q(x) \cap E| \ge L + 1$ for every $j \in [p]$.
 
-For each $j \in [p]$ and each $y \in A_{P_j} \cap Q(x) \cap E$, there exists $t \in V(T_{P_j})$ with $y \in B_t$, meaning $V(T_{P_j}) \cap V(T_y) \ne \varnothing$. Hence the number $M$ of pairs $(j, y) \in [p] \times (Q(x) \cap E)$ such that $T_{P_j}$ and $T_y$ intersect satisfies $M \ge (L + 1)p$.
+For each $j \in [p]$ and each $y \in A_{Q_j} \cap Q(x) \cap E$, there exists $t \in V(T_{Q_j})$ with $y \in B_t$, meaning $V(T_{Q_j}) \cap V(T_y) \ne \varnothing$. Hence the number $M$ of pairs $(j, y) \in [p] \times (Q(x) \cap E)$ such that $T_{Q_j}$ and $T_y$ intersect satisfies $M \ge (L + 1)p$.
 
-Root $T_E$ arbitrarily. By~\eqref{eq:root-top}, every intersecting pair $(T_{P_j}, T_y)$ satisfies either $\topnode(T_{P_j}) \in V(T_y)$ or $\topnode(T_y) \in V(T_{P_j})$.
+Root $T_E$ arbitrarily. By~\eqref{eq:root-top}, every intersecting pair $(T_{Q_j}, T_y)$ satisfies either $\topnode(T_{Q_j}) \in V(T_y)$ or $\topnode(T_y) \in V(T_{Q_j})$.
 \begin{itemize}
-  \item For each fixed $j \in [p]$, putting $t := \topnode(T_{P_j})$, every $y \in Q(x) \cap E$ with $t \in V(T_y)$ belongs to $B_t$, so there are at most $|B_t| \le w - 1$ such vertices $y$.
-  \item For each fixed $y \in Q(x) \cap E$, putting $t' := \topnode(T_y)$, every $j \in [p]$ with $t' \in V(T_{P_j})$ satisfies $V(P_{j,\mathrm{orig}}) \cap E \cap B_{t'} \ne \varnothing$. Because the original exterior traces $\{V(P_{j,\mathrm{orig}}) \cap E\}_{j=1}^p$ are pairwise disjoint, there are at most $|B_{t'}| \le w - 1$ such indices $j$.
+  \item For each fixed $j \in [p]$, putting $t := \topnode(T_{Q_j})$, every $y \in Q(x) \cap E$ with $t \in V(T_y)$ belongs to $B_t$, so there are at most $|B_t| \le w - 1$ such vertices $y$.
+  \item For each fixed $y \in Q(x) \cap E$, putting $t' := \topnode(T_y)$, every $j \in [p]$ with $t' \in V(T_{Q_j})$ satisfies $V(Q_{j,\mathrm{orig}}) \cap E \cap B_{t'} \ne \varnothing$. Because the original exterior traces $\{V(Q_{j,\mathrm{orig}}) \cap E\}_{j=1}^p$ are pairwise disjoint, there are at most $|B_{t'}| \le w - 1$ such indices $j$.
 \end{itemize}
 Summing over both orientations and using $|Q(x) \cap E| \le |Q(x)| = D$ gives
 \[
@@ -61,7 +59,7 @@ Rearranging yields $(L + 2 - w)p \le (w - 1)D$. By~(I8), this forces $p \le D - 
 Iterative rounding on matroid base polytopes with degree constraints was developed by Kir\'aly, Lau, and Singh~\cite{KiralyLauSingh2012}. We give a short self-contained proof directly handling arbitrary nonnegative weighted row constraints with additive error $2\Delta$.
 
 \begin{lemma}[Elementary Matroid Basis Rounding]\label{lem:matroid-rounding}
-Let $M = (S, \mathcal{I})$ be a finite matroid with rank function $\rk_M$, let $A \in \mathbb{R}_{\ge 0}^{R \times S}$ be a nonnegative matrix with column sums $\sum_{r \in R} A_{r, e} \le \Delta$ for every $e \in S$, and let $u \in \mathbb{R}^R$. Suppose $z \in \mathbb{R}_{\ge 0}^S$ satisfies
+Let $M = (S, \mathcal{I})$ be a finite matroid with rank function $\rk_M$, let $A \in \mathbb{R}_{\ge 0}^{R \times S}$ be a nonnegative matrix, let $\Delta \ge 0$ satisfy $\sum_{r \in R} A_{r, e} \le \Delta$ for every $e \in S$, and let $u \in \mathbb{R}^R$. Suppose $z \in \mathbb{R}_{\ge 0}^S$ satisfies
 \[
   z(X) \;\le\; \rk_M(X) \quad (\forall X \subseteq S),
   \qquad
@@ -118,14 +116,31 @@ While $S' \ne \varnothing$, let $z$ be an extreme point of $\mathcal{R}$ and dis
 Each iteration strictly decreases $|S'| + |R_{\mathrm{act}}|$, so the process terminates with the desired basis $Z \in \mathcal{B}(M)$.
 \end{proof}
 
-\begin{remark*}[$k$-fold graphic matroid union]
-In Theorem~\ref{thm:two-stage} we apply Lemma~\ref{lem:matroid-rounding} to the $k$-fold graphic matroid union $M_{\mathrm{graphic}}(K_N)^{\vee k}$ on a finite indexed collection $S$ of core-to-core paths (each carrying its core-pair $\{a(P), b(P)\} \in E(K_N)$): a subset $I \subseteq S$ is independent iff $I$ partitions into $k$ forests on $[N]$. By Edmonds's matroid union theorem~\cite{Edmonds1970}, this defines a matroid on $S$; whenever $S$ is a disjoint union of $r \ge k$ spanning trees on $[N]$, its rank is $k(N - 1)$, its bases are precisely disjoint unions of $k$ spanning trees on $[N]$, and the uniform vector $z \equiv k/r$ (the average of the indicator vectors of all $\binom{r}{k}$ choices of $k$ trees) lies in the base polytope: $z(X) \le \rk(X)$ for all $X \subseteq S$ and $z(S) = k(N - 1)$.
-\end{remark*}
+We next record a self-contained linear-algebra verification of the $k$-fold graphic matroid union (a special case of Edmonds's matroid union theorem~\cite{Edmonds1970}) on any finite multigraph.
+
+\begin{lemma}[$k$-fold graphic matroid union]\label{lem:k-forest-matroid}
+Let $N \ge 2$ and $k \ge 1$ be integers, and let $G_S = ([N], S)$ be a finite multigraph on $[N]$ with indexed edge set $S$. Then the family $\mathcal{I}_k := \{I \subseteq S : I \text{ partitions into } k \text{ forests in } G_S\}$ defines a matroid $M(G_S)^{\vee k} := (S, \mathcal{I}_k)$ on $S$. Moreover, whenever $S$ is a disjoint union of $r \ge k$ spanning trees of $G_S$, its rank is $k(N - 1)$, its bases are precisely the disjoint unions of $k$ spanning trees in $S$, and the uniform vector $z \equiv k/r$ satisfies $z(X) \le \rk(X)$ for all $X \subseteq S$ and $z(S) = k(N - 1)$.
+\end{lemma}
+
+\begin{proof}
+Fix an arbitrary orientation of each edge $e \in S$ with endpoints $a(e), b(e) \in [N]$, and let $b_e := \mathbf{e}_{a(e)} - \mathbf{e}_{b(e)} \in \mathbb{Q}^N$ be its signed incidence vector. A subset $F \subseteq S$ is a forest in $G_S$ if and only if $\{b_e : e \in F\}$ is linearly independent over $\mathbb{Q}$ (cycles give $\pm 1$ dependencies, while every nonempty forest has a leaf, ruling out nontrivial dependencies).
+
+Introduce algebraically independent indeterminates $\{t_{e, i} : e \in S,\; i \in [k]\}$ over $\mathbb{Q}$, and form the $(kN) \times |S|$ matrix $M$ over the rational function field $\mathbb{F} := \mathbb{Q}(\{t_{e, i}\})$ partitioned into $k$ horizontal blocks of $N$ rows each, whose $e$-th column stacks $t_{e, 1} b_e, \dots, t_{e, k} b_e$ vertically. We show that $I \subseteq S$ has linearly independent columns in $M$ over $\mathbb{F}$ if and only if $I \in \mathcal{I}_k$, whence $M(G_S)^{\vee k} = (S, \mathcal{I}_k)$ is a linear matroid.
+\begin{itemize}
+  \item[$(\Leftarrow)$] If $I = F_1 \sqcup \dots \sqcup F_k$ is a partition into $k$ forests, pick for each $i \in [k]$ a row subset $R_i \subseteq [N]$ of size $|F_i|$ with $(b_e)_{R_i, F_i}$ nonsingular. Taking rows $R_i$ in block $i$ ($1 \le i \le k$) and columns $I$ yields an $|I| \times |I|$ submatrix $A$ of $M$; specializing $t_{e, i} \mapsto \mathbf{1}_{e \in F_i}$ turns $A$ (with columns ordered as $F_1, \dots, F_k$) into a block-diagonal matrix with nonzero determinant $\prod_{i=1}^k \det\bigl((b_e)_{R_i, F_i}\bigr)$, so $\det(A) \ne 0$ in $\mathbb{F}$.
+  \item[$(\Rightarrow)$] Conversely, if $A$ is a nonsingular $|I| \times |I|$ submatrix of $M$ on columns $I$ selecting row subset $R_i \subseteq [N]$ in block $i$ ($\sum_{i=1}^k |R_i| = |I|$), generalized block Laplace expansion across the $k$ row blocks gives
+  \[
+    0 \;\ne\; \det(A) \;=\; \sum_{\substack{I = F_1 \sqcup \dots \sqcup F_k \\ |F_i| = |R_i|\;(\forall i)}} \varepsilon(F_1, \dots, F_k) \prod_{i=1}^k \det\bigl(A[R_i, F_i]\bigr),
+  \]
+  with signs $\varepsilon(F_1, \dots, F_k) \in \{\pm 1\}$. Thus some partition $I = F_1 \sqcup \dots \sqcup F_k$ has $\det(A[R_i, F_i]) = \bigl(\prod_{e \in F_i} t_{e, i}\bigr)\det\bigl((b_e)_{R_i, F_i}\bigr) \ne 0$ for every $i \in [k]$, forcing each $F_i$ to be a forest in $G_S$.
+\end{itemize}
+Finally, if $S = T_1 \sqcup \dots \sqcup T_r$ is a disjoint union of $r \ge k$ spanning trees, then every forest on $[N]$ has at most $N - 1$ edges while $T_1 \sqcup \dots \sqcup T_k \in \mathcal{I}_k$ has size $k(N - 1)$, so $\rk(S) = k(N - 1)$ and the bases are precisely the disjoint unions of $k$ spanning trees in $S$. Moreover, $z \equiv k/r$ is the average of the indicator vectors $\mathbf{1}_{I_A}$ over all $\binom{r}{k}$ bases $I_A := \bigsqcup_{j \in A} T_j$ ($A \in \binom{[r]}{k}$), each satisfying $|X \cap I_A| \le \rk(X)$ and $|I_A| = k(N - 1)$, whence $z(X) \le \rk(X)$ for all $X \subseteq S$ and $z(S) = k(N - 1)$.
+\end{proof}
 
 \subsection{Decoupled two-stage selection and \texorpdfstring{$7$}{7}-tree recovery}
 
 \begin{theorem}[Decoupled Two-Stage Selection and $7$-Tree Recovery]\label{thm:two-stage}
-Assume the parameter chain~\eqref{eq:param-chain}, with $G$, $N \ge 2$, tree decomposition $(T_E, \{B_t\})$ of $G[E]$ ($|B_t| \le w - 1$), reserves $R_i$ ($|R_i| \le B$), Hall pools $\{Q(x) : x \in E\}$ ($|Q(x)| = D$, avoiding $\bigcup_{i=1}^N R_i$), partition $E = E_{\mathrm{ext}} \sqcup E_{\mathrm{core}}$, and shortcutted trees $\mathcal{P}_{\mathrm{short}}$ from Lemma~\ref{lem:shortcutting}. Then:
+Assume the parameter chain~\eqref{eq:param-chain}, with $G$, $N \ge 2$, tree decomposition $(T_E, \{B_t\})$ of $G[E]$ ($|B_t| \le w - 1$), nonempty reserves $R_i \subseteq P_i$ ($|R_i| \le B$), Hall pools $\{Q(x) : x \in E\}$ ($|Q(x)| = D$, avoiding $\bigcup_{i=1}^N R_i$), partition $E = E_{\mathrm{ext}} \sqcup E_{\mathrm{core}}$, and shortcutted trees $\mathcal{P}_{\mathrm{short}}$ from Lemma~\ref{lem:shortcutting}. Then:
 \begin{enumerate}
   \item \emph{(Stage~1 and $7$-tree recovery)} $G$ contains $q = 7$ globally vertex-disjoint core spanning trees $T_1, \dots, T_7$ such that:
   \begin{enumerate}
@@ -156,7 +171,7 @@ Observe that if $y \in V(P) \cap Q(x) \cap E$ for some $P \in \mathcal{P}_{\math
 \]
 By the bag bounds above, every $P \in \mathcal{P}_{\mathrm{short}}$ has at most $2(w - 1)$ vertices $x \in E_{\mathrm{ext}}$ with $P \to x$, and every $x \in E_{\mathrm{ext}}$ has at most $w - 1$ paths $P \in \mathcal{P}_{\mathrm{short}}$ with $x \to P$.
 
-Consider the matroid $M_1 := M_{\mathrm{graphic}}(K_N)^{\vee J}$ on ground set $S_1 := \mathcal{P}_{\mathrm{short}}$ (as noted above~\cite{Edmonds1970}) with uniform vector $z \equiv J / K$. For each core $i \in [N]$, partition $P_i$ into single-core blocks $\mathcal{B}_i := \{R_i\} \cup \{\{v\} : v \in P_i \setminus R_i\}$, and put $\mathcal{B} := \bigsqcup_{i=1}^N \mathcal{B}_i$. Form the nonnegative matrix $A_1$ with columns indexed by $P \in S_1$ and two types of rows:
+Set $S_1 := \mathcal{P}_{\mathrm{short}}$, let $G_{S_1} := ([N], S_1)$ be the multigraph joining the two core endpoints of each path in $S_1$, and consider the matroid $M_1 := M(G_{S_1})^{\vee J}$ (Lemma~\ref{lem:k-forest-matroid}) with uniform vector $z \equiv J / K$. For each core $i \in [N]$, partition $P_i$ into single-core blocks $\mathcal{B}_i := \{R_i\} \cup \{\{v\} : v \in P_i \setminus R_i\}$, and put $\mathcal{B} := \bigsqcup_{i=1}^N \mathcal{B}_i$. Form the nonnegative matrix $A_1$ with columns indexed by $P \in S_1$ and two types of rows:
 \begin{itemize}
   \item for each $x \in E_{\mathrm{ext}}$, a row $r_x$ with $A_{r_x, P} := |V(P) \cap Q(x) \cap E|$ if $P \to x$, and $A_{r_x, P} := 0$ otherwise;
   \item for each block $B' \in \mathcal{B}$, a row $r_{B'}$ with $A_{r_{B'}, P} := |V(P) \cap B'| \in \{0, 1\}$.
@@ -168,7 +183,7 @@ By Lemma~\ref{lem:shortcutting}(1), every nonzero entry in an exterior-rich row 
 We bound the fractional row sums $u_r := (A_1 z)_r$ at $z \equiv J / K$:
 \begin{itemize}
   \item For $x \in E_{\mathrm{ext}}$, Lemma~\ref{lem:shortcutting}(3) gives at most $D$ paths of $S_1$ through each $y \in Q(x) \cap E$, and $|Q(x) \cap E| \le D$, so $\sum_{P \in S_1} A_{r_x, P} \le D^2$ and $u_{r_x} \le \frac{J}{K} D^2$.
-  \item For $B' \in \mathcal{B}$, Corollary~\ref{cor:core-clones}(2) and endpoint preservation in Lemma~\ref{lem:shortcutting}(1) imply that every core vertex lies in at most $a := \lceil 8M_K / m \rceil$ paths of $S_1$, while $|B'| \le B$; hence $\sum_{P \in S_1} A_{r_{B'}, P} \le aB$ and $u_{r_{B'}} \le \frac{J}{K} aB$.
+  \item For $B' \in \mathcal{B}$, Corollary~\ref{cor:core-clones}(2) and endpoint preservation in Lemma~\ref{lem:shortcutting}(1) imply that every core vertex lies in at most $a$ paths of $S_1$, while $|B'| \le B$; hence $\sum_{P \in S_1} A_{r_{B'}, P} \le aB$ and $u_{r_{B'}} \le \frac{J}{K} aB$.
 \end{itemize}
 
 Apply Lemma~\ref{lem:matroid-rounding} to $(M_1, A_1, u, z)$, obtaining a basis $Z_1 \subseteq S_1$ (a disjoint union of $J$ core spanning trees in $S_1$). Let $H := \bigcup_{P \in Z_1} P \subseteq G$ be the simple subgraph formed by the union of all paths in $Z_1$. We verify three bounds on $Z_1$ and $H$:
@@ -188,10 +203,10 @@ Apply Lemma~\ref{lem:matroid-rounding} to $(M_1, A_1, u, z)$, obtaining a basis 
 \end{enumerate}
 
 \smallskip\noindent\textit{$7$-Tree recovery strictly inside $H$.}
-Define a fractional weighting $\tilde{y} : \mathcal{P}(H) \to \mathbb{R}_{\ge 0}$ by setting $\tilde{y}_Q := \frac{M_7}{J}\,|\{P \in Z_1 : P = Q\}|$ for each simple core-to-core path $Q \in \mathcal{P}(H)$. Since $Z_1$ partitions into $J$ spanning trees on $[N]$, every partition $\Pi$ of $[N]$ has $\sum_{Q \in \mathcal{P}(\Pi)} \tilde{y}_Q \ge \frac{M_7}{J} \cdot J(r(\Pi) - 1) = M_7(r(\Pi) - 1)$. By~(b) and~(c), every $v \in E \cap V(H)$ has load $\le 1$ and every block $B' \in \mathcal{B}$ has load $\le 1$. Applying Theorem~\ref{thm:singleton-block-rounding} strictly inside the subgraph $H$ with $k = q = 7$ and blocks $\mathcal{B}_i$ produces $7$ globally vertex-disjoint core spanning trees $T_1, \dots, T_7$ in $H$ intersecting each $R_i$ in at most one vertex. Because $V(T_1 \cup \dots \cup T_7) \subseteq V(H)$, property~(a) automatically yields $|V(T_1 \cup \dots \cup T_7) \cap Q(x) \cap E| \le D/2 - 2$ for every $x \in E_{\mathrm{ext}}$. This proves~(1).
+Define the auxiliary graph $H_0 := \bigl(C \cup V(H),\, E(H)\bigr)$ by adjoining $C \setminus V(H)$ to $H$ as isolated vertices, so that $P_1, \dots, P_N \subseteq V(H_0)$, every block in $\mathcal{B}_i$ (in particular $R_i$) is nonempty, and $V(H_0) \setminus C = E \cap V(H)$. Define a fractional weighting $\tilde{y} : \mathcal{P}(H_0) \to \mathbb{R}_{\ge 0}$ by setting $\tilde{y}_Q := \frac{M_7}{J}\,|\{P \in Z_1 : P = Q\}|$ for each simple core-to-core path $Q \in \mathcal{P}(H_0)$. Since $Z_1$ partitions into $J$ spanning trees on $[N]$, every partition $\Pi$ of $[N]$ has $\sum_{Q \in \mathcal{P}(\Pi)} \tilde{y}_Q \ge \frac{M_7}{J} \cdot J(r(\Pi) - 1) = M_7(r(\Pi) - 1)$. By~(b) and~(c), every $v \in E \cap V(H)$ has load $\le 1$ and every block $B' \in \mathcal{B}$ has load $\le 1$. Applying Theorem~\ref{thm:singleton-block-rounding} to $H_0$ with $k = q = 7$ and blocks $\mathcal{B}_i$ produces $7$ globally vertex-disjoint core spanning trees $T_1, \dots, T_7$ in $H_0$ intersecting each $R_i$ in at most one vertex. Because every vertex of $C \setminus V(H)$ is isolated in $H_0$ and every core-to-core path has length at least $1$, all used vertices lie in $V(H)$, so $T_1, \dots, T_7$ lie strictly inside $H$; property~(a) therefore yields $|V(T_1 \cup \dots \cup T_7) \cap Q(x) \cap E| \le D/2 - 2$ for every $x \in E_{\mathrm{ext}}$. This proves~(1).
 
 \smallskip\noindent\textit{Stage 2: Rounding any $q' \ge 5$ trees to $T_1^*, T_2^*$.}
-Let $T'_1, \dots, T'_{q'}$ be any $q' \ge 5$ distinct trees among $\{T_1, \dots, T_7\}$, and set $S_2 := \bigsqcup_{j=1}^{q'} T'_j$. Apply Lemma~\ref{lem:matroid-rounding} to the matroid $M_2 := M_{\mathrm{graphic}}(K_N)^{\vee 2}$ on $S_2$ starting from the uniform vector $z \equiv 2 / q'$ (as above~\cite{Edmonds1970}). Form the matrix $A_2$ with one row $r_x$ per core-rich exterior vertex $x \in E_{\mathrm{core}}$ and entry $A_{r_x, P} := |V(P) \cap Q(x) \cap C|$. Because each path $P \in S_2$ has $2$ core endpoints and the sets $\{Q(x) \cap C : x \in E_{\mathrm{core}}\}$ are pairwise disjoint, every column sum of $A_2$ is at most $\Delta_2 := 2$. Moreover, because the $q'$ trees are globally vertex-disjoint, every vertex of $Q(x) \cap C$ lies in at most one path of $S_2$, so $\sum_{P \in S_2} A_{r_x, P} \le |Q(x) \cap C| \le D$ and $(A_2 z)_{r_x} \le \frac{2}{q'} D$.
+Let $T'_1, \dots, T'_{q'}$ be any $q' \ge 5$ distinct trees among $\{T_1, \dots, T_7\}$, set $S_2 := \bigsqcup_{j=1}^{q'} T'_j$, and let $G_{S_2} := ([N], S_2)$ be the corresponding multigraph on $[N]$. Apply Lemma~\ref{lem:matroid-rounding} to the matroid $M_2 := M(G_{S_2})^{\vee 2}$ (Lemma~\ref{lem:k-forest-matroid}) starting from the uniform vector $z \equiv 2 / q'$. Form the matrix $A_2$ with one row $r_x$ per core-rich exterior vertex $x \in E_{\mathrm{core}}$ and entry $A_{r_x, P} := |V(P) \cap Q(x) \cap C|$. Because each path $P \in S_2$ has $2$ core endpoints and the sets $\{Q(x) \cap C : x \in E_{\mathrm{core}}\}$ are pairwise disjoint, every column sum of $A_2$ is at most $\Delta_2 := 2$. Moreover, because the $q'$ trees are globally vertex-disjoint, every vertex of $Q(x) \cap C$ lies in at most one path of $S_2$, so $\sum_{P \in S_2} A_{r_x, P} \le |Q(x) \cap C| \le D$ and $(A_2 z)_{r_x} \le \frac{2}{q'} D$.
 
 Lemma~\ref{lem:matroid-rounding} produces a basis $Z_2 \subseteq S_2$ of $M_2$, which partitions into two spanning trees $T_1^*, T_2^* \subseteq S_2$ (globally vertex-disjoint since all paths in $S_2$ are globally vertex-disjoint) such that for every $x \in E_{\mathrm{core}}$,
 \[
