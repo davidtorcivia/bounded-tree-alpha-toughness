@@ -6,7 +6,7 @@ authors:
   - family-names: Torcivia
     given-names: David
 date-released: 2026-12-09
-version: "1.1.0"
+version: "1.1.1"
 doi: "10.5281/zenodo.25024188"
 repository-code: "https://github.com/davidtorcivia/bounded-tree-alpha-toughness"
 license:
