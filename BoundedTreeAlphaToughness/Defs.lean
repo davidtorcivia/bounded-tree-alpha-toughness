@@ -101,8 +101,8 @@ def HasTreewidthLt (G : SimpleGraph V) (w : ℕ) : Prop :=
 def IndepNumLe (G : SimpleGraph V) (b : ℕ) : Prop :=
   ∀ s : Finset V, G.IsIndepSet (s : Set V) → s.card ≤ b
 
-/-- Equivalence between `IndepNumLe` and Mathlib's `G.indepNum ≤ b`. -/
 omit [DecidableEq V] in
+/-- Equivalence between `IndepNumLe` and Mathlib's `G.indepNum ≤ b`. -/
 lemma indepNumLe_iff_indepNum_le (G : SimpleGraph V) (b : ℕ) :
     IndepNumLe G b ↔ G.indepNum ≤ b := by
   constructor
@@ -122,9 +122,9 @@ lemma indepNumLe_iff_indepNum_le (G : SimpleGraph V) (b : ℕ) :
       exact Finset.card_le_univ t
     exact le_trans (le_csSup hbdd hmem) h
 
+omit [Fintype V] in
 /-- Induced subgraph monotonicity of `HasTreeAlphaLe`: deleting vertices cannot increase
 tree-independence number. -/
-omit [Fintype V] in
 lemma HasTreeAlphaLe.induce {G : SimpleGraph V} {b : ℕ} (h : HasTreeAlphaLe G b)
     (P : Set V) [Fintype P] [DecidableEq P] :
     HasTreeAlphaLe (G.induce P) b := by
