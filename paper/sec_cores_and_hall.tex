@@ -1,0 +1,341 @@
+\section{Preliminaries}\label{sec:preliminaries}
+
+All graphs in this paper are finite, simple, and undirected unless explicitly described as multigraphs or directed graphs. For a graph $G$, we write $V(G)$ and $E(G)$ for its vertex and edge sets, $N_G(v)$ and $N_G[v] := N_G(v) \cup \{v\}$ for the open and closed neighborhoods of $v \in V(G)$, $d_G(v) := |N_G(v)|$ for its degree, $\delta(G)$ for its minimum degree, $\alpha(G)$ for its independence number, $\kappa(G)$ for its vertex connectivity, and $c(G)$ for its number of connected components. For $U \subseteq V(G)$, we write $G[U]$ for the subgraph induced by $U$ and $G - U := G[V(G) \setminus U]$; we abbreviate $N_G(U) := \bigl(\bigcup_{u \in U} N_G(u)\bigr) \setminus U$. Two disjoint vertex subsets $A, B \subseteq V(G)$ are \emph{anticomplete} if no edge of $G$ has one endpoint in $A$ and the other in $B$. For an integer $m \ge 1$, a graph $H$ is \emph{$m$-connected} if $|V(H)| > m$ and $H - S$ is connected for every $S \subseteq V(H)$ with $|S| < m$; in particular, every $m$-connected graph satisfies $\delta(H) \ge m$. For a positive integer $N$, we set $[N] := \{1, \dots, N\}$.
+
+\subsection*{Tree decompositions and tree-independence number}
+
+A \emph{tree decomposition} of a graph $G$ is a pair $(T, \{X_u\}_{u \in V(T)})$, where $T$ is a finite tree and each \emph{bag} $X_u$ is a subset of $V(G)$, such that:
+\begin{enumerate}
+  \item $\bigcup_{u \in V(T)} X_u = V(G)$;
+  \item for every edge $xy \in E(G)$, there exists $u \in V(T)$ with $\{x, y\} \subseteq X_u$;
+  \item for every $v \in V(G)$, the set $T_v := \{u \in V(T) : v \in X_u\}$ induces a connected (nonempty) subtree of $T$.
+\end{enumerate}
+The \emph{width} of $(T, \{X_u\}_{u \in V(T)})$ is $\max_{u \in V(T)} (|X_u| - 1)$, and the \emph{treewidth} $\operatorname{tw}(G)$ of a nonempty graph $G$ is the minimum width over all tree decompositions of $G$~\cite{RobertsonSeymour1986,Diestel2025}. The \emph{independence number} of $(T, \{X_u\}_{u \in V(T)})$ is $\max_{u \in V(T)} \alpha(G[X_u])$, and the \emph{tree-independence number} $\operatorname{tree\text{-}\alpha}(G)$ is the minimum independence number over all tree decompositions of $G$~\cite{Yolov2018,DallardMilanicStorgel2024II}. Restricting each bag $X_u$ to $X_u \setminus S$ yields a tree decomposition of $G - S$, so $\operatorname{tree\text{-}\alpha}(G - S) \le \operatorname{tree\text{-}\alpha}(G)$ for every $S \subseteq V(G)$. Because the independence number of every finite graph is an integer, $\operatorname{tree\text{-}\alpha}(G)$ is a nonnegative integer; in particular, for any real number $\beta \ge 1$, the bound $\operatorname{tree\text{-}\alpha}(G) \le \beta$ is equivalent to $\operatorname{tree\text{-}\alpha}(G) \le \lfloor \beta \rfloor$ (and hence also implies $\operatorname{tree\text{-}\alpha}(G) \le b$ for every integer $b \ge \lfloor \beta \rfloor$).
+
+\subsection*{Toughness, Hamiltonicity, and induced trees}
+
+Following Chv\'atal~\cite{Chvatal1973}, the \emph{toughness} of a non-complete graph $G$ is
+\[
+  \tau(G) \;:=\; \min\left\{\, \frac{|S|}{c(G - S)} \;:\; S \subseteq V(G),\; c(G - S) \ge 2 \,\right\},
+\]
+while $\tau(K_n) := \infty$. For a real number $t \ge 0$, a graph $G$ is \emph{$t$-tough} if $\tau(G) \ge t$, equivalently if $|S| \ge t \cdot c(G - S)$ for every $S \subseteq V(G)$ with $c(G - S) \ge 2$.
+
+A \emph{Hamilton cycle} in a graph $G$ is a spanning cycle (which requires $|V(G)| \ge 3$), and $G$ is \emph{Hamiltonian} if it contains a Hamilton cycle. A graph $G$ is \emph{Hamilton-connected} if every pair of distinct vertices of $G$ is joined by a spanning path. For an integer $r \ge 0$, a graph $G$ on at least $r + 3$ vertices is \emph{$r$-Hamiltonian} if $G - R$ is Hamiltonian for every subset $R \subseteq V(G)$ of size $|R| \le r$.
+
+The \emph{induced-tree number} $t(G)$ of a nonempty graph $G$ is the maximum order $|V(F)|$ of an induced subgraph $F$ of $G$ that is a tree. We record three elementary facts used throughout the paper.
+
+\begin{proposition}[Basic properties of toughness]\label{prop:toughness-basic}
+Let $G$ be a $t$-tough graph with $t > 0$.
+\begin{enumerate}
+  \item If $G$ is non-complete, then $\delta(G) \ge \kappa(G) \ge 2t$.
+  \item For every integer $r \ge 0$ and every subset $R \subseteq V(G)$ with $|R| \le r$, the graph $G - R$ is $(t - r/2)$-tough.
+  \item If $G$ is $K_{1, d}$-free for an integer $d \ge 2$ (in particular, if $t(G) \le d$), then $\tau(G) \ge \kappa(G) / (d - 1)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For (1), if $G$ were disconnected then $S = \varnothing$ would satisfy $c(G - S) \ge 2$ and $|S| = 0 < 2t$, impossible. Since $G$ is connected and non-complete, it has a vertex cut $S$ of size $\kappa(G)$ with $c(G - S) \ge 2$, whence $\delta(G) \ge \kappa(G) = |S| \ge t \cdot c(G - S) \ge 2t$.
+
+For (2), if $G - R$ is complete then $\tau(G - R) = \infty$. Otherwise, let $S \subseteq V(G) \setminus R$ satisfy $c((G - R) - S) \ge 2$. Putting $S' := S \cup R$, we have $c(G - S') = c((G - R) - S) \ge 2$, so $|S| + r \ge |S'| \ge t \cdot c(G - S')$. Dividing by $c((G - R) - S) \ge 2$ gives $|S| / c((G - R) - S) \ge t - r/2$.
+
+For (3), if $G$ is complete the bound is vacuous. Otherwise let $S \subseteq V(G)$ satisfy $c(G - S) \ge 2$. Every connected component $K$ of $G - S$ has neighborhood $N_G(K) \subseteq S$ separating $K$ from the remaining components, so $|N_G(K)| \ge \kappa(G)$. Conversely, every vertex $s \in S$ has neighbors in at most $d - 1$ components of $G - S$, since choosing one neighbor per component yields an induced star centered at $s$. Counting pairs $(s, K)$ with $s \in N_G(K)$ yields $\kappa(G) \cdot c(G - S) \le (d - 1)|S|$, proving $\tau(G) \ge \kappa(G)/(d - 1)$.
+\end{proof}
+
+\begin{proposition}[Tree-independence bound for bounded induced trees]\label{prop:induced-tree-bound}
+For every integer $t \ge 2$ and every graph $G$ with induced-tree number $t(G) \le t$, we have
+\[
+  \operatorname{tree\text{-}\alpha}(G) \;\le\; \binom{t}{2}
+  \qquad\text{and}\qquad
+  \tau(G) \;\ge\; \frac{\kappa(G)}{t - 1}.
+\]
+\end{proposition}
+
+\begin{proof}
+Since $K_{1, t}$ is a tree on $t + 1$ vertices, $G$ is $K_{1, t}$-free, so $\tau(G) \ge \kappa(G)/(t - 1)$ follows immediately from Proposition~\ref{prop:toughness-basic}(3).
+
+For the tree-independence bound, it suffices to prove $\operatorname{tree\text{-}\alpha}(G) \le \binom{t}{2}$ when $G$ is connected (for disconnected $G$, join tree decompositions of its connected components by arbitrary edges without changing any bag). Construct a rooted tree $T$ whose nodes $u$ carry nonempty pairwise disjoint subsets $Y_u \subseteq V(G)$ (partitioning $V(G)$), connected regions $C_u \subseteq V(G)$ with $Y_u \subseteq C_u$, and pivot vertices $v_u \in V(G)$ as follows. At depth $1$, pick an arbitrary root vertex $v_r \in V(G)$, and assign to the root $r$ the region $C_r := V(G)$, pivot $v_r$, and part $Y_r := N_G[v_r]$. Inductively, given a node $u$ at depth $j \ge 1$ with region $C_u$ and part $Y_u \subseteq C_u$, for each connected component $C'$ of $C_u - Y_u$ choose a vertex $v' \in Y_u$ having a neighbor in $C'$ (which exists since $C_u$ is connected; when $j = 1$, necessarily $v' \in N_G(v_r)$ because $v_r$ has no neighbor outside $N_G[v_r]$), and attach a child $u'$ of $u$ with region $C_{u'} := C'$, pivot $v_{u'} := v'$, and part $Y_{u'} := N_G(v') \cap C' \ne \varnothing$.
+
+Consider any node $u$ at depth $d \ge 1$ with root-to-$u$ path $u_1, u_2, \dots, u_d$ ($u_1 = r$, $u_d = u$) and pivots $v_j := v_{u_j}$ ($1 \le j \le d$). By construction, $v_1 \in Y_{u_1}$ and $v_j \in Y_{u_{j-1}} \subseteq C_{u_{j-1}}$ for $j \ge 2$, so $v_{j-1} v_j \in E(G)$. For every $j \ge 2$ and every $1 \le i < j$, we have $C_{u_j} \subseteq C_{u_{i+1}} \subseteq C_{u_i} \setminus Y_{u_i}$, so no vertex of $C_{u_j}$ is adjacent to $v_i$. In particular, $v_1 v_2 \cdots v_d$ is an induced path on $d$ vertices. Moreover, for any $j \in \{2, \dots, d\}$ and any independent set $I \subseteq Y_{u_j} = N_G(v_j) \cap C_{u_j}$, the set $I$ is disjoint from $\{v_1, \dots, v_j\}$, every vertex of $I$ is adjacent to $v_j$, and no vertex of $I$ is adjacent to any $v_i$ with $i < j$; hence $\{v_1, \dots, v_j\} \cup I$ induces a tree of order $j + |I|$. Since $t(G) \le t$, this forces
+\[
+  \alpha(G[Y_{u_j}]) \;\le\; t - j \qquad (2 \le j \le d),
+\]
+and in particular $Y_{u_d} \ne \varnothing$ implies $d \le t - 1$. At depth $j = 1$, every independent subset $I \subseteq N_G[v_1]$ either equals $\{v_1\}$ (size $1 \le t - 1$) or lies in $N_G(v_1)$, in which case $\{v_1\} \cup I$ induces a star of order $1 + |I| \le t$, giving $\alpha(G[Y_{u_1}]) \le t - 1$.
+
+Now define bags $X_u := \bigcup_{j=1}^d Y_{u_j}$ along each root-to-$u$ path $u_1, \dots, u_d$. Since $\{Y_w\}_{w \in V(T)}$ partitions $V(G)$, we have $\bigcup_{u \in V(T)} X_u = V(G)$, and for each $v \in Y_w$ the set $T_v$ is the entire rooted subtree at $w$, hence connected. If $x \in Y_u$ and $y \in Y_w$ are incomparable in $T$ with lowest common ancestor $z$, then $x$ and $y$ lie in distinct connected components of $C_z - Y_z$ and are therefore non-adjacent; hence every edge of $G$ lies in $X_u$ for the deeper endpoint's node. Finally, every bag $X_u$ (at depth $d \le t - 1$) satisfies
+\[
+  \alpha(G[X_u]) \;\le\; \sum_{j=1}^d \alpha(G[Y_{u_j}]) \;\le\; \sum_{j=1}^{t-1} (t - j) \;=\; \binom{t}{2},
+\]
+so $\operatorname{tree\text{-}\alpha}(G) \le \binom{t}{2}$.
+\end{proof}
+
+\begin{lemma}[Degeneracy and acyclic orientation from bounded bags]\label{lem:tw-degeneracy}
+Let $w \ge 1$ be an integer, and suppose a graph $H$ admits a tree decomposition $(T, \{B_u\}_{u \in V(T)})$ with $|B_u| \le w$ for all $u \in V(T)$. Then $\operatorname{tw}(H) \le w - 1$, $H$ is $(w - 1)$-degenerate and $w$-colorable, and $H$ admits an acyclic orientation $\vec{D}_H$ of maximum in-degree at most $w - 1$.
+\end{lemma}
+
+\begin{proof}
+The bound $\operatorname{tw}(H) \le w - 1$ holds by definition. Let $H'$ be any nonempty induced subgraph of $H$. Restricting each bag to $V(H')$ yields a tree decomposition of $H'$ with all bags of size at most $w$; choose such a decomposition $(T', \{Y_u\}_{u \in V(T')})$ minimizing $|V(T')|$. If $|V(T')| = 1$, every vertex of $H'$ has degree at most $|V(H')| - 1 \le w - 1$. Otherwise let $u$ be a leaf of $T'$ with unique neighbor $u'$. By minimality of $|V(T')|$, we cannot have $Y_u \subseteq Y_{u'}$ (else deleting $u$ would leave a valid decomposition), so there exists $v \in Y_u \setminus Y_{u'}$. Since $T'_v$ is connected and avoids $u'$, we have $T'_v = \{u\}$, and hence $N_{H'}(v) \subseteq Y_u \setminus \{v\}$ has size at most $w - 1$.
+
+Thus $H$ is $(w - 1)$-degenerate. Repeatedly deleting a vertex of degree at most $w - 1$ in the remaining graph produces an ordering $v_1, \dots, v_n$ of $V(H)$ such that each $v_j$ has at most $w - 1$ neighbors in $\{v_1, \dots, v_{j-1}\}$. Coloring greedily in the order $v_1, \dots, v_n$ gives a proper $w$-coloring of $H$, and orienting every edge $v_i v_j \in E(H)$ with $i < j$ as the arc $(v_i, v_j)$ gives an acyclic orientation $\vec{D}_H$ in which every vertex has in-degree at most $w - 1$.
+\end{proof}
+
+We also record the Hamilton-connectedness form of the Chv\'atal--Erd\H{o}s theorem~\cite{ChvatalErdos1972} with a short self-contained proof.
+
+\begin{lemma}[Hamilton-connectedness via Chv\'atal--Erd\H{o}s]\label{lem:chvatal-erdos-hc}
+Every graph $H$ with $\kappa(H) \ge \alpha(H) + 1$ is Hamilton-connected. In particular, every such graph on at least $3$ vertices is Hamiltonian.
+\end{lemma}
+
+\begin{proof}
+Put $s := \alpha(H) \ge 1$, so $\kappa(H) \ge s + 1 \ge 2$ and $H$ is connected. Let $u, v \in V(H)$ be distinct vertices, and let $P = (x_0, x_1, \dots, x_r)$ be a longest $u$-$v$ path in $H$, with $x_0 = u$ and $x_r = v$. Suppose for contradiction that $V(H) \setminus V(P) \ne \varnothing$, let $K$ be a connected component of $H - V(P)$, and set $A := N_H(K) \subseteq V(P)$.
+
+No two consecutive vertices $x_i, x_{i+1}$ of $P$ can both belong to $A$: otherwise, taking neighbors $y_1, y_2 \in V(K)$ of $x_i, x_{i+1}$ and a path $Q$ between $y_1$ and $y_2$ in $K$, replacing the edge $x_i x_{i+1}$ by $x_i y_1 Q y_2 x_{i+1}$ would yield a strictly longer $u$-$v$ path. Since $r \ge 1$, at least one of $x_0, x_1$ lies outside $A$, so $V(P) \setminus A \ne \varnothing$. Hence $A$ separates $K$ from $V(P) \setminus A$ in $H$, which implies $|A| \ge \kappa(H) \ge s + 1$.
+
+Set $A' := A \setminus \{v\}$, so $|A'| \ge s$, and let $S := \{x_{i+1} : x_i \in A'\}$ be the set of immediate successors on $P$ of vertices in $A'$. Pick any vertex $w \in V(K)$. By the non-consecutiveness property, $S \cap A = \varnothing$, so $w$ is non-adjacent to every vertex in $S$. Moreover, $S$ is an independent set: if $x_{i+1} x_{j+1} \in E(H)$ for some $x_i, x_j \in A'$ with $i < j$, then taking neighbors $y_1, y_2 \in V(K)$ of $x_i, x_j$ and a $y_1$-$y_2$ path $Q$ in $K$, the walk
+\[
+  x_0 \cdots x_i \, y_1 Q y_2 \, x_j x_{j-1} \cdots x_{i+1} \, x_{j+1} x_{j+2} \cdots x_r
+\]
+is a $u$-$v$ path strictly longer than $P$, a contradiction. Therefore $S \cup \{w\}$ is an independent set in $H$ of size $|A'| + 1 \ge s + 1 > \alpha(H)$, a contradiction. Hence $V(P) = V(H)$. For the second assertion, if $|V(H)| \ge 3$ we pick any edge $uv \in E(H)$ and close a spanning $u$-$v$ path with $uv$.
+\end{proof}
+
+
+\section{Core Decomposition, Double Reserves, and Hall Pools}\label{sec:cores-and-hall}
+
+Throughout this section we fix an integer $b \ge 1$ and work with a graph $G$ satisfying $\operatorname{tree\text{-}\alpha}(G) \le b$, equipped with a tree decomposition $(T, \{X_u\}_{u \in V(T)})$ such that $\alpha(G[X_u]) \le b$ for every $u \in V(T)$.
+
+\subsection{Core packing and bounded exterior treewidth}
+
+A key reason our threshold remains polynomial in $b$---avoiding any Ramsey-type blowup---is that we pack $m$-connected bag-contained cores rather than cliques. Removing a maximal packing of cliques from a bag of independence number at most $b$ bounds only the clique number of the residual bag, which would force exponential Ramsey bounds $R(m + 1, b + 1)$ on the residual bag size. By contrast, repeatedly cutting a residual bag along separators of size at most $m - 1$ terminates in pairwise anticomplete pieces of size at most $m$; independence number at most $b$ bounds the number of terminal pieces directly by $b$ and the number of cuts by $b - 1$, yielding a linear bag bound in $bm$.
+
+\begin{lemma}[Core Packing Lemma]\label{lem:core-packing}
+Let $b, m \ge 1$ be integers, let $G$ be a graph with a tree decomposition $(T, \{X_u\}_{u \in V(T)})$ satisfying $\alpha(G[X_u]) \le b$ for every $u \in V(T)$, and let $\mathcal{P} = \{P_1, \dots, P_N\}$ be an inclusion-maximal collection of pairwise vertex-disjoint subsets of $V(G)$ such that each $P_i$ is contained in a single bag $X_{u_i}$ and induces an $m$-connected subgraph $G[P_i]$. Set $C := \bigsqcup_{i=1}^N P_i$ and $E := V(G) \setminus C$. Then:
+\begin{enumerate}
+  \item Every core satisfies $|P_i| > m$, $\delta(G[P_i]) \ge m$, and $\alpha(G[P_i]) \le b$.
+  \item For every $u \in V(T)$, the restricted bag $B_u := X_u \cap E$ satisfies
+  \[
+    |B_u| \;\le\; (2b - 1)m - (b - 1) \;<\; 2bm.
+  \]
+  \item For every integer $w \ge (2b - 1)m$ (in particular, for $w := 2bm$), the restricted tree decomposition $(T, \{B_u\}_{u \in V(T)})$ of $G[E]$ has all bags of size at most $w$ (strictly less than $w$ when $w = 2bm$). Consequently, $\operatorname{tw}(G[E]) \le w - 1 < w$, the graph $G[E]$ is $(w - 1)$-degenerate and $w$-colorable, and $G[E]$ admits an acyclic orientation $\vec{D}_E$ of maximum in-degree at most $w - 1$.
+  \item If $G$ is non-complete and $\tau(G) \ge w / 2$ for some integer $w \ge (2b - 1)m$, then $N \ge 1$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Property~(1) follows immediately from the definition of $m$-connectivity and the inclusion $P_i \subseteq X_{u_i}$.
+
+For~(2), fix $u \in V(T)$ and write $Y := B_u = X_u \cap E$. If $Y = \varnothing$ the bound is trivial; assume $Y \ne \varnothing$. By maximality of $\mathcal{P}$, no subset of $Y$ induces an $m$-connected subgraph of $G$. Maintain a partition of $Y$ into a separator set $S \subseteq Y$ and a collection $\mathcal{A}$ of pairwise disjoint, pairwise anticomplete nonempty subsets of $Y$, initialized to $S := \varnothing$ and $\mathcal{A} := \{Y\}$. While there exists a part $A \in \mathcal{A}$ with $|A| > m$, the graph $G[A]$ is not $m$-connected, so there exists $Z \subseteq A$ with $|Z| \le m - 1$ such that $G[A \setminus Z]$ is disconnected (taking $Z = \varnothing$ if $G[A]$ is already disconnected). Add $Z$ to $S$ and replace $A$ in $\mathcal{A}$ by the vertex sets of the connected components of $G[A \setminus Z]$.
+
+At every split, the sets in $\mathcal{A}$ remain pairwise disjoint and pairwise anticomplete, and $|\mathcal{A}|$ increases by at least $1$. Selecting one vertex from each set in $\mathcal{A}$ gives an independent set of size $|\mathcal{A}|$ in $G[Y] \subseteq G[X_u]$, so $|\mathcal{A}| \le \alpha(G[X_u]) \le b$ throughout the process. Hence the loop terminates after some number $q \le b - 1$ of splits, with $|\mathcal{A}| \le b$ final parts each of size at most $m$. Therefore
+\[
+  |B_u| \;=\; |S| + \sum_{A \in \mathcal{A}} |A| \;\le\; (b - 1)(m - 1) + bm \;=\; (2b - 1)m - (b - 1) \;<\; 2bm.
+\]
+
+Property~(3) follows directly from~(2) and Lemma~\ref{lem:tw-degeneracy}. Finally, for~(4), if $N = 0$ then $E = V(G)$ is nonempty, so $(w - 1)$-degeneracy of $G[E] = G$ yields $\delta(G) \le w - 1$, contradicting Proposition~\ref{prop:toughness-basic}(1) which gives $\delta(G) \ge 2\tau(G) \ge w$.
+\end{proof}
+
+\subsection{Double-reserve extraction}
+
+We first observe that every connected graph of bounded independence number contains a small connected dominating set.
+
+\begin{lemma}[Small connected dominating set]\label{lem:small-cds}
+Let $b \ge 1$ be an integer. Every nonempty connected graph $H$ with $\alpha(H) \le b$ contains a connected dominating set $S \subseteq V(H)$ of size $|S| \le 2b - 1$.
+\end{lemma}
+
+\begin{proof}
+Pick an arbitrary vertex $v_1 \in V(H)$ and set $S_1 := \{v_1\}$ and $I_1 := \{v_1\}$. While $S_k$ does not dominate $H$, the set $V(H) \setminus N_H[S_k]$ is nonempty; since $H$ is connected, a shortest path from $S_k$ to $V(H) \setminus N_H[S_k]$ has length at least $2$, so there exist a vertex $v_{k+1} \in V(H) \setminus N_H[S_k]$ and a neighbor $u_k \in N_H(S_k) \cap N_H(v_{k+1})$. Set $S_{k+1} := S_k \cup \{u_k, v_{k+1}\}$ and $I_{k+1} := I_k \cup \{v_{k+1}\}$.
+
+Inductively, $H[S_k]$ is connected, $|S_k| = 2k - 1$, and $I_k = \{v_1, \dots, v_k\}$ is an independent set (since each new vertex $v_{k+1}$ avoids $N_H[S_k] \supseteq N_H[I_k]$). Hence the process terminates with some $k \le \alpha(H) \le b$, yielding a connected dominating set $S = S_k$ of size $2k - 1 \le 2b - 1$.
+\end{proof}
+
+\begin{lemma}[Double-Reserve Lemma]\label{lem:double-reserve}
+Let $b, L', m \ge 1$ be integers, set $s := 2L'$, and assume $m \ge (2b - 1)s^2$. Let $P \subseteq V(G)$ induce an $m$-connected subgraph $H := G[P]$ with $\alpha(H) \le b$. Then $P$ contains $s$ pairwise vertex-disjoint connected dominating sets $D^{(1)}, \dots, D^{(s)}$ of $H$ whose union has size at most $(2b - 1)s^2$. In particular, partitioning them into two equal halves yields two disjoint reserves
+\[
+  R^0 \;:=\; \bigsqcup_{j=1}^{L'} D^{(j)}, \qquad R^1 \;:=\; \bigsqcup_{j=L'+1}^{2L'} D^{(j)},
+\]
+each consisting of $L'$ pairwise vertex-disjoint connected dominating sets of $G[P]$, with $|R^0 \cup R^1| \le (2b - 1)s^2$. For $L' = 2b + 4$ (so $s = 4b + 8$), each half contains $2b + 4$ pairwise disjoint connected dominating sets and $|R^0 \cup R^1| \le (2b - 1)(4b + 8)^2$.
+\end{lemma}
+
+\begin{proof}
+Construct pairwise disjoint sets $S_1, \dots, S_s \subseteq P$ sequentially as follows. Given $S_1, \dots, S_{j-1}$ each of size at most $2b - 1$, let $U_{j-1} := \bigcup_{r=1}^{j-1} S_r$. Since
+\[
+  |U_{j-1}| \;\le\; (2b - 1)(j - 1) \;\le\; (2b - 1)(s - 1) \;<\; (2b - 1)s^2 \;\le\; m
+\]
+and $H$ is $m$-connected, the graph $H_j := H - U_{j-1}$ is connected and nonempty, with $\alpha(H_j) \le b$. By Lemma~\ref{lem:small-cds}, $H_j$ contains a connected dominating set $S_j \subseteq V(H_j)$ of size $|S_j| \le 2b - 1$.
+
+Set $U := \bigsqcup_{j=1}^s S_j$, so $|U| \le (2b - 1)s$. Every vertex in $P \setminus U$ lies in $V(H_j)$ for all $j \in [s]$, and therefore already has a neighbor in every $S_j$. To ensure each set also dominates $U$, consider the $(s - 1)|U|$ pairs $(u, j)$ with $j \in [s]$ and $u \in U \setminus S_j$, in any order. Greedily assign to each such pair $(u, j)$ a fresh vertex $w_{u, j} \in N_H(u) \setminus U$ distinct from all previously chosen vertices. Letting $W$ denote the set of vertices already chosen prior to a given step, we have $|W| \le (s - 1)|U| - 1$, so the set $(U \setminus \{u\}) \cup W$ of forbidden neighbors of $u$ has size at most
+\[
+  (|U| - 1) + \bigl((s - 1)|U| - 1\bigr) \;=\; s|U| - 2 \;<\; (2b - 1)s^2 \;\le\; m \;\le\; d_H(u).
+\]
+Hence a fresh neighbor $w_{u, j} \in N_H(u) \setminus (U \cup W)$ always exists.
+
+For each $j \in [s]$, define $D^{(j)} := S_j \cup \{w_{u, j} : u \in U \setminus S_j\}$. By construction, $D^{(1)}, \dots, D^{(s)}$ are pairwise disjoint. Each $w_{u, j} \in P \setminus U$ has a neighbor in $S_j$, so $H[D^{(j)}]$ is connected. Every vertex of $P \setminus U$ is dominated by $S_j \subseteq D^{(j)}$, every vertex of $S_j$ lies in $D^{(j)}$, and every vertex $u \in U \setminus S_j$ is adjacent to $w_{u, j} \in D^{(j)}$; thus each $D^{(j)}$ is a connected dominating set of $H$. Finally,
+\[
+  \Bigl|\bigsqcup_{j=1}^s D^{(j)}\Bigr| \;=\; |U| + (s - 1)|U| \;=\; s|U| \;\le\; (2b - 1)s^2,
+\]
+and splitting the $s = 2L'$ sets into $R^0$ and $R^1$ completes the proof.
+\end{proof}
+
+\subsection{Hall out-neighbor pools}
+
+Given a core decomposition $V(G) = C \sqcup E$ with $C = \bigsqcup_{i=1}^N P_i$ and an acyclic orientation $\vec{D}_E$ of $G[E]$, we extend $\vec{D}_E$ to a directed graph $\vec{D}$ on $V(G)$ by orienting every edge of $G$ between $E$ and $C$ from $E$ to $C$ (leaving edges inside $C$ unoriented). Then $\vec{D}$ is acyclic because $\vec{D}_E$ is acyclic and every vertex in $C$ has out-degree $0$ in $\vec{D}$. For $x \in V(G)$, we write $N_{\vec{D}}^+(x)$ and $N_{\vec{D}}^-(x)$ for its out- and in-neighborhoods in $\vec{D}$.
+
+\begin{lemma}[Hall $D$-Neighbor Pool Extraction]\label{lem:hall-pools}
+Let $G$ be a non-complete $\tau$-tough graph ($\tau > 0$) with $V(G) = C \sqcup E$ and $C = \bigsqcup_{i=1}^N P_i$ ($N \ge 1$). Suppose that:
+\begin{enumerate}
+  \item $G[E]$ is $w$-colorable and admits an acyclic orientation $\vec{D}_E$ of maximum in-degree at most $w - 1$ (for an integer $w \ge 1$), extended to $\vec{D}$ as above;
+  \item each core $P_i$ contains two disjoint nonempty subsets $R_i^0, R_i^1 \subseteq P_i$ with $|R_i^0 \cup R_i^1| \le B$ (for an integer $B \ge 1$);
+  \item for an integer $D \ge 1$, the toughness satisfies
+  \[
+    \tau \;\ge\; w - 1 + B w D.
+  \]
+\end{enumerate}
+Then there exist pairwise disjoint subsets $\{Q(x) : x \in E\}$ of $V(G)$ and a choice of $R_i \in \{R_i^0, R_i^1\}$ for every $i \in [N]$ such that:
+\begin{enumerate}
+  \item[(a)] $Q(x) \subseteq N_{\vec{D}}^+(x)$ and $|Q(x)| = D$ for every $x \in E$;
+  \item[(b)] $\bigl(\bigcup_{x \in E} Q(x)\bigr) \cap \bigl(\bigcup_{i=1}^N R_i\bigr) = \varnothing$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+If $E = \varnothing$, choose $R_i := R_i^0$ for each $i \in [N]$ and there is nothing to prove. Assume $E \ne \varnothing$, and partition $V(G)$ into a family $\mathcal{O}$ of pairwise disjoint \emph{slots} by putting
+\[
+  \mathcal{O} \;:=\; \bigl\{\, R_i^0 \cup R_i^1 : i \in [N] \,\bigr\} \;\cup\; \Bigl\{\, \{v\} : v \in V(G) \setminus \bigcup_{i=1}^N (R_i^0 \cup R_i^1) \,\Bigr\}.
+\]
+Every slot $O \in \mathcal{O}$ satisfies $1 \le |O| \le B$. Form the bipartite graph $\mathcal{B}$ between $E$ and $\mathcal{O}$ by joining $x \in E$ to $O \in \mathcal{O}$ whenever $N_{\vec{D}}^+(x) \cap O \ne \varnothing$.
+
+Let $U \subseteq E$ be any nonempty subset. Since $G[E]$ is $w$-colorable, $U$ contains an independent set $I \subseteq U$ of size $|I| \ge |U| / w$. We claim that $|N_G(I)| \ge \tau |I|$:
+\begin{itemize}
+  \item if $|I| = 1$, then $|N_G(I)| \ge \delta(G) \ge 2\tau > \tau |I|$ by Proposition~\ref{prop:toughness-basic}(1);
+  \item if $|I| \ge 2$, then because $I$ is independent, every vertex of $I$ is an isolated vertex of $G - N_G(I)$, so $c(G - N_G(I)) \ge |I| \ge 2$ and $\tau$-toughness gives $|N_G(I)| \ge \tau |I|$.
+\end{itemize}
+Every edge of $G$ incident with $I \subseteq E$ is oriented in $\vec{D}$, so $N_G(I) \subseteq N_{\vec{D}}^-(I) \cup N_{\vec{D}}^+(I)$, where $N_{\vec{D}}^{\pm}(I) := \bigcup_{x \in I} N_{\vec{D}}^{\pm}(x)$. Since every $x \in I$ satisfies $|N_{\vec{D}}^-(x)| = |N_{\vec{D}_E}^-(x)| \le w - 1$, we obtain
+\[
+  |N_{\vec{D}}^+(I)| \;\ge\; |N_G(I)| - |N_{\vec{D}}^-(I)| \;\ge\; (\tau - w + 1)|I| \;\ge\; \frac{\tau - w + 1}{w}\,|U| \;\ge\; B D |U|.
+\]
+Each vertex of $N_{\vec{D}}^+(I)$ belongs to a slot in $N_{\mathcal{B}}(I) \subseteq N_{\mathcal{B}}(U)$, and each slot has size at most $B$; hence $|N_{\mathcal{B}}(U)| \ge |N_{\vec{D}}^+(I)| / B \ge D|U|$.
+
+By Hall's marriage theorem~\cite{Hall1935} applied to $D$ copies of each $x \in E$ in $\mathcal{B}$, there exist pairwise disjoint subsets $\mathcal{O}(x) \subseteq N_{\mathcal{B}}(x)$ ($x \in E$) with $|\mathcal{O}(x)| = D$ for every $x \in E$. For each $x \in E$ and each $O \in \mathcal{O}(x)$, select one vertex $v(x, O) \in N_{\vec{D}}^+(x) \cap O$, and put $Q(x) := \{v(x, O) : O \in \mathcal{O}(x)\}$. Because the slots in $\mathcal{O}$ and the families $\mathcal{O}(x)$ are pairwise disjoint, the sets $\{Q(x) : x \in E\}$ are pairwise disjoint and satisfy~(a). Moreover, each slot $R_i^0 \cup R_i^1$ lies in $\mathcal{O}(x)$ for at most one $x \in E$, so $\bigl|\bigl(\bigcup_{x \in E} Q(x)\bigr) \cap (R_i^0 \cup R_i^1)\bigr| \le 1$. Since $R_i^0$ and $R_i^1$ are disjoint, at least one of them is disjoint from $\bigcup_{x \in E} Q(x)$; taking that half as $R_i$ yields~(b).
+\end{proof}
+
+
+\section{Fractional Core-Tree Packing}\label{sec:fractional-packing}
+
+We now show that global toughness alone---with no assumption on tree-independence number---guarantees a fractional packing of arbitrary-length core-to-core paths crossing every partition of the cores with small vertex loads. Notice that standard metric region-growing arguments for multicommodity cuts incur a logarithmic factor $O(\log n)$ because regions are grown sequentially and cut independently. Here, no logarithmic loss arises: we certify Farkas feasibility of the spanning-tree-packing constraints via the Kruskal integral identity $\operatorname{MST}(d) = 2\int_0^\infty (c(t) - 1)\,dt$, so that at every radius $t > 0$ the open balls around all $c(t)$ Kruskal components are simultaneously disjoint and anticomplete, allowing global toughness to pay for $c(t) - 1$ directly at each $t$ while each vertex $v$ is charged only on a single interval $(d^*(v) - \tilde{\mu}(v),\, d^*(v)]$ of length at most $\tilde{\mu}(v)$.
+
+Let $G$ be a graph and let $P_1, \dots, P_N \subseteq V(G)$ ($N \ge 1$) be pairwise disjoint vertex sets, with $C := \bigsqcup_{i=1}^N P_i$ and $E := V(G) \setminus C$. A \emph{core-to-core path} is a simple path $P$ in $G$ whose two endpoints lie in distinct sets $P_a, P_b$ ($a \ne b$) and all of whose internal vertices lie in $E$ (in particular, a single edge between $P_a$ and $P_b$ is a core-to-core path of length $1$). Let $\mathcal{P}$ denote the family of all core-to-core paths in $G$. For any partition $\Pi$ of $[N]$ into $r(\Pi) := |\Pi|$ nonempty parts, write $a \sim_\Pi b$ if $a, b \in [N]$ lie in the same part of $\Pi$ (and $a \not\sim_\Pi b$ otherwise), and let $\mathcal{P}(\Pi) \subseteq \mathcal{P}$ be the set of core-to-core paths whose endpoints belong to cores in different parts of $\Pi$.
+
+\begin{theorem}[Fractional Core-Tree Packing]\label{thm:fractional-packing}
+Let $G$ be a $\tau$-tough graph ($\tau > 0$), let $P_1, \dots, P_N \subseteq V(G)$ ($N \ge 1$) be pairwise disjoint subsets of size $|P_i| \ge m$ ($m > 0$), and set $C := \bigsqcup_{i=1}^N P_i$ and $E := V(G) \setminus C$. Then for every real number $k > 0$, there exists $y : \mathcal{P} \to \mathbb{R}_{\ge 0}$ such that:
+\begin{enumerate}
+  \item for every partition $\Pi$ of $[N]$,
+  \[
+    \sum_{P \in \mathcal{P}(\Pi)} y_P \;\ge\; k\bigl(r(\Pi) - 1\bigr);
+  \]
+  \item for every core vertex $v \in C$,
+  \[
+    \sum_{P \in \mathcal{P} : v \in V(P)} y_P \;\le\; 4k\left(\frac{1}{m} + \frac{1}{\tau}\right)
+    \qquad\text{(which is at most $\frac{8k}{m}$ whenever $\tau \ge m$)};
+  \]
+  \item for every exterior vertex $v \in E$,
+  \[
+    \sum_{P \in \mathcal{P} : v \in V(P)} y_P \;\le\; \frac{2k}{\tau}.
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+If $N = 1$, the only partition of $[1]$ has $r(\Pi) - 1 = 0$, so $y \equiv 0$ satisfies all three conditions vacuously. Assume $N \ge 2$. By linearity in $k$, it suffices to prove the theorem for $k = 1$.
+
+Set $c(v) := 4\bigl(\frac{1}{m} + \frac{1}{\tau}\bigr)$ for $v \in C$ and $c(v) := \frac{2}{\tau}$ for $v \in E$. By Farkas' lemma, the desired nonnegative assignment $y : \mathcal{P} \to \mathbb{R}_{\ge 0}$ exists if and only if for every choice of nonnegative dual weights $\alpha_\Pi \ge 0$ (indexed by partitions $\Pi$ of $[N]$) and $\mu : V(G) \to \mathbb{R}_{\ge 0}$ satisfying
+\begin{equation}\label{eq:farkas-dual-cond}
+  \sum_{v \in V(P)} \mu(v) \;\ge\; \sum_{\Pi : P \in \mathcal{P}(\Pi)} \alpha_\Pi \qquad (\forall P \in \mathcal{P}),
+\end{equation}
+we have
+\begin{equation}\label{eq:farkas-dual-goal}
+  \sum_{v \in V(G)} c(v)\,\mu(v) \;\ge\; \sum_{\Pi} \alpha_\Pi\bigl(r(\Pi) - 1\bigr).
+\end{equation}
+Fix any nonnegative $\alpha$ and $\mu$ satisfying~\eqref{eq:farkas-dual-cond}. Define modified vertex weights $\tilde{\mu} : V(G) \to \mathbb{R}_{\ge 0}$ by
+\[
+  \tilde{\mu}(v) \;:=\; \begin{cases}
+    2\mu(v) & \text{if } v \in C,\\
+    \mu(v)  & \text{if } v \in E.
+  \end{cases}
+\]
+For any simple path $W$ in $G$, write $\tilde{\mu}(W) := \sum_{v \in V(W)} \tilde{\mu}(v)$. Because $\tau > 0$, the graph $G$ is connected. For every $a \in [N]$ and $v \in V(G)$, define
+\[
+  d_a(v) \;:=\; \min\bigl\{\, \tilde{\mu}(W) : W \text{ is a simple path in } G \text{ from } P_a \text{ to } v \,\bigr\},
+\]
+and for all $a, b \in [N]$, define $d(a, b) := \min_{v \in P_b} d_a(v)$ for $a \ne b$ and $d(a, a) := 0$. Clearly $d(a, b) = d(b, a) \ge 0$, and for every edge $uv \in E(G)$ and every $a \in [N]$, extending (or truncating) a shortest path from $P_a$ to $u$ yields
+\begin{equation}\label{eq:edge-lip}
+  d_a(v) \;\le\; d_a(u) + \tilde{\mu}(v).
+\end{equation}
+Likewise, if $u, v \in V(G)$ satisfy either $u = v$ or $uv \in E(G)$, then concatenating a shortest path from $P_a$ to $u$ with a shortest path from $v$ to $P_b$ contains a simple $P_a$-$P_b$ path, whence
+\begin{equation}\label{eq:ball-tri}
+  d(a, b) \;\le\; d_a(u) + d_b(v).
+\end{equation}
+
+\smallskip\noindent\textit{Step 1: Metric domination across all paths.}
+We claim that for all distinct $a, b \in [N]$,
+\begin{equation}\label{eq:metric-dom}
+  d(a, b) \;\ge\; \sum_{\Pi : a \not\sim_\Pi b} \alpha_\Pi.
+\end{equation}
+Indeed, let $W = (w_0, w_1, \dots, w_\ell)$ be a simple path from $w_0 \in P_a$ to $w_\ell \in P_b$ attaining $\tilde{\mu}(W) = d(a, b)$. Let $0 = j_0 < j_1 < \dots < j_q = \ell$ be all indices with $w_j \in C$, and let $c_s \in [N]$ satisfy $w_{j_s} \in P_{c_s}$ (so $c_0 = a$ and $c_q = b$). Each subpath $W_s := (w_{j_s}, \dots, w_{j_{s+1}})$ ($0 \le s \le q - 1$) has all internal vertices in $E$; if $c_s \ne c_{s+1}$ then $W_s \in \mathcal{P}$, so~\eqref{eq:farkas-dual-cond} gives $\sum_{v \in V(W_s)} \mu(v) \ge \sum_{\Pi : c_s \not\sim_\Pi c_{s+1}} \alpha_\Pi$, and the same inequality holds trivially when $c_s = c_{s+1}$. Because $W$ is simple, every vertex of $V(W) \cap E$ lies in one subpath $W_s$ and every vertex of $V(W) \cap C$ lies in at most two. Summing over $s = 0, \dots, q - 1$ gives
+\[
+  d(a, b) \;=\; \sum_{v \in V(W)} \tilde{\mu}(v)
+  \;\ge\; \sum_{s=0}^{q-1} \sum_{v \in V(W_s)} \mu(v)
+  \;\ge\; \sum_{s=0}^{q-1} \sum_{\Pi : c_s \not\sim_\Pi c_{s+1}} \alpha_\Pi
+  \;\ge\; \sum_{\Pi : a \not\sim_\Pi b} \alpha_\Pi,
+\]
+since any partition separating $c_0 = a$ from $c_q = b$ separates $c_s$ from $c_{s+1}$ for at least one $s$. This proves~\eqref{eq:metric-dom}.
+
+\smallskip\noindent\textit{Step 2: Kruskal integral representation.}
+Consider the complete graph $K_N$ on $[N]$ with edge weights $d(a, b)$, and let $T^*$ be a minimum-weight spanning tree of $(K_N, d)$ produced by Kruskal's algorithm~\cite{Kruskal1956} (see also~\cite{Edmonds1970,Edmonds1971}), with total weight $\operatorname{MST}(d) := \sum_{ab \in E(T^*)} d(a, b)$. For every partition $\Pi$ of $[N]$, contracting each part of $\Pi$ turns $T^*$ into a connected multigraph on $r(\Pi)$ vertices, which has at least $r(\Pi) - 1$ edges. Therefore, by~\eqref{eq:metric-dom},
+\begin{equation}\label{eq:mst-lower}
+  \operatorname{MST}(d) \;=\; \sum_{ab \in E(T^*)} d(a, b)
+  \;\ge\; \sum_{\Pi} \alpha_\Pi \cdot \bigl|\{ab \in E(T^*) : a \not\sim_\Pi b\}\bigr|
+  \;\ge\; \sum_{\Pi} \alpha_\Pi\bigl(r(\Pi) - 1\bigr).
+\end{equation}
+For each real $t > 0$, let $H(t)$ be the graph on $[N]$ with edge set $\{ab : d(a, b) \le 2t\}$, and let $c(t) := c(H(t))$ be its number of connected components. Letting $w_1 \le \dots \le w_{N-1}$ be the edge weights of $T^*$, Kruskal's algorithm ensures that the connected components of $H(t)$ coincide with those of the subforest of $T^*$ formed by edges of weight at most $2t$. Since a forest on $N$ vertices with $f$ edges has $N - f$ components, we have $c(t) - 1 = |\{j \in [N - 1] : w_j > 2t\}|$, and integrating over $t \in (0, \infty)$ gives
+\begin{equation}\label{eq:kruskal-int}
+  \operatorname{MST}(d) \;=\; \sum_{j=1}^{N-1} w_j \;=\; 2 \int_0^\infty \bigl(c(t) - 1\bigr)\,dt.
+\end{equation}
+
+\smallskip\noindent\textit{Step 3: Open radius-$t$ balls and toughness.}
+For every $v \in V(G)$, set $d^*(v) := \min_{a \in [N]} d_a(v)$. For each $t > 0$, define the boundary set
+\[
+  S(t) \;:=\; \bigl\{\, v \in V(G) : d^*(v) \ge t \text{ and } d^*(v) - \tilde{\mu}(v) < t \,\bigr\}.
+\]
+Let $C_1, \dots, C_{c(t)}$ be the connected components of $H(t)$, and for each $j \in [c(t)]$ define the open ball
+\[
+  B_j(t) \;:=\; \bigl\{\, v \in V(G) : \min_{a \in C_j} d_a(v) < t \,\bigr\}.
+\]
+By~\eqref{eq:ball-tri}, if two vertices $u \in B_i(t)$ and $v \in B_j(t)$ ($i \ne j$) were equal or adjacent in $G$, then picking $a \in C_i$ and $b \in C_j$ with $d_a(u) < t$ and $d_b(v) < t$ would give $d(a, b) < 2t$, contradicting that $C_i$ and $C_j$ are distinct components of $H(t)$. Thus $B_1(t), \dots, B_{c(t)}(t)$ are pairwise disjoint and pairwise anticomplete in $G$. Moreover, every vertex of $B_j(t)$ satisfies $d^* < t$, so $B_j(t) \cap S(t) = \varnothing$. For any edge $uv \in E(G)$ with $u \in B_j(t)$ and $v \notin B_j(t)$, anticompleteness implies $v \notin \bigcup_{i=1}^{c(t)} B_i(t)$ and hence $d^*(v) \ge t$, while picking $a \in C_j$ with $d_a(u) < t$ and applying~\eqref{eq:edge-lip} gives $d^*(v) \le d_a(v) \le d_a(u) + \tilde{\mu}(v) < t + \tilde{\mu}(v)$; thus $v \in S(t)$. Consequently, $N_G(B_j(t)) \subseteq S(t)$ for every $j \in [c(t)]$.
+
+Partition $[c(t)]$ into the $r_{\mathrm{live}}(t)$ indices $j$ with $B_j(t) \ne \varnothing$ and the $r_{\mathrm{empty}}(t)$ indices $j$ with $B_j(t) = \varnothing$, so $r_{\mathrm{live}}(t) + r_{\mathrm{empty}}(t) = c(t)$.
+\begin{itemize}
+  \item \textit{Empty balls:} Suppose $B_j(t) = \varnothing$, pick any $a \in C_j$, and let $v \in P_a$. If $d^*(v) < t$, then $d_b(v) < t$ for some $b \in [N]$; since $v \in P_a$, we have $d(a, b) \le d_b(v) < t < 2t$, forcing $b \in C_j$ and hence $v \in B_j(t)$, a contradiction. Thus $d^*(v) \ge t$. On the other hand, the trivial path $(v)$ gives $d^*(v) \le d_a(v) \le \tilde{\mu}(v)$, so $d^*(v) - \tilde{\mu}(v) \le 0 < t$. Therefore the entire core $P_a$ is contained in $S(t) \cap C$. Since the cores $P_1, \dots, P_N$ are pairwise disjoint and each satisfies the lower bound $|P_a| \ge m$, every empty ball contributes at least $m$ distinct vertices to $S(t) \cap C$ (with no upper bound on $|P_a|$ needed), yielding
+  \[
+    \frac{|S(t) \cap C|}{m} \;\ge\; r_{\mathrm{empty}}(t).
+  \]
+  \item \textit{Live balls:} If $r_{\mathrm{live}}(t) \ge 2$, then each nonempty ball $B_j(t)$ is disjoint from $S(t)$ with $N_G(B_j(t)) \subseteq S(t)$, so the $r_{\mathrm{live}}(t)$ nonempty balls lie in pairwise distinct connected components of $G - S(t)$. Hence $c(G - S(t)) \ge r_{\mathrm{live}}(t) \ge 2$, and $\tau$-toughness yields
+  \[
+    \frac{|S(t) \cap C| + |S(t) \cap E|}{\tau} \;=\; \frac{|S(t)|}{\tau} \;\ge\; r_{\mathrm{live}}(t).
+  \]
+\end{itemize}
+Observe that when $r_{\mathrm{live}}(t) \ge 2$, adding the two bounds above counts vertices of $S(t) \cap C$ at most once for empty balls (weighted by $1/m$) and at most once for toughness separation of live balls (weighted by $1/\tau$), giving $\bigl(\frac{1}{m} + \frac{1}{\tau}\bigr)|S(t) \cap C| + \frac{1}{\tau}|S(t) \cap E| \ge r_{\mathrm{empty}}(t) + r_{\mathrm{live}}(t) = c(t) > c(t) - 1$; when $r_{\mathrm{live}}(t) \le 1$, we have $r_{\mathrm{empty}}(t) \ge c(t) - 1$, so the empty-ball bound alone gives $\frac{1}{m}|S(t) \cap C| \ge c(t) - 1$. In both cases, for every $t > 0$:
+\begin{equation}\label{eq:pointwise-t}
+  \left(\frac{1}{m} + \frac{1}{\tau}\right)|S(t) \cap C| + \frac{1}{\tau}|S(t) \cap E| \;\ge\; c(t) - 1.
+\end{equation}
+
+For each vertex $v \in V(G)$, the condition $v \in S(t)$ holds precisely on $(d^*(v) - \tilde{\mu}(v),\, d^*(v)] \cap (0, \infty)$, an interval of length at most $\tilde{\mu}(v)$, so $\int_0^\infty \mathbf{1}_{v \in S(t)}\,dt \le \tilde{\mu}(v)$. Combining~\eqref{eq:mst-lower}, \eqref{eq:kruskal-int}, and~\eqref{eq:pointwise-t} gives
+\begin{align*}
+  \sum_{\Pi} \alpha_\Pi\bigl(r(\Pi) - 1\bigr)
+  &\;\le\; 2 \int_0^\infty \bigl(c(t) - 1\bigr)\,dt \\
+  &\;\le\; 2\left(\frac{1}{m} + \frac{1}{\tau}\right)\sum_{v \in C} \int_0^\infty \mathbf{1}_{v \in S(t)}\,dt
+          \;+\; \frac{2}{\tau}\sum_{v \in E} \int_0^\infty \mathbf{1}_{v \in S(t)}\,dt \\
+  &\;\le\; 2\left(\frac{1}{m} + \frac{1}{\tau}\right)\sum_{v \in C} \tilde{\mu}(v)
+          \;+\; \frac{2}{\tau}\sum_{v \in E} \tilde{\mu}(v) \\
+  &\;=\; 4\left(\frac{1}{m} + \frac{1}{\tau}\right)\sum_{v \in C} \mu(v)
+          \;+\; \frac{2}{\tau}\sum_{v \in E} \mu(v)
+  \;=\; \sum_{v \in V(G)} c(v)\,\mu(v),
+\end{align*}
+establishing~\eqref{eq:farkas-dual-goal} and completing the proof.
+\end{proof}
