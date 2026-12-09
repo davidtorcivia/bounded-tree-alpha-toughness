@@ -124,7 +124,7 @@ private lemma pathCrossesPartition_fracCorePath_iff {G : SimpleGraph V} {N : ℕ
       ⟨p.endVert, p.endVert_mem, hgl⟩⟩
 
 /-- Every `IsSimpleCorePath G P p` is an `IsExteriorPath G (extVerts P) p`. -/
-private lemma isExteriorPath_of_isSimpleCorePath {G : SimpleGraph V} {N : ℕ}
+lemma isExteriorPath_of_isSimpleCorePath {G : SimpleGraph V} {N : ℕ}
     {P : Fin N → Finset V} {p : List V} (hp : IsSimpleCorePath G P p) :
     IsExteriorPath G (extVerts P) p := by
   rcases hp with ⟨hnd, hch, hlen, ⟨a, b, _, ⟨u, hu, hhu⟩, ⟨v, hv, hhv⟩⟩, hint⟩
@@ -144,14 +144,14 @@ private lemma isExteriorPath_of_isSimpleCorePath {G : SimpleGraph V} {N : ℕ}
 
 omit [Fintype V] in
 /-- Every `IsSimpleCorePath H₀ P p` transfers to `G` whenever `H₀ ≤ G`. -/
-private lemma isSimpleCorePath_mono {H₀ G : SimpleGraph V} (hle : H₀ ≤ G)
+lemma isSimpleCorePath_mono {H₀ G : SimpleGraph V} (hle : H₀ ≤ G)
     {N : ℕ} {P : Fin N → Finset V} {p : List V} (hp : IsSimpleCorePath H₀ P p) :
     IsSimpleCorePath G P p := by
   rcases hp with ⟨hnd, hch, hlen, hend, hint⟩
   exact ⟨hnd, hch.imp (fun _ _ h => hle h), hlen, hend, hint⟩
 
 /-- Every `IsSimpleCorePath G P p` converts cleanly into an `AlternatingComb.CorePath`. -/
-private def toCombCorePath {G : SimpleGraph V} {N : ℕ} {P : Fin N → Finset V}
+def toCombCorePath {G : SimpleGraph V} {N : ℕ} {P : Fin N → Finset V}
     (p : List V) (hp : IsSimpleCorePath G P p) :
     CorePath G (Finset.univ.biUnion P) where
   verts := p
@@ -190,7 +190,7 @@ private lemma isChain_of_listEdges {G H : SimpleGraph V} {l : List V}
 
 omit [Fintype V] [DecidableEq V] in
 /-- Every vertex in an `H`-chain of length `≥ 2` has at least one `H`-neighbor. -/
-private lemma exists_adj_of_mem_isChain {H : SimpleGraph V} {p : List V}
+lemma exists_adj_of_mem_isChain {H : SimpleGraph V} {p : List V}
     (hlen : 2 ≤ p.length) (hch : p.IsChain H.Adj) {v : V} (hv : v ∈ p) :
     ∃ w, H.Adj v w := by
   induction p with
@@ -232,7 +232,7 @@ private lemma exists_cross_edge_of_connected {W : Type*} [Fintype W] [DecidableE
 
 omit [Fintype V] in
 /-- Injective image preserves `Disjoint` on `Finset`s. -/
-private lemma disjoint_image_of_inj {W : Type*} [DecidableEq W] {f : W → V}
+lemma disjoint_image_of_inj {W : Type*} [DecidableEq W] {f : W → V}
     (hf : Function.Injective f) {A B : Finset W} (h : Disjoint A B) :
     Disjoint (A.image f) (B.image f) := by
   rw [Finset.disjoint_left]
@@ -244,7 +244,7 @@ private lemma disjoint_image_of_inj {W : Type*} [DecidableEq W] {f : W → V}
 omit [Fintype V] in
 /-- The `AlternatingComb.coreDeg` count equals the `FlexibleAbsorption` endpoint degree sum
 for pairwise vertex-disjoint `CorePath` lists. -/
-private lemma coreDeg_eq_sum_endpoints
+lemma coreDeg_eq_sum_endpoints
     {G : SimpleGraph V} {N : ℕ} (P : Fin N → Finset V)
     (𝒲 : List (CorePath G (Finset.univ.biUnion P)))
     (hpw : 𝒲.Pairwise (fun p q => Disjoint p.vertSet q.vertSet))
@@ -323,7 +323,7 @@ private lemma coreDeg_eq_sum_endpoints
 
 omit [Fintype V] in
 /-- Vertex-set union of `CorePath`s matches `listPathVerts` of their underlying vertex lists. -/
-private lemma pathListVerts_eq_listPathVerts {G : SimpleGraph V} {C : Finset V}
+lemma pathListVerts_eq_listPathVerts {G : SimpleGraph V} {C : Finset V}
     (L : List (CorePath G C)) :
     pathListVerts L = listPathVerts (L.map (fun p => p.verts)) := by
   induction L with
@@ -336,7 +336,7 @@ private lemma pathListVerts_eq_listPathVerts {G : SimpleGraph V} {C : Finset V}
 
 /-- Convert a list-indexed family of `IsSimpleCorePath` spanning trees into `IsSpanningTree`s on
 the sigma edge index type `(j : Fin M) × Fin (T j).length`. -/
-private lemma sigma_trees_isSpanningTree
+lemma sigma_trees_isSpanningTree
     {G : SimpleGraph V} {N M : ℕ} (hN : 1 ≤ N)
     {P : Fin N → Finset V} (hP_disj : ∀ i j : Fin N, i ≠ j → Disjoint (P i) (P j))
     (T : Fin M → List (List V))
@@ -655,7 +655,7 @@ private lemma stage1_prelim_trees
 subgraph `H₀ ≤ G` supported on a vertex set `V_H₀` with bounded exterior footprint on every
 `Q x ∩ E` together with `16` globally vertex-disjoint spanning trees `T16` of simple core-to-core
 paths in `H₀` hitting each `R i` in at most one vertex. -/
-private lemma stage1_extract_16_trees
+lemma stage1_extract_16_trees
     {G : SimpleGraph V} {b c_conn d_conn N : ℕ}
     (hc : 1 ≤ c_conn) (hb : 1 ≤ b) (hN2 : 2 ≤ N)
     (hPack : TConnectorPacker c_conn d_conn)

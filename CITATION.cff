@@ -6,7 +6,7 @@ authors:
   - family-names: Torcivia
     given-names: David
 date-released: 2026-12-09
-version: "1.1.1"
+version: "1.2.0"
 doi: "10.5281/zenodo.25024188"
 repository-code: "https://github.com/davidtorcivia/bounded-tree-alpha-toughness"
 license:
@@ -29,10 +29,13 @@ abstract: >-
   linear-forest-free graphs, graphs of bounded tree-independence number with a
   polynomial threshold O(ceil(beta)^16), K_{1,b+1}-free graphs with an h-vertex
   modulator (implying Kaiser-Vrana Conjecture 1.4 for line graphs of rank-r
-  hypergraphs) and (K_{1,d} U P_1)-free graphs, and fork-free graphs. Together
-  these results resolve all ten five-vertex forbidden induced forests. All four
-  proofs use a common routing, rounding, parity-repair, and core-absorption
-  method, accompanied by a Lean 4 formalization.
+  hypergraphs) and (K_{1,d} U P_1)-free graphs, and fork-free graphs, resolving
+  all ten five-vertex forbidden induced forests. In particular, every T-tough
+  non-Hamiltonian graph has tree-independence number Omega(T^{1/16}) and contains
+  Omega(T^{2/5}) pairwise vertex-disjoint induced stars of Omega(T^{1/5}) leaves
+  each. Every main theorem (both Hamiltonicity and Hamilton-connectedness) is
+  formalized in Lean 4, with the DeVos-McDonald-Pivotto and prime fork-free
+  structure theorems taken as explicit hypotheses.
 preferred-citation:
   type: article
   title: "Core Routing, Absorption, and Hamilton Cycles in Tough Graphs"

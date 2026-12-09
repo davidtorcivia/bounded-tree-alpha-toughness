@@ -15,4 +15,5 @@ import BoundedTreeAlphaToughness.CyclicBinaryCover
 import BoundedTreeAlphaToughness.StarFree
 import BoundedTreeAlphaToughness.PathFree
 import BoundedTreeAlphaToughness.ForkFree
+import BoundedTreeAlphaToughness.TreeAlphaHC
 import BoundedTreeAlphaToughness.AllTheorems

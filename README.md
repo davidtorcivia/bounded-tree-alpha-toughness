@@ -4,7 +4,7 @@
 
 **Author:** David Torcivia *(with AI assistance from Gemini, Codex, and Claude)*
 
-**Archival DOI (Zenodo):** [10.5281/zenodo.25024188](https://doi.org/10.5281/zenodo.25024188) (`v1.0.0`: [10.5281/zenodo.25024189](https://doi.org/10.5281/zenodo.25024189))
+**Archival DOI (Zenodo concept DOI, always resolves to the latest release):** [10.5281/zenodo.25024188](https://doi.org/10.5281/zenodo.25024188)
 
 ## Summary of Results
 
@@ -25,34 +25,34 @@ A reader who wishes to verify one main theorem end to end without reading the fu
 
 ## Lean 4 Formalization
 
-The core routing and absorption results and the main Hamiltonicity theorems across all four families, together with Hamilton-connectedness for the star, path, and fork families, are formally verified in **Lean 4 (`leanprover/lean4:v4.33.1` + Mathlib)** across 20 files (54,945 lines; 4,102 declarations: 19 library files totaling 51,092 lines plus standalone `SubcubicTConnectors.lean` at 3,853 lines). The development uses no `sorry`, `admit`, custom `axiom`, or kernel/compiler overrides, passes `lake env leanchecker --fresh`, and depends only on Lean's three standard axioms (`propext`, `Classical.choice`, `Quot.sound`).
+Every main theorem in the paper (Theorems 1.2–1.9: Hamiltonicity, Hamilton-connectedness, $r$-Hamiltonicity, and $r$-Hamilton-connectedness across all four graph families, together with the core routing and absorption interfaces) is formally verified in **Lean 4 (`leanprover/lean4:v4.33.1` + Mathlib)** across 21 files (56,738 lines: 20 library files totaling 52,885 lines plus standalone `SubcubicTConnectors.lean` at 3,853 lines). The development uses no `sorry`, `admit`, custom `axiom`, or kernel/compiler overrides, passes `lake env leanchecker --fresh`, and depends only on Lean's three standard axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
-Clean-checkout CI verification (escape-hatch scan across all 20 files, `lake build`, `#print axioms` on 29 exported theorems, `lake env leanchecker --fresh`, and `tectonic` PDF compilation) passed in GitHub Actions run [`48399030732`](https://github.com/davidtorcivia/bounded-tree-alpha-toughness/actions/runs/48399030732) (on `v1.0.0`, commit [`189bca4`](https://github.com/davidtorcivia/bounded-tree-alpha-toughness/commit/189bca4603b4fbb158eeca8f961a1ac30f9fc62f); also run [`48394180464`](https://github.com/davidtorcivia/bounded-tree-alpha-toughness/actions/runs/48394180464) on [`9d9cc62`](https://github.com/davidtorcivia/bounded-tree-alpha-toughness/commit/9d9cc62a89e805a48085bdf16248a976617fb50a)).
+Clean-checkout GitHub Actions CI verifies every commit via escape-hatch scanning across all 21 files, `lake build`, `#print axioms` on 34 exported theorems, `lake env leanchecker --fresh`, and `tectonic` PDF compilation.
 
 | Theorem family | Module | Explicit external hypotheses | Axioms |
 |---|---|---|---|
-| `bounded_treeAlpha_tough_hamiltonian`, `_rHamiltonian` | `MainTheorem.lean` | `TConnectorPacker` | `[propext, Classical.choice, Quot.sound]` |
-| `inducedTree_chvatal_erdos_hamiltonian` | `MainTheorem.lean` | `TConnectorPacker` | `[propext, Classical.choice, Quot.sound]` |
+| `bounded_treeAlpha_tough_hamiltonian`, `_rHamiltonian`, `inducedTree_chvatal_erdos_hamiltonian` | `MainTheorem.lean` | `TConnectorPacker` | `[propext, Classical.choice, Quot.sound]` |
+| `bounded_treeAlpha_tough_hamiltonConnected`, `_rHamiltonConnected`, `inducedTree_chvatal_erdos_hamiltonConnected` | `TreeAlphaHC.lean` | `TConnectorPacker` | `[propext, Classical.choice, Quot.sound]` |
 | `exact_multipartite_absorption`, `twoTough_multipartite_cores_absorption`, `sequential_dense_core_absorption` | `MultipartiteAbsorption.lean` | *(none)* | `[propext, Classical.choice, Quot.sound]` |
 | `cyclic_binary_parity_assembly`, `_endpoint_assembly` | `CyclicBinaryCover.lean` | *(none)* | `[propext, Classical.choice, Quot.sound]` |
-| `starFree_modulator_hamiltonian`, `_hamiltonConnected`, `kaiserVrana_rankR_lineGraph_hamiltonian` | `StarFree.lean` | `TConnectorPacker` | `[propext, Classical.choice, Quot.sound]` |
+| `starFree_modulator_hamiltonian`, `_hamiltonConnected`, `kaiserVrana_rankR_lineGraph_hamiltonian`, `_hamiltonConnected` | `StarFree.lean` | `TConnectorPacker` | `[propext, Classical.choice, Quot.sound]` |
 | `completeJoin_transfer_*`, `starPlusIsolate_tough_*` | `StarFree.lean` | `TConnectorPacker` | `[propext, Classical.choice, Quot.sound]` |
 | `linearSingleCore_prescribedMatching`, `_hamiltonian`, `_hamiltonConnected` | `PathFree.lean` | *(none)* | `[propext, Classical.choice, Quot.sound]` |
 | `mixedPool_hamiltonian`, `pathFree_tough_*`, `linearForestFree_tough_*` | `PathFree.lean` | `TConnectorPacker` | `[propext, Classical.choice, Quot.sound]` |
-| `forkFree_tough_*`, `allTenFiveVertexForests_tough_*` (Ham, HC, $r$-Ham, $r$-HC) | `AllTheorems.lean` | `TConnectorPacker`, `DJMVPrimeForkFree` | `[propext, Classical.choice, Quot.sound]` |
+| `starFree_modulator_rHamiltonian`, `_rHamiltonConnected`, `forkFree_tough_*`, `allTenFiveVertexForests_tough_*` (Ham, HC, $r$-Ham, $r$-HC) | `AllTheorems.lean` | `TConnectorPacker`, `DJMVPrimeForkFree` (fork/5-forest only) | `[propext, Classical.choice, Quot.sound]` |
 
 ### External Hypotheses and Scope
 
 - **Explicit `Prop` hypotheses (no custom axioms):**
   - `TConnectorPacker c_conn d_conn` (`SubcubicRounding.lean`), instantiated at `(6, 6)` by the subcubic specialization of DeVos, McDonald, and Pivotto (*J. Combin. Theory Ser. B* 119, 2016, Theorem 1.6);
   - `DJMVPrimeForkFree` (`ForkFree.lean`), used only for the fork-free and five-vertex-forest theorems, encoding Lozin and Milanič (*J. Discrete Algorithms* 6(4), 2008, Theorem 3) and Dyer, Jerrum, Müller, and Vušković (*SIAM J. Discrete Math.* 35(2), 2021; `arXiv:1909.03414`, Lemma 4 and Theorem 4).
-- **Paper-versus-Lean scope:** Lean certifies all four conclusions (Hamiltonicity, Hamilton-connectedness, $r$-Hamiltonicity, and $r$-Hamilton-connectedness) for $K_{1,b+1}$-free ($h = 0$), $(K_{1,d} \cup P_1)$-free, $P_h$-free, linear-forest-free, fork-free, and all ten five-vertex forests; Hamiltonicity and Hamilton-connectedness for general $h$-modulators, Kaiser–Vrána rank-$r$ hypergraph line graphs, clique-join, complete-join, and linear single-core graphs (with prescribed $r$-matching extensions via `linearSingleCore_prescribedMatching`), together with exact complete multipartite and dense-core absorption; and Hamiltonicity, $r$-Hamiltonicity, and induced-tree Hamiltonicity Corollary 1.4(1) for bounded $\text{tree-}\alpha$. The parts that remain paper-only are bounded-$\text{tree-}\alpha$ Hamilton-connectedness and $r$-Hamilton-connectedness (Theorem 1.3(2)), the $(P_h, K_{1,d})$-free and Hamilton-connectedness parts of Corollary 1.4, the $h > 0$ modulator $r$-deletion wrappers of Theorem 1.5(1), Corollary 1.6, the conditional larger-broom transfer (Proposition 7.11), and the sharpness and obstruction constructions (Proposition 4.11, Proposition C.7, and Appendix D). Via block-partitioned reserves, Lean proves tighter $O(b^5)$ clique-join, $O(d^{10})$ star-plus-isolate, and $8.40\times$ tighter fork-free bounds than the manuscript's stated thresholds.
+- **Paper-versus-Lean scope:** Lean certifies all four conclusions (Hamiltonicity, Hamilton-connectedness, $r$-Hamiltonicity, and $r$-Hamilton-connectedness) for bounded $\text{tree-}\alpha$ (Theorem 1.3), $K_{1,b+1}$-free with general $h$-modulators (Theorem 1.5(1)), $(K_{1,d} \cup P_1)$-free (Theorem 1.5(2)), $P_h$-free and linear-forest-free (Theorem 1.2), fork-free (Theorem 1.7), and all ten five-vertex forests (Corollary 1.8); both Hamiltonicity and Hamilton-connectedness for induced-tree connectivity (Corollary 1.4(1)), Kaiser–Vrána rank-$r$ hypergraph line graphs (Corollary 6.2), clique-join, complete-join, and linear single-core graphs (with prescribed $r$-matching extensions via `linearSingleCore_prescribedMatching`); and exact complete multipartite absorption (Theorem 1.9) and sequential dense-core absorption (Theorem C.5). The only results that remain paper-only are short secondary corollaries and counterexample or sharpness constructions: the $(P_h, K_{1,d})$-free part of Corollary 1.4(2), Corollary 1.6, the conditional larger-broom transfer (Proposition 7.11), and the sharpness and obstruction constructions (Proposition 4.11, Proposition C.7, and Appendix D). Via block-partitioned reserves, Lean proves tighter $O(b^5)$ clique-join, $O(d^{10})$ star-plus-isolate, and $8.40\times$ tighter fork-free bounds than the manuscript's stated thresholds.
 
 ## Repository Layout
 
 - `paper/main.tex` and `paper/main.pdf`: 76-page manuscript and compiled PDF (`sec_overview`, `sec_routing`, `sec_absorption`, `sec_paths`, `sec_stars_joins`, `sec_fork_free`, `sec_tree_alpha`, `sec_formalization`, `app_external`, `app_constants`, `app_additional`, `app_limits`, `references.bib`).
-- `BoundedTreeAlphaToughness/`: Lean 4 formalization (19 library files plus standalone `SubcubicTConnectors.lean`).
-- `.github/workflows/ci.yml`: Clean-checkout CI running the escape-hatch scan, `lake build`, `#print axioms` on 29 theorems, `lake env leanchecker --fresh`, and `tectonic` PDF compilation.
+- `BoundedTreeAlphaToughness/`: Lean 4 formalization (20 library files plus standalone `SubcubicTConnectors.lean`).
+- `.github/workflows/ci.yml`: Clean-checkout CI running the escape-hatch scan, `lake build`, `#print axioms` on 34 theorems, `lake env leanchecker --fresh`, and `tectonic` PDF compilation.
 - `.zenodo.json`, `CITATION.cff`, `LICENSE`: Zenodo release metadata, citation file, and dual licensing (CC BY 4.0 for manuscript and documentation; MIT for Lean 4 code).
 
 ## Reproducing Locally

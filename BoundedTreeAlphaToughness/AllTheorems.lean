@@ -4,6 +4,7 @@ import BoundedTreeAlphaToughness.MainTheorem
 import BoundedTreeAlphaToughness.StarFree
 import BoundedTreeAlphaToughness.PathFree
 import BoundedTreeAlphaToughness.ForkFree
+import BoundedTreeAlphaToughness.TreeAlphaHC
 
 /-!
 # Master Assembly: Fork-Free Toughness and All Ten Five-Vertex Forests
@@ -232,11 +233,84 @@ theorem forkFree_tough_rHamiltonConnected
 
 end ForkFreeMain
 
-/-! ## Section 3: Star-Free Toughness Wrappers (`h = 0` Modulator) -/
+/-! ## Section 3: Star-Free Modulator and `h = 0` Wrappers -/
 
 section StarFreeWrappers
 
 variable {V : Type u} [Fintype V] [DecidableEq V]
+
+private lemma starFree_modulator_deleteVerts {G : SimpleGraph V} {b h : ℕ}
+    (hmod : ∃ Z : Finset V, Z.card ≤ h ∧ IsStarFree (G.induce (Zᶜ : Set V)) (b + 1))
+    (S : Finset V) :
+    ∃ Z_S : Finset {v : V // v ∉ S}, Z_S.card ≤ h ∧
+      IsStarFree ((deleteVerts G S).induce (Z_Sᶜ : Set {v : V // v ∉ S})) (b + 1) := by
+  classical
+  obtain ⟨Z, hZ_card, hZ_sf⟩ := hmod
+  let Z_S : Finset {v : V // v ∉ S} := Finset.univ.filter (fun x => x.1 ∈ Z)
+  refine ⟨Z_S, ?_, ?_⟩
+  · have hsub : Z_S.image Subtype.val ⊆ Z := by
+      intro v hv
+      rcases Finset.mem_image.mp hv with ⟨x, hx, rfl⟩
+      exact (Finset.mem_filter.mp hx).2
+    have hle := Finset.card_le_card hsub
+    rw [Finset.card_image_of_injective _ Subtype.val_injective] at hle
+    omega
+  · let f : (deleteVerts G S).induce (Z_Sᶜ : Set {v : V // v ∉ S}) ↪g G.induce (Zᶜ : Set V) :=
+      { toFun := fun x => ⟨x.1.1, fun hxZ =>
+          x.2 (Finset.mem_coe.mpr (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hxZ⟩))⟩
+        inj' := fun _ _ h => Subtype.ext (Subtype.ext (congrArg (fun z : (Zᶜ : Set V) => z.1) h))
+        map_rel_iff' := Iff.rfl }
+    intro x I hI_nbr hI_ind
+    let I' : Finset (Zᶜ : Set V) := I.image f
+    have hI'nbr : ∀ y ∈ I', (G.induce (Zᶜ : Set V)).Adj (f x) y := fun y hy => by
+      rcases Finset.mem_image.mp hy with ⟨a, ha, rfl⟩
+      exact hI_nbr a ha
+    have hI'ind : (G.induce (Zᶜ : Set V)).IsIndepSet (I' : Set (Zᶜ : Set V)) := by
+      intro a ha b' hb' hab hadj
+      rcases Finset.mem_image.mp (Finset.mem_coe.mp ha) with ⟨a₀, ha₀, rfl⟩
+      rcases Finset.mem_image.mp (Finset.mem_coe.mp hb') with ⟨b₀, hb₀, rfl⟩
+      exact hI_ind (Finset.mem_coe.mpr ha₀) (Finset.mem_coe.mpr hb₀)
+        (fun h => hab (congrArg f h)) hadj
+    have hlt := hZ_sf (f x) I' hI'nbr hI'ind
+    rwa [Finset.card_image_of_injective _ f.injective] at hlt
+
+/-- `r`-Hamiltonicity with an `h`-vertex modulator to `K_{1,b+1}`-free (`b ≥ 1`). -/
+theorem starFree_modulator_rHamiltonian {G : SimpleGraph V} {c_conn d_conn b h r : ℕ}
+    (hc : 1 ≤ c_conn) (hb : 1 ≤ b)
+    (hPack : TConnectorPacker c_conn d_conn)
+    (hcard : r + 3 ≤ Fintype.card V)
+    (hmod : ∃ Z : Finset V, Z.card ≤ h ∧ IsStarFree (G.induce (Zᶜ : Set V)) (b + 1))
+    (htough : IsTough G (starModThreshold c_conn d_conn b h + (r : ℝ) / 2)) :
+    IsRHamiltonian G r := by
+  intro S hS
+  have hcardS : 3 ≤ Fintype.card {v : V // v ∉ S} := by
+    rw [Fintype.card_subtype_compl, Fintype.card_coe]
+    omega
+  have htoughS : IsTough (deleteVerts G S) (starModThreshold c_conn d_conn b h) := by
+    have hdel := htough.of_deleteVerts S
+    have hSr : (S.card : ℝ) ≤ (r : ℝ) := by exact_mod_cast hS
+    exact hdel.mono (by linarith)
+  exact starFree_modulator_hamiltonian hc hb hPack hcardS
+    (starFree_modulator_deleteVerts hmod S) htoughS
+
+/-- `r`-Hamilton-connectedness with an `h`-vertex modulator to `K_{1,b+1}`-free (`b ≥ 1`). -/
+theorem starFree_modulator_rHamiltonConnected {G : SimpleGraph V} {c_conn d_conn b h r : ℕ}
+    (hc : 1 ≤ c_conn) (hb : 1 ≤ b)
+    (hPack : TConnectorPacker c_conn d_conn)
+    (hcard : r + 3 ≤ Fintype.card V)
+    (hmod : ∃ Z : Finset V, Z.card ≤ h ∧ IsStarFree (G.induce (Zᶜ : Set V)) (b + 1))
+    (htough : IsTough G (starModThreshold c_conn d_conn b h + (r : ℝ) / 2 + 1)) :
+    IsRHamiltonConnected G r := by
+  intro S hS
+  have hcardS : 3 ≤ Fintype.card {v : V // v ∉ S} := by
+    rw [Fintype.card_subtype_compl, Fintype.card_coe]
+    omega
+  have htoughS : IsTough (deleteVerts G S) (starModThreshold c_conn d_conn b h + 1) := by
+    have hdel := htough.of_deleteVerts S
+    have hSr : (S.card : ℝ) ≤ (r : ℝ) := by exact_mod_cast hS
+    exact hdel.mono (by linarith)
+  exact starFree_modulator_hamiltonConnected hc hb hPack hcardS
+    (starFree_modulator_deleteVerts hmod S) htoughS
 
 /-- `K_{1,b+1}`-free toughness implies Hamiltonicity (`b ≥ 1`). -/
 theorem starFree_tough_hamiltonian {G : SimpleGraph V} {c_conn d_conn b : ℕ}
