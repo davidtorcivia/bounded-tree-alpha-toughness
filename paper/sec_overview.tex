@@ -1,0 +1,86 @@
+\section{Overview of the Proof}\label{sec:overview}
+
+Let us explain the idea of the proof. Finding a Hamilton cycle in a graph $G$ of high toughness requires balancing two demands at once: global connectivity across the entire graph and local degree-two structure at every vertex. Our approach separates these roles by partitioning the vertex set into dense or highly connected \emph{cores} and a structurally tame \emph{exterior}, building an Eulerian system of exterior paths connecting the cores, and then absorbing the endpoints of those paths inside each core individually.
+
+\medskip\noindent\textbf{Cores and the exterior.}
+Given a tough graph $G$, we first extract an inclusion-maximal collection of pairwise disjoint induced subgraphs $P_1, \dots, P_N$, called \emph{cores}, setting $C = \bigsqcup_{i=1}^N P_i$ and $E = V(G) \setminus C$. The internal structure demanded of a core depends on the graph class: in $P_h$-free graphs, every core is a $1728$-clique; in excluded-star graphs and graphs of bounded tree-independence number, every core is $m$-connected with independence number at most $b$; in our general absorption theorems, cores may also be complete multipartite or have high minimum degree.
+
+Maximality of the packing forces the \emph{exterior} $G[E]$ to be structurally tame: bounded chromatic number in $P_h$-free graphs, bounded maximum degree in $K_{1, b+1}$-free graphs, and bounded treewidth in graphs of bounded $\treealpha$. Meanwhile, each core $P_i$ is rich enough internally to absorb external paths meeting it at distinct vertices (called \emph{ports}), provided those paths link the cores in a connected, even way. Specifically, we construct a \emph{prescribed path family} $\mathcal{W}$ of pairwise vertex-disjoint positive-length simple paths with distinct endpoints in $C$ and internal vertices partitioning $E$, such that the \emph{core quotient multigraph} $M(\mathcal{W})$ on $[N]$ obtained by contracting each $P_i$ to vertex $i$ is connected and Eulerian (every vertex has even degree, with loops contributing $2$). Figure~\ref{fig:overview-pipeline} illustrates the four stages of the argument.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[
+  >=Stealth,
+  line cap=round, line join=round,
+  stage/.style={
+    rounded corners=4pt,
+    draw=darkblue!70,
+    fill=black!3,
+    line width=0.8pt,
+    text width=5.9cm,
+    inner sep=7pt,
+    align=left,
+    font=\footnotesize
+  },
+  flow/.style={-{Latex[length=2.2mm,width=1.5mm]}, draw=darkblue, line width=0.95pt}
+]
+  \node[stage] (s1) {%
+    \textbf{\textcolor{darkblue}{1. Cores and exterior pools}}\\[3pt]
+    Pack maximal disjoint cores $P_1, \dots, P_N$; exterior $G[E]$ is tame. Toughness and Hall's theorem yield disjoint neighbor pools $Q(x)$ for $x \in E$ (avoiding core reserves when needed).%
+  };
+
+  \node[stage, right=1.1cm of s1] (s2) {%
+    \textbf{\textcolor{darkblue}{2. Core routing and rounding}}\\[3pt]
+    Farkas duality and Kruskal ball-growing give a fractional packing. Subcubic laminar rounding and $T$-connector packing yield $k$ disjoint core trees; matroid rounding selects $T_1^*, T_2^*$ leaving $|S(x)| \ge 2$.%
+  };
+
+  \node[stage, below=1.2cm of s1] (s3) {%
+    \textbf{\textcolor{darkblue}{3. Cyclic binary assembly}}\\[3pt]
+    Direct each uncovered $x \in E$ to two vertices of $S(x)$, giving in-degree at most $1$. Open/closed component covers and $\OFF$/$\ON$ spokes along $T_2^*$ produce $\mathcal{W}$ with $M(\mathcal{W})$ connected and even.%
+  };
+
+  \node[stage, below=1.2cm of s2] (s4) {%
+    \textbf{\textcolor{darkblue}{4. Sequential core absorption}}\\[3pt]
+    Trace an Euler tour of $M(\mathcal{W})$ using temporary port matchings $A_i$. Replace each $A_i$ inside $G[P_i]$ (via CDS reserves, multipartite/clique matching, or density closure) to obtain a Hamilton cycle.%
+  };
+
+  \draw[flow] (s1.east) -- (s2.west);
+  \draw[flow] (s2.south) -- ++(0, -0.6) -| (s3.north);
+  \draw[flow] (s3.east) -- (s4.west);
+\end{tikzpicture}
+\caption{The four stages of the proof, from packing disjoint cores in $G$ to absorbing a connected Eulerian path family $\mathcal{W}$ into a Hamilton cycle.}\label{fig:overview-pipeline}
+\end{figure}
+
+\medskip\noindent\textbf{Routed core trees and why two trees are needed.}
+When $N \ge 2$, the family $\mathcal{W}$ must connect all $N$ cores. A \emph{routed core tree} is a family of $N - 1$ pairwise vertex-disjoint core-to-core paths, each with endpoints in distinct cores and internal vertices in $E$, whose contraction on $[N]$ is a spanning tree; several routed core trees are \emph{globally vertex-disjoint} if all of their physical paths are pairwise vertex-disjoint.
+
+In our assembly, we always construct \emph{two} globally vertex-disjoint routed core trees $T_1^*$ and $T_2^*$. As in classical Eulerian spanning-subgraph constructions, placing $T_1^*$ permanently into $\mathcal{W}$ keeps $M(\mathcal{W})$ connected, while the disjoint second tree $T_2^*$ acts as a parity-repair mechanism capable of flipping the degree parities of any even subset of cores without disturbing connectivity.
+
+Toughness produces $k$ globally vertex-disjoint routed core trees without any structural assumptions on the cores or exterior (Sections~\ref{subsec:fractional-packing} and~\ref{subsec:subcubic-rounding}). First, Theorem~\ref{thm:fractional-packing} finds a fractional core-path packing $y : \mathcal{P} \to \mathbb{R}_{\ge 0}$ crossing every partition $\Pi$ of $[N]$ with total weight at least $|\Pi| - 1$, while placing load at most $4(1/m + 1/\tau)$ on each core vertex and at most $2/\tau$ on each exterior vertex. By Farkas's lemma, this reduces to a dual inequality for arbitrary vertex costs $\mu \ge 0$. Assigning each pair $ab$ the minimum weighted path cost $d(a, b)$ between $P_a$ and $P_b$, we write the minimum spanning tree weight $\MST(d)$ as the Kruskal integral $2\int_0^\infty (c(t) - 1)\,dt$ and grow pairwise disjoint, pairwise anticomplete balls around the components of the threshold graph at radius $t$. The boundary set $S(t)$ separates all nonempty balls in $G$, so $\tau$-toughness bounds the number of nonempty balls by $|S(t)|/\tau$ whenever there are at least two (and in all cases bounds it by $|S(t)|/\tau + 1$), while every empty ball forces an entire core of size at least $m$ into $S(t) \cap C$ and is charged to $|S(t) \cap C|/m$. Integrating over $t$ proves the dual bound.
+
+Second, Theorem~\ref{thm:block-routing} rounds a scaled fractional packing into $k$ integral globally vertex-disjoint routed core trees, even respecting block partitions of the cores used to protect reserve sets. We form an auxiliary simple graph $G^+$ with an independent terminal set $Z = \{z_1, \dots, z_N\}$ representing the cores and nonterminals $U$ representing exterior vertices and core blocks. Scaling the fractional flow so that every $Z$-separating cut has weight at least $6k + 6$ and every nonterminal has fractional degree at most $1/3$, iterative laminar rounding (Lemma~\ref{lem:subcubic-rounding}) yields a spanning subgraph $F \subseteq G^+$ keeping all $Z$-separating cuts at least $6k + 6$ with $d_F(u) \le 3$ for all $u \in U$. By DeVos, McDonald, and Pivotto~\cite[Theorem~1.6]{DeVosMcDonaldPivotto2016}, $F$ contains $k$ pairwise edge-disjoint $Z$-connectors $H_1, \dots, H_k$. Since every nonterminal $u \in U$ has even degree in each $H_j$ and total degree at most $3$ in $F$, each $u \in U$ has degree $2$ in at most one $H_j$, making the connectors vertex-disjoint on $U$. Suppressing degree-$2$ nonterminals and trimming paths across fundamental cuts yields $k$ globally vertex-disjoint routed core trees.
+
+\medskip\noindent\textbf{Exterior pools, matroid rounding, and cyclic binary covers.}
+Next, every exterior vertex $x \in E$ must end up with degree $2$ inside a path of $\mathcal{W}$ ending in $C$, with no cycles trapped in $E$. Because $G[E]$ is $w$-colorable, every subset $X \subseteq E$ contains an independent set $I$ of size at least $|X|/w$; toughness gives $|N_G(I)| \ge \tau|I|$, so Hall's marriage theorem~\cite{Hall1935} extracts pairwise disjoint \emph{neighbor pools} $Q(x) \subseteq N_G(x)$ of size $D$ for all $x \in E$ (avoiding reserve blocks and, for Hamilton-connectedness, reserving two anchor vertices $c_u \in N_G(u)$ and $c_v \in N_G(v)$).
+
+The routed core trees $T_1, \dots, T_k$ may meet these pools. To leave every $x \in E$ with at least two unused pool neighbors, we select two trees $T_1^*, T_2^*$ from $q' \le k$ available trees by additive matroid basis rounding (Lemma~\ref{lem:matroid-rounding}) on the $2$-fold graphic matroid union $M(G_S)^{\vee 2}$ (Lemma~\ref{lem:k-forest-matroid}). Starting from the uniform fractional solution $z \equiv 2/q'$, each pool $Q(x)$ has fractional load at most $2D/q'$, and rounding adds at most $2\Delta$, where $\Delta$ bounds the maximum number of pool vertices hit by a single path $P$ (the maximum column sum). Whenever $2D/q' + 2\Delta \le D - 2$, every $x \in E$ retains a \emph{residual pool} $S(x) = Q(x) \setminus V(T_1^* \cup T_2^*)$ of size at least $2$. Controlling $\Delta$ is the main step where each graph family's structure enters.
+
+Given $T_1^*, T_2^*$ and disjoint residual pools $S(x)$ ($|S(x)| \ge 2$), Theorem~\ref{thm:binary-assembly} covers $E$ and repairs core parities together. Directing two arcs from each uncovered $x \in E \setminus V(T_1^* \cup T_2^*)$ to two vertices of $S(x)$ (and none from $C$) produces a digraph $\mathcal{D}$ of maximum in-degree at most $1$. Tracing predecessors backward shows that each weak component of $\mathcal{D}$ is either a rooted binary tree with leaves in $C$ or a single directed cycle $\Gamma$ inside $E$ with disjoint rooted binary trees attached to its second out-neighbors (Lemma~\ref{lem:cyclic-binary-covers}). Observe that $\mathcal{D}$ need not be acyclic: every rooted binary tree admits both a \emph{closed cover} (disjoint core-to-core paths covering its exterior vertices) and an \emph{open cover} (a closed cover plus one path from the root to a core leaf, Lemma~\ref{lem:binary-tree-covers}); for a cyclic component, deleting one arc of $\Gamma$ and taking open covers on its two endpoint branches and closed covers on the rest covers the whole component.
+
+To make $T_2^*$ a parity switch, each internal vertex $z \in V(T_2^*) \cap E$ selects one child $c(z) \in S(z)$. Since $z \notin V(\mathcal{D})$, these vertices $c(z)$ have in-degree $0$ in $\mathcal{D}$ and root pairwise disjoint binary trees $T_z$, whose open covers attach a \emph{spoke} path from $z$ through $c(z)$ to a core leaf $a_z \in C$. Along any path $P = (v_0, \dots, v_\ell)$ of $T_2^*$ between $P_a$ and $P_b$, keeping all spokes together with either the odd edges of $P$ (state $\OFF$) or the even edges of $P$ (state $\ON$) gives every internal vertex $v_t$ degree $2$ while changing the used core ports by the symmetric difference $\{v_0, v_\ell\}$ (Figure~\ref{fig:off-on-toggle}). Rooting $T_2^*$ and toggling bottom-up makes every core degree in $M(\mathcal{W})$ even. For Hamilton-connectedness between $u$ and $v$, we work in $G - \{u, v\}$, use open covers at the two in-degree-$0$ anchors $c_u, c_v$ to build a compulsory path $P_{uv}^*$ across the artificial edge $uv$ in $G + uv$, absorb to a Hamilton cycle of $G + uv$, and remove $uv$.
+
+\medskip\noindent\textbf{Sequential core absorption.}
+Given a prescribed path family $\mathcal{W}$ whose core quotient $M(\mathcal{W})$ is connected and even, Lemma~\ref{lem:seq-core-absorption} reduces multi-core absorption to single cores (Figure~\ref{fig:seq-absorption}). Following an Euler tour of $M(\mathcal{W})$, we pair consecutive exit and entry ports within each $P_i$ by formal temporary edges forming a matching $A_i$ of size $p_i$ on the $2p_i$ ports of $P_i$, yielding a single cycle $\Gamma_0$ on $V(\mathcal{W})$. Visiting $P_1, \dots, P_N$ in order, deleting $A_i$ splits the current cycle into $p_i$ external paths whose endpoints partition the ports of $P_i$, and a local absorption theorem replaces $A_i$ by real edges inside $G[P_i]$ spanning all unused vertices of $P_i$.
+
+Section~\ref{sec:absorption} establishes three local core interfaces. First, for bounded-independence cores with $\alpha(G[P_i]) \le b$ (Theorem~\ref{thm:flexible-absorption}), we require $2b$ disjoint connected dominating sets (CDSs) of $G[P_i]$ disjoint from $V(\mathcal{W})$: greedy merging inside $G[P_i]$ leaves at most $b$ paths, at most $b - 1$ CDSs bridge them into one path $Q^*$, and the remaining at least $b + 1$ CDSs ensure connectivity at least $b + 1 \ge \alpha + 1$ on the leftover vertices plus the endpoints of $Q^*$, letting Chv\'atal--Erd\H{o}s Hamilton-connectedness (Lemma~\ref{lem:chvatal-erdos-hc}) close the cycle. Upfront, Lemma~\ref{lem:cds-reserves} extracts $4b + 4$ disjoint CDSs from any $m$-connected core with $\alpha \le b$, which are protected during pool extraction and routing via block constraints.
+
+Second, for complete multipartite cores (Theorem~\ref{thm:exact-multipartite} and Corollary~\ref{cor:2tough-multipartite}), no reserves and no bound on $\alpha$ are needed: giving each external path and each unused core vertex two colored ends reduces absorption to a rainbow perfect matching of the $2(n_i - p_i)$ ends followed by cycle-merging swaps, yielding the exact criterion $2|A_{i, j}| - e_{i, j} \le n_i - p_i$, which holds automatically for every $2$-tough complete multipartite core and every clique of order at least $3$. Third, for dense cores (Theorem~\ref{thm:density-absorption}), matching-preserving closure shows that $\delta(G[P_i]) \ge \lceil (n_i + p_i)/2 \rceil$ suffices without reserves.
+
+\medskip\noindent\textbf{How the four graph families fit together.}
+Each hereditary class supplies its own core packing and column bound $\Delta$:
+\begin{enumerate}[label=(\arabic*)]
+  \item \emph{$P_h$-free and linear-forest-free graphs} (Section~\ref{sec:paths}): a maximal packing of $1728$-cliques leaves an exterior with $\omega(H[E]) \le 1727$, hence bounded chromatic number by Gravier, Ho\`ang, and Maffray~\cite{GravierHoangMaffray2003} (Lemma~\ref{lem:ghm}). Shortening each routed path to an induced path bounds its order by $h - 1$, giving $\Delta \le h - 1$, and Corollary~\ref{cor:2tough-multipartite} absorbs clique cores without reserves.
+  \item \emph{Excluded induced stars, modulators, and $(K_{1, d} \cup P_1)$-free graphs} (Section~\ref{sec:stars-joins}): packing $m$-connected cores with $\alpha \le b$ leaves an exterior of bounded maximum degree (Lemma~\ref{lem:bounded-alpha-splitting}), so all Hall pools $Q(x)$ can be placed inside $C$. Every routed path then hits $\bigcup_x Q(x)$ only at its two core endpoints, giving $\Delta \le 2$ without path shortening. Modulator vertices route through reserved anchors, and $(K_{1, d} \cup P_1)$-free graphs reduce via co-component structure (Lemma~\ref{lem:star-isolate-cocomponent}) and complete-join transfer (Lemma~\ref{lem:complete-join-transfer}) to clique joins of $K_{1, d^2}$-free graphs.
+  \item \emph{Fork-free graphs} (Section~\ref{sec:fork-free}): Proposition~\ref{prop:broom-column-witness} in Appendix~\ref{app:limits} shows that independent pool selection with path shortening does not bound rounding columns in fork-free graphs. Instead, the prime fork-free structure theorems of~\cite{LozinMilanic2008,DyerJerrumMullerVuskovic2021} yield that every prime fork-free graph is claw-free or $P_{36}$-free (Theorem~\ref{thm:prime-fork-dichotomy}), giving a modular partition into claw-free modules with a $P_{36}$-free quotient (Theorem~\ref{thm:two-layer-modular}). Compressing each module into cliques along a minimum path cover transfers toughness via Lemma~\ref{lem:clique-join-starfree} and reduces to Theorem~\ref{thm:Ph-free} at $h = 36$.
+  \item \emph{Bounded tree-independence number} (Section~\ref{sec:tree-alpha}): packing bag-contained $m$-connected cores leaves an exterior $G[E]$ of bounded treewidth (Lemma~\ref{lem:core-packing}). Pools may now lie partly in $E$ and induced paths can be long, so we start from many preliminary core-cloned spanning families of core-to-core paths (called \emph{routed core skeletons} in Corollary~\ref{cor:core-clones}, where paths may share core vertices up to multiplicity $a$), shortcut any path hitting an exterior pool $Q(x) \cap E$ more than $L$ times (Lemma~\ref{lem:shortcutting}), and orient path--pool incidences via the subtree intersection property of the tree decomposition. A two-stage matroid rounding procedure (Theorem~\ref{thm:two-stage}) controls exterior pools in Stage~1, recovers $7$ disjoint routed trees via Theorem~\ref{thm:block-routing}, and controls core pools in Stage~2 before concluding by CDS absorption.
+\end{enumerate}

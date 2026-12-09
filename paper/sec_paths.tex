@@ -1,73 +1,151 @@
 \section{Excluded Induced Paths and All Linear Forests}\label{sec:paths}
 
-We now give a self-contained proof of Theorem~\ref{thm:Ph-free} directly from the routing engine of Section~\ref{sec:routing} and the zero-reserve clique absorption of Section~\ref{sec:absorption}, first isolating the general mixed-pool criterion and the Gravier--Ho\`ang--Maffray chromatic bound.
+In this section we prove Theorem~\ref{thm:Ph-free}, establishing finite toughness thresholds for $P_h$-free graphs and, more generally, for graphs excluding any fixed linear forest. The strategy combines two properties of $P_h$-free graphs: after packing an inclusion-maximal family of large clique cores, the exterior has bounded clique number and hence bounded chromatic number, while every induced core-to-core path has at most $h - 3$ internal vertices. We first isolate a general mixed-pool criterion (Theorem~\ref{thm:mixed-pools}) built from the routing, rounding, and cyclic binary assembly results of Section~\ref{sec:routing} together with the clique absorption of Section~\ref{sec:absorption}, and then pair it with the Gravier--Ho\`ang--Maffray chromatic bound (Lemma~\ref{lem:ghm}) to deduce Theorem~\ref{thm:Ph-free}.
 
 \subsection{The mixed-pool criterion}\label{subsec:mixed-pools}
 
+To allow exterior vertices of high exterior degree, Theorem~\ref{thm:mixed-pools} partitions the exterior $E$ into two sets $A$ and $B$. Vertices in $A$ have bounded degree inside $E$, so their neighbor pools can be placed inside the cores $C$. Vertices in $B$ may have large exterior degree, so their pools are allowed to use exterior vertices as well; condition~(3) controls how many such exterior pool vertices any induced core-to-core path can encounter, which bounds the column sums of the matroid rounding matrix.
+
 \begin{theorem}[Mixed-Pool Criterion]\label{thm:mixed-pools}
-Put $m_0 := 1728$, let $a, \ell \ge 0$ and $w \ge 1$ be integers, and set $D := 6\ell + 18$ and $T_0 := \max\{1728,\; a + (6\ell + 20)w\}$. Suppose a non-complete $T_0$-tough graph $H$ on at least $3$ vertices has disjoint clique cores $P_1, \dots, P_N$ of order at least $m_0$ ($N \ge 1$), $C := \bigsqcup_{i=1}^N P_i$, $E := V(H) \setminus C$, with:
+Put $m_0 := 1728$, let $a, \ell \ge 0$ and $w \ge 1$ be integers, and set $D := 6\ell + 18$ and $T_0 := \max\{1728,\; a + (6\ell + 20)w\}$. Suppose a non-complete $T_0$-tough graph $H$ on at least $3$ vertices has disjoint clique cores $P_1, \dots, P_N$ of order at least $m_0$ ($N \ge 1$), $C := \bigsqcup_{i=1}^N P_i$, and $E := V(H) \setminus C$, such that:
 \begin{enumerate}
   \item $\chi(H[E]) \le w$;
   \item $E = A \sqcup B$, with $|N_H(x) \cap E| \le a$ for every $x \in A$;
   \item setting $M := \bigcup_{x \in B} (N_H(x) \cap E)$, every induced core-to-core path with internal vertices in $E$ meets $M$ in at most $\ell$ vertices.
 \end{enumerate}
-Then $H$ is Hamiltonian. Moreover, for any $A_1, A_2 \subseteq V(H)$ of size at least $2$, distinct $c_1 \in A_1, c_2 \in A_2$ can be reserved outside all pools and routed trees; hence if $H = G - \{u, v\}$ with $|N_G(u) \cap V(H)|, |N_G(v) \cap V(H)| \ge 2$, then $G$ has a spanning $u$-$v$ path.
+Then $H$ is Hamiltonian. Moreover, for any $A_1, A_2 \subseteq V(H)$ of size at least $2$, distinct vertices $c_1 \in A_1$ and $c_2 \in A_2$ can be reserved outside all pools and routed trees; hence if $H = G - \{u, v\}$ for distinct $u, v \in V(G)$ with $|N_G(u) \cap V(H)| \ge 2$ and $|N_G(v) \cap V(H)| \ge 2$, then $G$ has a spanning $u$-$v$ path.
 \end{theorem}
 
 \begin{proof}
-\emph{Step 1: Hall neighbor pools.}
-Set $L(x) := N_H(x) \cap C$ for $x \in A$ and $L(x) := N_H(x)$ for $x \in B$. For any nonempty $X \subseteq E$, $w$-colorability of $H[E]$ supplies an independent set $I \subseteq X$ with $|I| \ge |X|/w$, so $|N_H(I)| \ge T_0 |I|$ (using $\delta(H) \ge 2T_0$ by Proposition~\ref{prop:toughness-basic}(1) when $|I| = 1$). Every vertex of $N_H(I) \setminus \bigcup_{x \in I} L(x)$ is an exterior neighbor of $I \cap A$ (at most $a|I|$ in number), giving
+\setcounter{claim}{0}\stepcounter{claimblock}%
+Let $H$, $P_1, \dots, P_N$, $C$, and $E = A \sqcup B$ satisfy hypotheses~(1)--(3). When $A_1, A_2 \subseteq V(H)$ of size at least $2$ are given (in particular, $A_1 := N_G(u) \cap V(H)$ and $A_2 := N_G(v) \cap V(H)$ in the endpoint statement), we reserve the anchors $c_1 \in A_1$ and $c_2 \in A_2$ simultaneously with the neighbor pools. Note that if $N = 1$, then $E$ is nonempty because $H$ is non-complete whereas $P_1$ is a clique.
+
+Define candidate neighbor sets $L(x) := N_H(x) \cap C$ for $x \in A$ and $L(x) := N_H(x)$ for $x \in B$. We first extract pairwise disjoint pools of size $D$ inside these candidate sets.
+
+\begin{claim}\label{cl:mixed-pools-hall}
+There exist pairwise disjoint $D$-element pools $Q(x) \subseteq L(x)$ for all $x \in E$. Moreover, when sets $A_1, A_2 \subseteq V(H)$ of size at least $2$ are specified, there also exist distinct vertices $c_1 \in A_1$ and $c_2 \in A_2$ disjoint from $\bigcup_{x \in E} Q(x)$.
+\end{claim}
+
+\begin{claimproof}{cl:mixed-pools-hall}
+We apply Hall's marriage theorem~\cite{Hall1935} to a bipartite demand graph whose right side is $V(H)$. In the Hamilton cycle case, the left side is $E$, with each $x \in E$ assigned demand $D$ and joined to $L(x)$. In the anchored case, the left side is $E \sqcup \{r_1, r_2\}$, where each $x \in E$ has demand $D$ and is joined to $L(x)$, while $r_1$ and $r_2$ each have demand $1$ and are joined to $A_1$ and $A_2$, respectively.
+
+Let $Y$ be a nonempty subset of the left side, and put $X := Y \cap E$. If $X = \varnothing$, then we are in the anchored case with $Y \subseteq \{r_1, r_2\}$, so the total demand of $Y$ is $|Y| \le 2$, whereas every $r_i \in Y$ has $|A_i| \ge 2 \ge |Y|$ neighbors in $V(H)$.
+
+Suppose now that $X \ne \varnothing$. Since $\chi(H[E]) \le w$ by hypothesis~(1), the induced subgraph $H[X]$ contains an independent set $I \subseteq X$ with $|I| \ge |X|/w$. We claim that $|N_H(I)| \ge T_0 |I|$. Indeed, if $|I| = 1$, then because $H$ is non-complete and $T_0$-tough, Proposition~\ref{prop:toughness-basic}(1) gives $|N_H(I)| \ge \delta(H) \ge 2T_0 > T_0 |I|$. If $|I| \ge 2$, then removing $N_H(I)$ separates the vertices of $I$ into at least $|I|$ components of $H - N_H(I)$, so $T_0$-toughness gives $|N_H(I)| \ge T_0 |I|$.
+
+Next, consider any vertex $y \in N_H(I) \setminus \bigcup_{x \in I} L(x)$. Because $L(x) = N_H(x)$ for all $x \in B$, such a vertex $y$ must lie in $N_H(x) \setminus C = N_H(x) \cap E$ for some $x \in I \cap A$. By hypothesis~(2), each $x \in I \cap A$ has at most $a$ neighbors in $E$, so there are at most $a|I \cap A| \le a|I|$ vertices in $N_H(I) \setminus \bigcup_{x \in I} L(x)$. Since $T_0 \ge a + (6\ell + 20)w = a + (D + 2)w$, it follows that
 \[
-  \Bigl|\bigcup_{x \in X} L(x)\Bigr| \;\ge\; (T_0 - a)|I| \;\ge\; (6\ell + 20)w \cdot \frac{|X|}{w} \;=\; (D + 2)|X|.
+  \Bigl|\bigcup_{x \in X} L(x)\Bigr| \;\ge\; \Bigl|\bigcup_{x \in I} L(x)\Bigr| \;\ge\; (T_0 - a)|I| \;\ge\; (D + 2)w \cdot \frac{|X|}{w} \;=\; (D + 2)|X|.
 \]
-Hall's theorem~\cite{Hall1935} therefore yields pairwise disjoint $D$-element pools $Q(x) \subseteq L(x)$ ($x \in E$) and (when $A_1, A_2$ are specified) distinct $c_1 \in A_1, c_2 \in A_2$ outside $\bigcup_{x \in E} Q(x)$.
+Because $|X| \ge 1$, we have $(D + 2)|X| \ge D|X| + 2$, which is at least the total demand of $Y$ in both the unanchored and anchored cases. By Hall's theorem~\cite{Hall1935}, the claimed pools $Q(x)$ (and distinct anchors $c_1, c_2$, when specified) exist.
+\end{claimproof}
 
-\smallskip\noindent\emph{Step 2: Five routed trees and induced shortening.}
-If $N = 1$, set $T_1^* = T_2^* := \varnothing$ (noting $E \ne \varnothing$ since $H$ is non-complete) and skip to Step~4. Otherwise $N \ge 2$. Scale Theorem~\ref{thm:fractional-packing} (with $T_0 \ge m_0 = 1728$) by $M_5 = 36(5 + 1) = 216$: core loads are at most $8 \cdot 216 / 1728 = 1$ and exterior loads are at most $2 \cdot 216 / T_0 \le 1$, while every nontrivial bipartition crosses weight at least $M_5$. Theorem~\ref{thm:block-routing} ($k = 5$, singleton blocks, invoking Lemma~\ref{lem:subcubic-rounding} and DeVos--McDonald--Pivotto~\cite[Theorem~1.6]{DeVosMcDonaldPivotto2016} with $6k + 6 = 36$) produces $5$ globally vertex-disjoint routed core trees. Shorten each physical path $P$ to a shortest path between its endpoints inside $H[V(P)]$; this makes every path induced while preserving endpoints, interior in $E$, and global vertex-disjointness.
+We next route five vertex-disjoint core trees when there are at least two cores, and shorten every physical path so that it becomes induced.
 
-\smallskip\noindent\emph{Step 3: $2$-of-$q'$ matroid rounding.}
-Discard the at most $2$ trees meeting $\{c_1, c_2\}$ if present, leaving $q' \ge 3$ trees whose paths form a multiset $S$ of $q'(N - 1)$ edges on $[N]$. Apply Lemma~\ref{lem:matroid-rounding} to the $2$-fold graphic matroid union $M(G_S)^{\vee 2}$ (Lemma~\ref{lem:k-forest-matroid}) from $z \equiv 2/q'$ with rows $\Lambda_{x, P} := |Q(x) \cap V(P)|$ ($x \in E$). By global disjointness, every unscaled row sum is at most $|Q(x)| = D$. Because $Q(x) \subseteq C$ for all $x \in A$, every exterior pool vertex belongs to $M$; disjointness of $\{Q(x)\}$ and hypothesis~(3) therefore bound every column sum by $2 + |V(P) \cap M| \le \ell + 2$. Rounding yields two globally vertex-disjoint routed core trees $T_1^*, T_2^*$ hitting each $Q(x)$ in at most
+\begin{claim}\label{cl:mixed-pools-trees}
+If $N \ge 2$, then $H$ contains $5$ globally vertex-disjoint routed core trees whose physical paths are induced paths in $H$.
+\end{claim}
+
+\begin{claimproof}{cl:mixed-pools-trees}
+Assume $N \ge 2$. Since $H$ is $T_0$-tough with $T_0 \ge m_0 = 1728$ and every core $P_i$ has order at least $m_0$, Theorem~\ref{thm:fractional-packing} supplies a fractional core-path packing $y : \mathcal{P}(H) \to \mathbb{R}_{\ge 0}$ crossing every partition $\Pi$ of $[N]$ with total weight at least $r(\Pi) - 1$, having load at most $8/m_0$ on every vertex of $C$, and having load at most $2/T_0$ on every vertex of $E$.
+
+Set $k := 5$ and $M_5 := 36(k + 1) = 216$, and define $\tilde{y} := M_5 y$. For every nontrivial bipartition $\{A', [N] \setminus A'\}$ of $[N]$, the total weight of $\tilde{y}$ crossing the bipartition is at least $M_5$. Moreover, every vertex $v \in C$ has load at most $8 M_5 / m_0 = 8 \cdot 216 / 1728 = 1$, and every vertex $v \in E$ has load at most $2 M_5 / T_0 \le 432 / 1728 < 1$. Applying Theorem~\ref{thm:block-routing} with $k = 5$ and singleton blocks $\mathcal{B}_i := \{\{v\} : v \in P_i\}$ (which invokes Lemma~\ref{lem:subcubic-rounding} and DeVos, McDonald, and Pivotto~\cite[Theorem~1.6]{DeVosMcDonaldPivotto2016} with cut threshold $6k + 6 = 36$) produces $5$ globally vertex-disjoint routed core trees in $H$.
+
+Finally, replace each physical path $P$ in these $5$ trees by a shortest path $P'$ between its two endpoints inside the induced subgraph $H[V(P)]$. Each $P'$ is an induced path in $H$ with the same core endpoints as $P$, its internal vertices lie in $V(P) \cap E \subseteq E$, and $V(P') \subseteq V(P)$, so global vertex-disjointness is preserved.
+\end{claimproof}
+
+We now apply additive matroid basis rounding to extract two routed core trees that avoid the anchors and leave at least two untouched pool vertices for every exterior vertex.
+
+\begin{claim}\label{cl:mixed-pools-rounding}
+There exist two globally vertex-disjoint routed core trees $T_1^*, T_2^*$ in $H$ (taking $T_1^* = T_2^* := \varnothing$ when $N = 1$) that are disjoint from $\{c_1, c_2\}$ (when specified) and satisfy $|S(x)| \ge 2$ for every $x \in E$, where $S(x) := Q(x) \setminus V(T_1^* \cup T_2^*)$.
+\end{claim}
+
+\begin{claimproof}{cl:mixed-pools-rounding}
+If $N = 1$, then $T_1^* = T_2^* := \varnothing$ trivially avoids $\{c_1, c_2\}$ and leaves $S(x) = Q(x)$ of size $D = 6\ell + 18 \ge 2$.
+
+Assume now that $N \ge 2$, and let $T_1, \dots, T_5$ be the $5$ globally vertex-disjoint routed core trees given by Claim~\ref{cl:mixed-pools-trees}. Because these trees are pairwise vertex-disjoint, at most two of them can meet $\{c_1, c_2\}$; discarding any trees that meet $\{c_1, c_2\}$ leaves $q' \ge 3$ globally vertex-disjoint routed core trees avoiding $\{c_1, c_2\}$. Let $S$ be the multiset of $q'(N - 1)$ physical paths forming these $q'$ trees, and view $G_S := ([N], S)$ as a loopless multigraph on the core indices. By Lemma~\ref{lem:k-forest-matroid}, the $2$-fold graphic matroid union $M(G_S)^{\vee 2}$ is a matroid of rank $2(N - 1)$ whose bases are disjoint unions of two spanning trees of $G_S$, and the constant vector $z \in \mathbb{R}_{\ge 0}^S$ defined by $z_P := 2/q'$ lies in its base polytope.
+
+Define a nonnegative matrix $\Lambda \in \mathbb{R}_{\ge 0}^{E \times S}$ by $\Lambda_{x, P} := |Q(x) \cap V(P)|$ for $x \in E$ and $P \in S$. We bound both the row sums and the column sums of $\Lambda$. For each row $x \in E$, the paths in $S$ are pairwise vertex-disjoint, so $\sum_{P \in S} \Lambda_{x, P} \le |Q(x)| = D$, and therefore $(\Lambda z)_x \le 2D / q'$.
+
+For each column $P \in S$, the pools $\{Q(x) : x \in E\}$ are pairwise disjoint, so $\sum_{x \in E} \Lambda_{x, P} = \bigl|V(P) \cap \bigcup_{x \in E} Q(x)\bigr|$. Only the two endpoints of $P$ lie in $C$, while its remaining vertices lie in $E$. Because $Q(x) \subseteq C$ for every $x \in A$, any vertex in $E \cap \bigcup_{x \in E} Q(x)$ must belong to $Q(x) \cap E \subseteq N_H(x) \cap E$ for some $x \in B$, and hence lies in $M$. Since $P$ is an induced core-to-core path with internal vertices in $E$, hypothesis~(3) gives $|V(P) \cap M| \le \ell$. Every column sum of $\Lambda$ is therefore at most $\Delta := \ell + 2$.
+
+Applying Lemma~\ref{lem:matroid-rounding} to $M(G_S)^{\vee 2}$ with $\Delta = \ell + 2$ and $u_x := 2D / q'$ yields a basis $Z \subseteq S$, which partitions into two globally vertex-disjoint routed core trees $T_1^*, T_2^*$ avoiding $\{c_1, c_2\}$, such that for every $x \in E$,
 \[
-  \frac{2D}{q'} + 2(\ell + 2) \;\le\; \frac{2}{3}(6\ell + 18) + 2\ell + 4 \;=\; 6\ell + 16 \;=\; D - 2
+  \bigl|Q(x) \cap V(T_1^* \cup T_2^*)\bigr| \;\le\; \frac{2D}{q'} + 2(\ell + 2) \;\le\; \frac{2}{3}(6\ell + 18) + 2\ell + 4 \;=\; 6\ell + 16 \;=\; D - 2.
 \]
-vertices, leaving residual pools $S(x) := Q(x) \setminus V(T_1^* \cup T_2^*)$ of size $|S(x)| \ge 2$ for every $x \in E$.
+Hence $|S(x)| = |Q(x) \setminus V(T_1^* \cup T_2^*)| \ge 2$ for every $x \in E$.
+\end{claimproof}
 
-\smallskip\noindent\emph{Step 4: Cyclic binary assembly and zero-reserve clique absorption.}
-Theorem~\ref{thm:binary-assembly}(1) (resp., Theorem~\ref{thm:binary-assembly}(2) with anchors $c_1, c_2$ on $G + uv$) builds a nonempty prescribed path family $\mathcal{W}$ whose core quotient $M(\mathcal{W})$ is connected and even (with a unique compulsory path $P_{uv}^*$ traversing $uv$ in the endpoint case). Since every $P_i$ is a clique of order at least $1728 \ge 3$, Corollary~\ref{cor:2tough-multipartite} absorbs all cores with zero reserves, producing a Hamilton cycle of $H$ (resp., of $G + uv$ containing $P_{uv}^*$, whose removal of $uv$ yields a spanning $u$-$v$ path in $G$).
+We now assemble the exterior paths and absorb the clique cores. For Hamiltonicity, recall that either $N \ge 2$ or $E \ne \varnothing$. Applying Theorem~\ref{thm:binary-assembly}(1) with $\widetilde{G} = H$, $\mathcal{W}_{\mathrm{comp}} = \varnothing$, the trees $T_1^*, T_2^*$ from Claim~\ref{cl:mixed-pools-rounding}, and the residual pools $S(x) \subseteq N_H(x) \setminus V(T_1^* \cup T_2^*)$ produces a nonempty prescribed path family $\mathcal{W}$ whose core quotient $M(\mathcal{W})$ is connected and even. Because every core $P_i$ is a clique of order at least $1728 \ge 3$, Corollary~\ref{cor:2tough-multipartite} absorbs all cores without reserve vertices and yields a Hamilton cycle of $H$.
+
+For the endpoint statement, suppose $H = G - \{u, v\}$ with $A_1 := N_G(u) \cap V(H)$ and $A_2 := N_G(v) \cap V(H)$ each of size at least $2$. By Claims~\ref{cl:mixed-pools-hall} and~\ref{cl:mixed-pools-rounding}, the distinct anchors $c_1 \in A_1$ and $c_2 \in A_2$ lie outside $V(T_1^* \cup T_2^*) \cup \bigcup_{x \in E} S(x)$. Applying Theorem~\ref{thm:binary-assembly}(2) in $G + uv$ yields a nonempty prescribed path family $\mathcal{W}$ with connected, even core quotient $M(\mathcal{W})$ containing a unique compulsory path $P_{uv}^*$ traversing $uv$. Again Corollary~\ref{cor:2tough-multipartite} absorbs every clique core $P_i$, giving a Hamilton cycle of $G + uv$ containing $P_{uv}^*$ intact. Deleting the edge $uv$ yields a spanning $u$-$v$ path in $G$. This completes the proof.
 \end{proof}
 
 \begin{corollary}[Hereditary mixed-pool class criterion]\label{cor:mixed-class}
-Let $\mathcal{G}$ be hereditary and $a, \ell \ge 0, w \ge 1$ be fixed, $T_0 := \max\{1728,\, a + (6\ell + 20)w\}$. If every non-complete $T_0$-tough $H \in \mathcal{G}$ has a maximal $1728$-clique packing whose exterior satisfies~(1)--(3) of Theorem~\ref{thm:mixed-pools}, then for every $r \ge 0$, every $(T_0 + r/2)$-tough graph in $\mathcal{G}$ on at least $r + 3$ vertices is $r$-Hamiltonian, and $+1$ gives $r$-Hamilton-connectedness.
+Let $\mathcal{G}$ be a hereditary graph class, let $a, \ell \ge 0$ and $w \ge 1$ be fixed integers, and put $T_0 := \max\{1728,\, a + (6\ell + 20)w\}$. If every non-complete $T_0$-tough graph $H \in \mathcal{G}$ admits a maximal packing of disjoint $1728$-cliques whose exterior satisfies~(1)--(3) of Theorem~\ref{thm:mixed-pools}, then for every integer $r \ge 0$, every $(T_0 + r/2)$-tough graph in $\mathcal{G}$ on at least $r + 3$ vertices is $r$-Hamiltonian, and every $(T_0 + r/2 + 1)$-tough such graph is $r$-Hamilton-connected.
 \end{corollary}
 
 \begin{proof}
-By Proposition~\ref{prop:toughness-basic}(2) and heredity, assume $r = 0$ and non-complete graphs. Any non-complete $T_0$-tough $H \in \mathcal{G}$ has $N \ge 1$: if $N = 0$, non-completeness and $w$-colorability give a maximum independent set $I$ with $|I| \ge \max\{2, |V(H)|/w\}$, yielding $\tau(H) \le (|V(H)| - |I|)/|I| \le w - 1 < T_0$. Thus Theorem~\ref{thm:mixed-pools} gives Hamiltonicity. For Hamilton-connectedness at $T_0 + 1$, fix $u \ne v$ and set $H := G - \{u, v\} \in \mathcal{G}$; by Proposition~\ref{prop:toughness-basic}(1)--(2), $H$ is $T_0$-tough and $|N_G(u) \cap V(H)|, |N_G(v) \cap V(H)| \ge 2(T_0 + 1) - 1 \ge 2$, handled immediately if $H$ is complete and by Theorem~\ref{thm:mixed-pools} otherwise.
+Because $\mathcal{G}$ is hereditary and deleting at most $r$ vertices reduces toughness by at most $r/2$ (Proposition~\ref{prop:toughness-basic}(2)), it suffices to prove Hamiltonicity at toughness $T_0$ and Hamilton-connectedness at toughness $T_0 + 1$ for $r = 0$. Complete graphs on at least $3$ vertices satisfy both conclusions, so let $G \in \mathcal{G}$ be non-complete on at least $3$ vertices.
+
+We first check that in any non-complete $T_0$-tough graph $H \in \mathcal{G}$, a maximal packing of $1728$-cliques contains at least one core ($N \ge 1$). Suppose to the contrary that $N = 0$, so $E = V(H)$ and $\chi(H) \le w$. Let $I$ be a maximum independent set of $H$. Because $H$ is $w$-colorable and non-complete, we have $|I| \ge \max\{2, |V(H)|/w\}$. Deleting $V(H) \setminus I$ leaves $|I| \ge 2$ isolated vertices, giving
+\[
+  \tau(H) \;\le\; \frac{|V(H)| - |I|}{|I|} \;=\; \frac{|V(H)|}{|I|} - 1 \;\le\; w - 1 \;<\; T_0,
+\]
+since $T_0 \ge 20w$. This contradiction shows that $N \ge 1$. In particular, if $G$ is $T_0$-tough, then Theorem~\ref{thm:mixed-pools} yields a Hamilton cycle of $G$.
+
+Assume now that $G$ is $(T_0 + 1)$-tough, and fix distinct vertices $u, v \in V(G)$. Put $H := G - \{u, v\} \in \mathcal{G}$. By Proposition~\ref{prop:toughness-basic}(2), $H$ is $T_0$-tough. Since $G$ is non-complete, Proposition~\ref{prop:toughness-basic}(1) gives $\delta(G) \ge 2(T_0 + 1)$, so $|N_G(u) \cap V(H)| \ge 2(T_0 + 1) - 1 \ge 2$ and $|N_G(v) \cap V(H)| \ge 2(T_0 + 1) - 1 \ge 2$ (in particular, $|V(H)| \ge 3$). If $H$ is complete, pick distinct vertices $c_1 \in N_G(u) \cap V(H)$ and $c_2 \in N_G(v) \cap V(H)$ and order $V(H)$ from $c_1$ to $c_2$ to obtain a spanning $u$-$v$ path in $G$. If $H$ is non-complete, then as shown above its maximal $1728$-clique packing has $N \ge 1$, so Theorem~\ref{thm:mixed-pools} produces a spanning $u$-$v$ path in $G$. This completes the proof.
 \end{proof}
 
 \subsection{Chromatic control and proof of Theorem~\ref{thm:Ph-free}}\label{subsec:Ph-linear}
+
+To apply Corollary~\ref{cor:mixed-class} to $P_h$-free graphs, we need an upper bound on the chromatic number of the exterior $H[E]$ left after packing disjoint $1728$-cliques. We give a short self-contained proof of the Gravier--Ho\`ang--Maffray bound~\cite{GravierHoangMaffray2003}.
 
 \begin{lemma}[Gravier--Ho\`ang--Maffray chromatic bound~{\cite{GravierHoangMaffray2003}}]\label{lem:ghm}
 For all integers $h \ge 4$ and $r \ge 1$, every nonempty $P_h$-free graph $G$ with $\omega(G) \le r$ satisfies $\chi(G) \le (h - 2)^{r - 1}$.
 \end{lemma}
 
 \begin{proof}
-First, we claim that if a connected graph $G$ has $\chi(G[N_G(v)]) \le a$ ($a \ge 1$) for every $v \in V(G)$ and $\chi(G) > (h - 2)a$, then $G$ contains an induced $P_h$. Pick $v_1 \in V(G)$; since $v_1$ is anticomplete to $G - N_G[v_1]$ and $N_G(v_1)$ is $a$-colorable, $\chi(G) \le a + \max\{1, \chi(G - N_G[v_1])\}$, so as $(h - 3)a \ge 1$ some component $C_1$ of $G - N_G[v_1]$ has $\chi(C_1) > (h - 3)a$, and connectedness gives $v_2 \in N_G(v_1)$ meeting $C_1$. Inductively, given an induced path $(v_1, \dots, v_i)$ ($2 \le i \le h - 2$) and connected $C_{i-1}$ anticomplete to $\{v_1, \dots, v_{i-1}\}$ with $v_i$ meeting $C_{i-1}$ and $\chi(C_{i-1}) > (h - 1 - i)a$, some component $C_i$ of $C_{i-1} - N_G(v_i)$ has $\chi(C_i) > (h - 2 - i)a$ (nonempty even at $i = h - 2$), and connectedness of $C_{i-1}$ gives $v_{i+1} \in N_G(v_i) \cap V(C_{i-1})$ meeting $C_i$. Picking $v_h \in V(C_{h-2}) \cap N_G(v_{h-1})$ completes an induced $P_h$.
+\setcounter{claim}{0}\stepcounter{claimblock}%
+We first prove the single-step chromatic bound used for the induction on $r$.
 
-Now induct on $r$: for $r = 1$, $\chi(G) = 1$; for $r \ge 2$, every open neighborhood $G[N_G(v)]$ is $P_h$-free with $\omega \le r - 1$, hence $(h - 2)^{r - 2}$-colorable, so applying the claim to each component gives $\chi(G) \le (h - 2)^{r - 1}$.
+\begin{claim}\label{cl:ghm-step}
+Let $h \ge 4$ and $a \ge 1$ be integers. If $G$ is a connected graph such that $\chi(G[N_G(v)]) \le a$ for every $v \in V(G)$ and $\chi(G) > (h - 2)a$, then $G$ contains an induced copy of $P_h$.
+\end{claim}
+
+\begin{claimproof}{cl:ghm-step}
+Pick an arbitrary vertex $v_1 \in V(G)$. Since $v_1$ is anticomplete to $G - N_G[v_1]$, we can color $G - N_G(v_1)$ with $\max\{1, \chi(G - N_G[v_1])\}$ colors and use at most $a$ additional colors on $N_G(v_1)$, which gives $\chi(G) \le a + \max\{1, \chi(G - N_G[v_1])\}$. Because $\chi(G) > (h - 2)a$ and $h \ge 4$, we have $\chi(G) - a > (h - 3)a \ge a \ge 1$. Hence $G - N_G[v_1]$ is nonempty and has a connected component $C_1$ with $\chi(C_1) > (h - 3)a$. Because $G$ is connected, some vertex $v_2 \in N_G(v_1)$ has a neighbor in $C_1$. Thus $(v_1, v_2)$ is an induced path and $C_1$ is a connected subgraph anticomplete to $\{v_1\}$ such that $v_2$ has a neighbor in $C_1$ and $\chi(C_1) > (h - 3)a$.
+
+We extend this configuration inductively for $i = 2, \dots, h - 2$. Suppose we have constructed an induced path $(v_1, \dots, v_i)$ and a connected subgraph $C_{i-1}$ anticomplete to $\{v_1, \dots, v_{i-1}\}$ such that $v_i$ has a neighbor in $C_{i-1}$ and $\chi(C_{i-1}) > (h - 1 - i)a$. Put $N_i := N_G(v_i) \cap V(C_{i-1})$. Because $N_i \subseteq N_G(v_i)$, we have $\chi(G[N_i]) \le a$. Since $i \le h - 2$, we have $(h - 1 - i)a \ge a$, so $\chi(C_{i-1}) > a \ge \chi(G[N_i])$. It follows that $C_{i-1} - N_i$ is nonempty and satisfies
+\[
+  \chi(C_{i-1} - N_i) \;\ge\; \chi(C_{i-1}) - \chi(G[N_i]) \;>\; (h - 2 - i)a \;\ge\; 0.
+\]
+Choose a connected component $C_i$ of $C_{i-1} - N_i$ with $\chi(C_i) > (h - 2 - i)a$ (which is nonempty even when $i = h - 2$). Because $C_{i-1}$ is connected and $C_i$ is a component of $C_{i-1} - N_i$, some vertex $v_{i+1} \in N_i$ has a neighbor in $C_i$. Since $v_{i+1} \in V(C_{i-1})$, it is adjacent to $v_i$ and nonadjacent to $v_1, \dots, v_{i-1}$, so $(v_1, \dots, v_{i+1})$ is an induced path. Moreover, $C_i \subseteq C_{i-1} - N_i$ is anticomplete to $\{v_1, \dots, v_i\}$.
+
+After step $i = h - 2$, we obtain an induced path $(v_1, \dots, v_{h-1})$ and a nonempty connected subgraph $C_{h-2}$ anticomplete to $\{v_1, \dots, v_{h-2}\}$ such that $v_{h-1}$ has a neighbor $v_h \in V(C_{h-2})$. Then $(v_1, \dots, v_h)$ is an induced copy of $P_h$ in $G$.
+\end{claimproof}
+
+We now prove Lemma~\ref{lem:ghm} by induction on $r$. For $r = 1$, the graph $G$ is edgeless and nonempty, so $\chi(G) = 1 = (h - 2)^0$. For $r \ge 2$, every open neighborhood $G[N_G(v)]$ is $P_h$-free with $\omega(G[N_G(v)]) \le r - 1$; by the induction hypothesis, $\chi(G[N_G(v)]) \le (h - 2)^{r - 2}$ for every $v \in V(G)$ (with $\chi(\varnothing) = 0 \le (h - 2)^{r - 2}$). Applying Claim~\ref{cl:ghm-step} with $a := (h - 2)^{r - 2}$ to each connected component of $G$ shows that $\chi(G) \le (h - 2)a = (h - 2)^{r - 1}$. This completes the proof.
 \end{proof}
 
-Before writing the short formal deduction of Theorem~\ref{thm:Ph-free}, we trace the full six-stage pipeline end to end so that the origin of every constant---in particular $m_0 = 1728 = 8 M_5$ and the exponent $1726$---is immediately auditable:
-\begin{enumerate}[label=\textbf{\arabic*.}]
-  \item \emph{Clique packing and chromatic exterior:} To survive the deletion of at most $2$ routed trees hitting the Hamilton-connectedness anchors $c_1, c_2$ and still retain $q' \ge 3$ trees for $2$-of-$q'$ matroid rounding, we route $k = 5$ trees. Theorem~\ref{thm:block-routing} requires cut multiplier $M_5 = 6(6 \cdot 5 + 6) = 216$; scaling Theorem~\ref{thm:fractional-packing}'s core load $8/m_0$ by $M_5$ yields unit core load $8 M_5 / m_0 \le 1$ precisely at $m_0 = 8 M_5 = 8 \cdot 216 = 1728$. An inclusion-maximal packing of disjoint $1728$-cliques leaves an exterior $E$ with $\omega(H[E]) \le 1727$, so Lemma~\ref{lem:ghm} gives $\chi(H[E]) \le (h - 2)^{1727 - 1} = (h - 2)^{1726} =: w_h$.
-  \item \emph{Hall neighbor pools:} Putting $\ell := h - 3$ and $D := 6\ell + 18 = 6h$, toughness $T_0 = (D + 2)w_h = (6h + 2)(h - 2)^{1726}$ and $w_h$-colorability of $H[E]$ supply pairwise disjoint $D$-element pools $Q(x) \subseteq N_H(x)$ ($x \in E$) plus two optional anchors $c_1, c_2$ outside $\bigcup_x Q(x)$.
-  \item \emph{Fractional packing $\to$ DMP $6k+6$ $\to$ $5$ trees:} Scaling Theorem~\ref{thm:fractional-packing} by $M_5 = 216$ and invoking Lemma~\ref{lem:subcubic-rounding} and DeVos--McDonald--Pivotto~\cite[Theorem~1.6]{DeVosMcDonaldPivotto2016} (Theorem~\ref{thm:block-routing} with $6k + 6 = 36$) produces $5$ globally vertex-disjoint routed core trees.
-  \item \emph{Induced shortening:} Replacing each physical path $P$ by a shortest path between its endpoints inside $H[V(P)]$ makes $P$ induced, so $P_h$-freeness forces $|V(P)| \le h - 1$ (at most $h - 3$ internal exterior vertices) while preserving endpoints and global disjointness.
-  \item \emph{$2$-of-$q'$ matroid rounding:} Deleting at most $2$ trees meeting $\{c_1, c_2\}$ leaves $q' \ge 3$ trees with rounding column sums at most $|V(P)| \le h - 1 = \ell + 2$; Lemma~\ref{lem:matroid-rounding} on $M(G_S)^{\vee 2}$ selects two globally vertex-disjoint routed core trees $T_1^*, T_2^*$ hitting each $Q(x)$ in at most $\frac{2}{3}(6h) + 2(h - 1) = D - 2$ vertices, leaving $|S(x)| \ge 2$ untouched pool children per $x \in E$.
-  \item \emph{Cyclic binary covers $\to$ zero-reserve clique absorption:} Theorem~\ref{thm:binary-assembly} covers $E$ (and $P_{uv}^*$ when present) by a prescribed path family $\mathcal{W}$ with connected even core quotient $M(\mathcal{W})$, and Corollary~\ref{cor:2tough-multipartite} absorbs every $1728$-clique core with zero reserve vertices.
-\end{enumerate}
+Before writing the proof of Theorem~\ref{thm:Ph-free}, let us note where the constants $m_0 = 1728$ and the exponent $1726$ come from. To survive the deletion of at most two routed trees that meet the Hamilton-connectedness anchors $c_1, c_2$ and still retain $q' \ge 3$ trees for $2$-of-$q'$ matroid rounding, Theorem~\ref{thm:mixed-pools} routes $k = 5$ trees. Theorem~\ref{thm:block-routing} requires cut multiplier $M_5 = 36(5 + 1) = 216$; scaling the core load $8/m_0$ from Theorem~\ref{thm:fractional-packing} by $M_5$ yields unit core load $8 M_5 / m_0 \le 1$ at $m_0 = 8 M_5 = 1728$.
+
+An inclusion-maximal packing of disjoint $1728$-cliques therefore leaves an exterior $E$ with clique number at most $1727$, and Lemma~\ref{lem:ghm} bounds its chromatic number by $w_h := (h - 2)^{1727 - 1} = (h - 2)^{1726}$. Meanwhile, every induced core-to-core path in a $P_h$-free graph has at most $h - 1$ vertices and hence at most $\ell := h - 3$ internal vertices in $E$; substituting $a = 0$, $\ell = h - 3$, and $w = w_h$ into Corollary~\ref{cor:mixed-class} produces $D = 6h$ and $T_0 = (6h + 2)(h - 2)^{1726} = F(h)$.
 
 \begin{proof}[Proof of Theorem~\ref{thm:Ph-free}]
-Fix $h \ge 4$. In any non-complete $F(h)$-tough $P_h$-free graph $H$, an inclusion-maximal packing of disjoint $1728$-cliques leaves an exterior $E$ with $\omega(H[E]) \le 1727$, so Lemma~\ref{lem:ghm} gives $\chi(H[E]) \le (h - 2)^{1726} =: w_h$. Take $A := \varnothing$, $B := E$, $a := 0$, and $\ell := h - 3$: every induced core-to-core path has at most $h - 1$ vertices, hence at most $h - 3$ internal vertices in $E$. Since $w_h \ge 2^{1726} > 1728$, Corollary~\ref{cor:mixed-class} applies with $T_0 = (6(h - 3) + 20)w_h = (6h + 2)(h - 2)^{1726} = F(h)$, yielding Hamiltonicity, Hamilton-connectedness, and the $r$-deletion extensions. Any nonempty linear forest $L = P_{h_1} \cup \cdots \cup P_{h_k}$ embeds as an induced subgraph of $P_h$ for $h := \max\{4,\, |V(L)| + k - 1\}$ (separating components by single unused vertices), completing the proof.
+Fix an integer $h \ge 4$, and let $\mathcal{G}_h$ be the hereditary class of $P_h$-free graphs. Put $w_h := (h - 2)^{1726}$, $a := 0$, and $\ell := h - 3$.
+
+Let $H \in \mathcal{G}_h$ be a non-complete $F(h)$-tough graph, and take an inclusion-maximal packing of pairwise disjoint cliques $P_1, \dots, P_N$ of order $m_0 = 1728$ in $H$, with exterior $E := V(H) \setminus \bigsqcup_{i=1}^N P_i$. By maximality of the packing, $H[E]$ contains no clique of order $1728$, so $\omega(H[E]) \le 1727$. If $E = \varnothing$, then $\chi(H[E]) = 0 \le w_h$; otherwise Lemma~\ref{lem:ghm} yields $\chi(H[E]) \le (h - 2)^{1726} = w_h$.
+
+Partition the exterior as $A := \varnothing$ and $B := E$. Hypothesis~(2) of Theorem~\ref{thm:mixed-pools} holds vacuously since $A = \varnothing$. For hypothesis~(3), let $P$ be any induced core-to-core path with internal vertices in $E$. Because $H$ is $P_h$-free, we have $|V(P)| \le h - 1$. Since the two endpoints of $P$ lie in $C$, the path $P$ has at most $h - 3 = \ell$ internal vertices in $E$, and thus meets $M \subseteq E$ in at most $\ell$ vertices.
+
+Because $h \ge 4$, we have $w_h = (h - 2)^{1726} \ge 2^{1726} > 1728$, so the threshold in Corollary~\ref{cor:mixed-class} evaluates to
+\[
+  T_0 \;=\; \max\bigl\{1728,\; 0 + (6(h - 3) + 20) w_h\bigr\} \;=\; (6h + 2)(h - 2)^{1726} \;=\; F(h).
+\]
+Corollary~\ref{cor:mixed-class} therefore proves Hamiltonicity at toughness $F(h)$, Hamilton-connectedness at toughness $F(h) + 1$, and the corresponding $r$-deletion extensions for every $r \ge 0$.
+
+Finally, let $L = P_{h_1} \cup \cdots \cup P_{h_k}$ be any nonempty linear forest with components of orders $h_1, \dots, h_k \ge 1$, and set $h := \max\{4,\, |V(L)| + k - 1\}$. Placing a single unused vertex between consecutive components along a path embeds $L$ as an induced subgraph of $P_h$. Hence every $L$-free graph is $P_h$-free, and the $P_h$-free result implies the linear-forest statement. This completes the proof.
 \end{proof}
 
-Together with Theorem~\ref{thm:stars-main} ($K_{1, 4}$ and $K_{1, 3} \cup P_1$), Theorem~\ref{thm:Ph-free} directly covers nine of the ten five-vertex forests (Table~\ref{tab:five-vertex-forests}), including $P_5$ (noted as the remaining open five-vertex linear-forest case in~\cite{ShanTanyel2026}). For the tenth---the fork $B_{3, 2}$---independent pool selection with fixed-path shortening does not by itself control rounding columns (Appendix~\ref{app:limits}), motivating the modular path-cover compression of Section~\ref{sec:fork-free}.
+Together with Theorem~\ref{thm:stars-main} (which settles $K_{1, 4}$ and $K_{1, 3} \cup P_1$), Theorem~\ref{thm:Ph-free} resolves nine of the ten five-vertex forests in Table~\ref{tab:five-vertex-forests}, including $P_5$, which was noted as the remaining open five-vertex linear-forest case in~\cite{ShanTanyel2026}. For the tenth five-vertex forest, the fork $B_{3, 2}$, independent pool selection combined with fixed-path shortening does not by itself bound the matroid rounding columns (Appendix~\ref{app:limits}), which motivates the modular path-cover compression of Section~\ref{sec:fork-free}.

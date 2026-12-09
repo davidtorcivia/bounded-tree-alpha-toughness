@@ -1,6 +1,6 @@
 \section{Excluded Induced Stars, Modulators, and Complete Joins}\label{sec:stars-joins}
 
-When an induced star is forbidden, Lemma~\ref{lem:bounded-alpha-splitting} directly bounds every closed exterior neighborhood without a tree decomposition, allowing all child pools to lie strictly inside cores. We first isolate this shared core-only pool-routing engine and then apply it to prove Theorem~\ref{thm:stars-main} and Corollary~\ref{cor:counterexample-bounds}(2).
+When an induced star $K_{1, b+1}$ is forbidden, every closed neighborhood has independence number at most $b$. After packing an inclusion-maximal family of $m$-connected cores with independence number at most $b$, Lemma~\ref{lem:bounded-alpha-splitting} therefore bounds the maximum degree of the exterior by a constant without needing a tree decomposition. As a result, all neighbor pools can be placed entirely inside the cores, which bounds every matroid rounding column by $2$ without shortening paths. We first isolate this core-only pool-routing step in Lemma~\ref{lem:core-only-routing}, and then apply it to prove Theorem~\ref{thm:stars-main} and Corollary~\ref{cor:counterexample-bounds}(2).
 
 \begin{lemma}[Core-only pool routing]\label{lem:core-only-routing}
 Let $H$ be a graph with induced subgraph $H_0 = H - U_0$ ($U_0 \subseteq V(H)$, possibly empty) and pairwise disjoint $m$-connected cores $P_1, \dots, P_N \subseteq V(H_0)$ ($N \ge 1$). Set $C := \bigsqcup_{i=1}^N P_i$, $E_0 := V(H_0) \setminus C$, and $L := E_0 \cup U_0$. Suppose integers $W, S_{\max} \ge 1$, $k \ge 3$, $q' \in \{3, \dots, k\}$, $D_0 \ge 1$, $\eta \in \{0, 2\}$, real numbers $t, t_0 > 0$, and a partition $\mathcal{O} = \bigsqcup_{i=1}^N \mathcal{B}_i$ of $C$ refining $\{P_1, \dots, P_N\}$ into blocks of size at most $S_{\max}$ satisfy:
@@ -17,80 +17,217 @@ Then:
 \end{lemma}
 
 \begin{proof}
-\emph{Part~(a): Hall pool extraction.}
-Put $\mathcal{O}' := \mathcal{O}$ (when $\eta = 0$) or $\mathcal{O}' := \mathcal{O} \cup \{\{z\} : z \in E_0\}$ (in the anchored $\eta = 2$, $U_0 = \varnothing$ variant), so every slot in $\mathcal{O}'$ has size at most $S_{\max}$. Form a bipartite graph between $L$ (resp., $E_0 \cup \{u, v\}$) and $\mathcal{O}'$, joining $x \in L$ to blocks $O \in \mathcal{O}$ meeting $N_H(x) \cap C$ (demand $D_0$) and, in the anchored variant, joining $z \in \{u, v\}$ to slots $O \in \mathcal{O}'$ meeting $N_{\widetilde{G}}(z) \cap V(H)$ (demand $1$). For any nonempty demand set $X$, put $X_0 := X \cap L$. If $X_0 \ne \varnothing$, $W$-colorability gives an independent set $I \subseteq X_0$ with $|I| \ge |X_0| / W$; since at most $(W - 1)|I|$ neighbors of $I$ lie in $L$, hypotheses~(1) and~(3) give
-\[
-  |N_H(X_0) \cap C| \;\ge\; |N_H(I) \cap C| \;\ge\; (t - W + 1)|I| \;\ge\; (D_0 + \eta) S_{\max} |X_0|,
-\]
-supplying at least $(D_0 + \eta)|X_0| \ge \sum_{y \in X} d(y)$ slots in $\mathcal{O}$. If $X_0 = \varnothing$ (anchored variant only), any $z \in X \subseteq \{u, v\}$ has at least $2 S_{\max}$ neighbors in $V(H)$, hence meets at least $2 \ge |X|$ slots of $\mathcal{O}'$. Hall's theorem~\cite{Hall1935} yields the claimed pools (and anchors $c_u, c_v$).
+\setcounter{claim}{0}\stepcounter{claimblock}%
+We establish parts~(a) and~(b) via three claims corresponding to Hall pool extraction, block-constrained core routing, and matroid basis rounding.
 
-\smallskip\noindent\emph{Part~(b): Block routing and matroid rounding.}
-Assume $N \ge 2$ (otherwise $S(x) = Q(x)$ has size $D_0 \ge 2$). Apply Theorem~\ref{thm:fractional-packing} in $H_0$ (as $|P_i| > m$ and $t_0 \ge m$) and scale by $M_k$: exterior loads are at most $2 M_k / t_0 \le 1$, and every block of $\mathcal{O}$ has load at most $8 M_k S_{\max} / m \le 1$. Theorem~\ref{thm:block-routing} produces $k$ globally vertex-disjoint routed core trees in $H_0$ hitting each block of $\mathcal{O}$ at most once. On the edge multiset $S$ of any $q'$ of these trees, apply Lemma~\ref{lem:matroid-rounding} to $M(G_S)^{\vee 2}$ (Lemma~\ref{lem:k-forest-matroid}) from $z \equiv 2/q'$ with rows $\Lambda_{x, P} := |Q(x) \cap V(P)|$ ($x \in L$). Since $Q(x) \subseteq C$ are pairwise disjoint and each $P \in S$ has only $2$ core endpoints, every column sum is at most $\Delta = 2$, while global disjointness bounds each unscaled row sum by $D_0$. Rounding gives two globally vertex-disjoint routed core trees $T_1^*, T_2^*$ meeting each $Q(x)$ in at most $\frac{2 D_0}{q'} + 4 \le D_0 - 2$ vertices, leaving $|S(x)| \ge 2$.
+\begin{claim}\label{cl:core-hall}
+Part~(a) holds.
+\end{claim}
+
+\begin{claimproof}{cl:core-hall}
+Define a slot family $\mathcal{O}'$ by setting $\mathcal{O}' := \mathcal{O}$ when $\eta = 0$, and $\mathcal{O}' := \mathcal{O} \cup \{\{z\} : z \in E_0\}$ in the anchored variant ($\eta = 2$ and $U_0 = \varnothing$). Every slot in $\mathcal{O}'$ has size at most $S_{\max}$. Form a bipartite demand graph whose right side is $\mathcal{O}'$ and whose left side is $L$ (in the unanchored case) or $L \cup \{u, v\} = E_0 \cup \{u, v\}$ (in the anchored case). Join each $x \in L$ (with demand $d(x) := D_0$) to every block $O \in \mathcal{O}$ that meets $N_H(x) \cap C$; in the anchored variant, also join each $z \in \{u, v\}$ (with demand $d(z) := 1$) to every slot $O \in \mathcal{O}'$ that meets $N_{\widetilde{G}}(z) \cap V(H)$.
+
+Let $X$ be a nonempty subset of the left side, and put $X_0 := X \cap L$. Suppose first that $X_0 \ne \varnothing$. Because $H[L]$ is $W$-colorable by hypothesis~(1), $H[X_0]$ contains an independent set $I \subseteq X_0$ of size $|I| \ge |X_0| / W$. By hypothesis~(1), we have $|N_H(I)| \ge t|I|$ and $\Delta(H[L]) \le W - 1$, so at most $(W - 1)|I|$ neighbors of $I$ lie inside $L$. Since $V(H) = C \sqcup L$, hypothesis~(3) gives
+\[
+  |N_H(X_0) \cap C| \;\ge\; |N_H(I) \cap C| \;\ge\; (t - W + 1)|I| \;\ge\; (D_0 + \eta) S_{\max} W \cdot \frac{|X_0|}{W} \;=\; (D_0 + \eta) S_{\max} |X_0|.
+\]
+Since every block in $\mathcal{O}$ has size at most $S_{\max}$, the vertices of $N_H(X_0) \cap C$ meet at least $(D_0 + \eta)|X_0|$ blocks of $\mathcal{O}$. Because $|X \setminus X_0| \le \eta$ and $|X_0| \ge 1$, this satisfies
+\[
+  (D_0 + \eta)|X_0| \;\ge\; D_0 |X_0| + |X \setminus X_0| \;=\; \sum_{y \in X} d(y).
+\]
+
+Suppose next that $X_0 = \varnothing$, which can happen only in the anchored variant with $X \subseteq \{u, v\}$ and total demand $|X| \le 2$. Pick any $z \in X$. By hypothesis, $|N_{\widetilde{G}}(z) \cap V(H)| \ge 2 S_{\max}$; since $\mathcal{O}'$ partitions $V(H)$ into slots of size at most $S_{\max}$, the neighborhood $N_{\widetilde{G}}(z) \cap V(H)$ meets at least $2 \ge |X|$ slots of $\mathcal{O}'$.
+
+Thus Hall's condition holds in all cases. By Hall's marriage theorem~\cite{Hall1935}, we obtain pairwise distinct slots assigned to the vertices of the left side; choosing one neighbor from each assigned slot yields the pools $Q(x)$ (and distinct anchors $c_u, c_v$ in the anchored variant) with all required disjointness properties.
+\end{claimproof}
+
+\begin{claim}\label{cl:core-trees}
+If $N \ge 2$, then $H_0$ contains $k$ globally vertex-disjoint routed core trees hitting each block of $\mathcal{O}$ at most once.
+\end{claim}
+
+\begin{claimproof}{cl:core-trees}
+Assume $N \ge 2$. Since each core $P_i$ is $m$-connected, we have $|P_i| > m$, and by hypothesis~(2) the graph $H_0$ is $t_0$-tough with $t_0 \ge m$. Applying Theorem~\ref{thm:fractional-packing} in $H_0$ yields a fractional core-path packing $y : \mathcal{P}(H_0) \to \mathbb{R}_{\ge 0}$ with load at most $8/m$ on every vertex of $C$ and load at most $2/t_0$ on every vertex of $E_0$.
+
+Scale by $M_k = 36(k + 1)$ and set $\tilde{y} := M_k y$. Then every nontrivial bipartition of $[N]$ crosses total weight at least $M_k$. Using hypothesis~(2), every exterior vertex $v \in E_0$ has load at most $2 M_k / t_0 \le 1$, and every block $B \in \mathcal{O}$ has total load at most $|B| \cdot (8 M_k / m) \le 8 M_k S_{\max} / m \le 1$. Applying Theorem~\ref{thm:block-routing} with block partition $\mathcal{O}$ produces $k$ globally vertex-disjoint routed core trees in $H_0$ hitting each block of $\mathcal{O}$ in at most one vertex.
+\end{claimproof}
+
+\begin{claim}\label{cl:core-round}
+Part~(b) holds.
+\end{claim}
+
+\begin{claimproof}{cl:core-round}
+If $N = 1$, then setting $T_1^* = T_2^* := \varnothing$ leaves $S(x) = Q(x)$ of size $D_0$; hypothesis~(3) implies $D_0 \ge 6 + 2D_0/q' > 6 \ge 2$.
+
+Assume now that $N \ge 2$, and take any $q'$ of the $k$ routed core trees supplied by Claim~\ref{cl:core-trees}. Let $S$ be the multiset of their $q'(N - 1)$ physical paths, viewed as a loopless multigraph $G_S := ([N], S)$. By Lemma~\ref{lem:k-forest-matroid}, the $2$-fold graphic matroid union $M(G_S)^{\vee 2}$ is a matroid whose bases are disjoint unions of two spanning trees of $G_S$, and the constant vector $z \equiv 2/q'$ lies in its base polytope.
+
+Define $\Lambda \in \mathbb{R}_{\ge 0}^{L \times S}$ by $\Lambda_{x, P} := |Q(x) \cap V(P)|$ for $x \in L$ and $P \in S$. Because the paths in $S$ are pairwise vertex-disjoint, each row sum is at most $|Q(x)| = D_0$, giving $(\Lambda z)_x \le 2 D_0 / q'$. For each column $P \in S$, the pools $Q(x)$ ($x \in L$) are pairwise disjoint subsets of $C$, while the core-to-core path $P$ meets $C$ only at its two endpoints; hence $\sum_{x \in L} \Lambda_{x, P} \le |V(P) \cap C| = 2$.
+
+Applying Lemma~\ref{lem:matroid-rounding} with $\Delta := 2$ and $u_x := 2 D_0 / q'$ yields a basis partitioning into two globally vertex-disjoint routed core trees $T_1^*, T_2^*$ in $H_0$ such that for every $x \in L$,
+\[
+  \bigl|Q(x) \cap V(T_1^* \cup T_2^*)\bigr| \;\le\; \frac{2 D_0}{q'} + 4 \;\le\; D_0 - 2.
+\]
+Consequently, $|S(x)| = |Q(x) \setminus V(T_1^* \cup T_2^*)| \ge 2$ for every $x \in L$.
+\end{claimproof}
+
+Claims~\ref{cl:core-hall}--\ref{cl:core-round} complete the proof.
 \end{proof}
 
 \subsection{Excluded induced stars with an \texorpdfstring{$h$}{h}-vertex modulator}\label{subsec:star-modulator}
 
+We now prove Theorem~\ref{thm:stars-main}(1). To absorb an $h$-vertex modulator $Z$ (together with two prescribed endpoints $u, v$ in the Hamilton-connectedness case), we reserve distinct anchor neighbors inside $G - Z$ and include those anchors alongside the exterior $E_0$ in the pool-extraction set $L$ of Lemma~\ref{lem:core-only-routing}. Using block-partitioned reserves from Lemma~\ref{lem:cds-reserves}(2) keeps the block size quadratic in $b$ and yields the $O(b^5 + b^2 h)$ toughness threshold.
+
 \begin{proof}[Proof of Theorem~\ref{thm:stars-main}(1)]
-Fix $b \ge 1, h \ge 0$, and abbreviate $A := A_b = 2(2b - 1)(4b + 5)$, $m := m_b^* = 1152 A$, $w := w_b^* = 2bm$, $W := w + 2h + 2$, and $t := (18A + 1)W$ (so $f(b, h) = t + h/2$). Complete graphs on at least $3$ vertices satisfy both conclusions, so assume $G$ is non-complete. Set $Z' := Z$ ($|Z'| \le h$) in the cycle case, or $Z' := Z \cup \{u, v\}$ ($|Z'| \le h + 2$, for fixed distinct $u, v \in V(G)$) in the endpoint case, and put $H := G - Z'$ (which is $K_{1, b+1}$-free).
+\setcounter{claim}{0}\stepcounter{claimblock}%
+Fix integers $b \ge 1$ and $h \ge 0$, and abbreviate the symbolic parameters from Appendix~\ref{app:constants} as
+\[
+  A := A_b = 2(2b - 1)(4b + 5), \qquad m := m_b^* = 8 M_3 A = 1152 A, \qquad w := w_b^* = 2b\, m,
+\]
+where $M_3 := 36(3 + 1) = 144$, together with $W := w + 2h + 2$ and $t := (18A + 1)W$, so that $f(b, h) = t + h/2$. Deleting at most $r$ vertices from a graph preserves a modulator of size at most $h$ and reduces toughness by at most $r/2$ (Proposition~\ref{prop:toughness-basic}(2)), so it suffices to prove the theorem for $r = 0$. Complete graphs on at least $3$ vertices are both Hamiltonian and Hamilton-connected, so assume that $G$ is non-complete.
 
-\smallskip\noindent\emph{Step 1: Modulator anchors and maximal core packing.}
-By Proposition~\ref{prop:toughness-basic}(1)--(2), $H$ is $t$-tough, $\delta(H) \ge 2t$, and $|N_G(z) \cap V(H)| \ge 2t + 1$ for every $z \in Z'$. Greedily assign pairwise distinct \emph{anchors} in $N_G(z) \cap V(H)$: two to each $z \in Z$ (cycle case) or $z \in Z' \setminus \{u, v\}$ (endpoint case), and one each to $u, v$ when present; total requests satisfy $a \le 2h + 2 < 2t + 1$. Let $U_0 \subseteq V(H)$ be the anchor set ($|U_0| = a \le 2h + 2$) and $H_0 := H - U_0$, which is $t_0$-tough for $t_0 := t - a/2 \ge \max\{m, 288\}$ (Proposition~\ref{prop:toughness-basic}(2)).
+In the Hamilton cycle case ($\tau(G) \ge f(b, h)$), set $Z' := Z$, so $|Z'| \le h$. In the Hamilton-connectedness case ($\tau(G) \ge f(b, h) + 1$, with fixed distinct vertices $u, v \in V(G)$), set $Z' := Z \cup \{u, v\}$, so $|Z'| \le h + 2$. Put $H := G - Z'$; since $Z \subseteq Z'$, the graph $H$ is $K_{1, b+1}$-free.
 
-Take an inclusion-maximal packing of pairwise disjoint $m$-connected cores $P_1, \dots, P_N \subseteq V(H_0)$ with $\alpha(H_0[P_i]) \le b$; set $C := \bigsqcup_{i=1}^N P_i$, $E_0 := V(H_0) \setminus C$, and $L := E_0 \cup U_0$. Since $H$ is $K_{1, b+1}$-free, Lemma~\ref{lem:bounded-alpha-splitting} gives $|N_H[x] \cap E_0| \le w - 1$ for all $x \in V(H)$, hence $|N_H[x] \cap L| \le W - 1$ for all $x \in L$; thus $\Delta(H[L]) \le W - 2$ and $H[L]$ is $W$-colorable. In particular $N \ge 1$ (else $\delta(H) \le W - 1 < 2t$). Whether $H$ is complete (giving $|I| = 1$ and $\delta(H) \ge 2t$) or non-complete ($t$-tough), $|N_H(I)| \ge t|I|$ for every independent $I \subseteq L$.
+\begin{claim}\label{cl:star-anchors}
+The graph $H$ is $t$-tough with $\delta(H) \ge 2t$, and there exists a set $U_0 \subseteq V(H)$ of $a := |U_0| \le 2h + 2$ pairwise distinct \emph{anchors} consisting of two neighbors $d_1(z), d_2(z) \in N_G(z) \cap V(H)$ for each $z \in Z$ (cycle case) or each $z \in Z' \setminus \{u, v\}$ (endpoint case), plus one neighbor $d(u) \in N_G(u) \cap V(H)$ and one neighbor $d(v) \in N_G(v) \cap V(H)$ in the endpoint case. Moreover, $H_0 := H - U_0$ is $t_0$-tough for $t_0 := t - a/2 \ge \max\{m, 2M_3\}$.
+\end{claim}
 
-\smallskip\noindent\emph{Step 2: Block-partitioned reserves, routing, and assembly.}
-Since $m = 1152 A \ge 5A$, Lemma~\ref{lem:cds-reserves}(2) supplies $4b + 4$ disjoint connected dominating sets per core whose vertex union partitions into at most $b + 1$ blocks of size at most $A$; completing with singletons yields a partition $\mathcal{O}$ of $C$ with $S_{\max} := A$. Applying Lemma~\ref{lem:core-only-routing} with $k = q' = 3$ ($M_3 = 144$, $m = 8 M_3 A$), $D_0 = 18$, and $\eta = 0$ ($t - W + 1 > 18AW$ and $\frac{2 \cdot 18}{3} + 4 = 16 = D_0 - 2$) yields pools $\{Q(x) : x \in L\}$ and routed trees $T_1^*, T_2^*$ leaving $|S(x)| \ge 2$ for every $x \in L$. Pools and trees together hit each reserve block in at most $2$ vertices---hence at most $2(b + 1)$ vertices across the union of the $4b + 4$ connected dominating sets---leaving at least $(4b + 4) - 2(b + 1) = 2b + 2 \ge 2b$ connected dominating sets completely untouched in every core.
+\begin{claimproof}{cl:star-anchors}
+In the cycle case, $\tau(G) \ge t + h/2$ and $|Z'| \le h$; in the endpoint case, $\tau(G) \ge t + h/2 + 1$ and $|Z'| \le h + 2$. In both cases we have $\tau(G) \ge t + |Z'|/2$, so Proposition~\ref{prop:toughness-basic}(2) implies that $H = G - Z'$ is $t$-tough. Since $G$ is non-complete, Proposition~\ref{prop:toughness-basic}(1) yields $\delta(G) \ge 2\tau(G) \ge 2t + |Z'|$. Every vertex of $H$ has at most $|Z'|$ neighbors in $Z'$, so $\delta(H) \ge \delta(G) - |Z'| \ge 2t$. Likewise, every $z \in Z'$ has at most $|Z'| - 1$ neighbors in $Z'$, giving $|N_G(z) \cap V(H)| \ge (2t + |Z'|) - (|Z'| - 1) = 2t + 1$.
 
-In $\widetilde{G} := G$ (cycle case) or $G + uv$ (endpoint case), form $\mathcal{W}_{\mathrm{comp}}$ by pairing the anchors $d_1(z), d_2(z)$ of each $z \in Z$ (resp., $Z' \setminus \{u, v\}$) via fresh children $c_i(z) \in S(d_i(z))$ into $c_1(z) - d_1(z) - z - d_2(z) - c_2(z)$, and in the endpoint case adding $P_{uv}^* := c(u) - d(u) - u - v - d(v) - c(v)$ ($c(u) \in S(d(u)), c(v) \in S(d(v))$); each path has length at least $4$, distinct endpoints in $C \setminus (V(T_1^* \cup T_2^*) \cup \bigcup_{x \in E_0} S(x))$, and internal vertices partitioning $Z' \cup U_0 = V(\widetilde{G}) \setminus V(H_0)$. If $N = 1, E_0 = \varnothing, \mathcal{W}_{\mathrm{comp}} = \varnothing$, then $\kappa(G) \ge m > \alpha(G) + 1$ and Lemma~\ref{lem:chvatal-erdos-hc} yields a Hamilton cycle; otherwise Theorem~\ref{thm:binary-assembly}(1) and Theorem~\ref{thm:flexible-absorption} give a Hamilton cycle of $\widetilde{G}$ containing $\mathcal{W}_{\mathrm{comp}}$ (deleting $uv$ in the endpoint case). Finally, $r$-vertex deletions preserve a modulator of size at most $h$ and reduce toughness by at most $r/2$ (Proposition~\ref{prop:toughness-basic}(2)).
+The total number of requested anchors satisfies $a \le 2h + 2$. Since $t = (18A + 1)(w + 2h + 2) > 2h + 2$, we have $a < 2t + 1$, so the $a$ anchors can be chosen greedily to be pairwise distinct. By Proposition~\ref{prop:toughness-basic}(2), the graph $H_0 = H - U_0$ is $t_0$-tough for $t_0 := t - a/2$. Because $a/2 < W$ and $A \ge 18$, we obtain
+\[
+  t_0 \;>\; (18A + 1)W - W \;=\; 18 A W \;>\; w \;=\; 2b m \;\ge\; 2m \;>\; m,
+\]
+and $m = 1152 A > 288 = 2M_3$, so $t_0 \ge \max\{m, 2M_3\}$.
+\end{claimproof}
+
+Take an inclusion-maximal packing of pairwise disjoint $m$-connected cores $P_1, \dots, P_N \subseteq V(H_0)$ with $\alpha(H_0[P_i]) \le b$. Set $C := \bigsqcup_{i=1}^N P_i$, $E_0 := V(H_0) \setminus C$, and $L := E_0 \cup U_0$.
+
+\begin{claim}\label{cl:star-cores}
+We have $N \ge 1$, $\Delta(H[L]) \le W - 2$ (hence $H[L]$ is $W$-colorable), and $|N_H(I)| \ge t|I|$ for every independent set $I \subseteq L$.
+\end{claim}
+
+\begin{claimproof}{cl:star-cores}
+Fix any vertex $x \in V(H)$. Since $H$ is $K_{1, b+1}$-free, we have $\alpha(H[N_H(x)]) \le b$, and therefore also $\alpha(H[N_H[x] \cap E_0]) \le b$ (any independent set of size at least $2$ in $N_H[x] \cap E_0$ avoids $x$ and hence lies in $N_H(x)$). By maximality of the packing $P_1, \dots, P_N$, the graph $H_0[E_0]$ contains no $m$-connected induced subgraph with independence number at most $b$; hence $H[N_H[x] \cap E_0]$ contains no $m$-connected induced subgraph. Lemma~\ref{lem:bounded-alpha-splitting} gives $|N_H[x] \cap E_0| \le 2b m - 1 = w - 1$.
+
+Now let $x \in L = E_0 \cup U_0$. If $x \in E_0$, then $x$ itself is counted in $N_H[x] \cap E_0$, so $|N_H(x) \cap E_0| \le w - 2$, while $|N_H(x) \cap U_0| \le |U_0| \le 2h + 2$; thus $|N_H(x) \cap L| \le w + 2h = W - 2$. If $x \in U_0$, then $|N_H(x) \cap E_0| \le w - 1$, while $x \notin N_H(x) \cap U_0$ gives $|N_H(x) \cap U_0| \le |U_0| - 1 \le 2h + 1$; again $|N_H(x) \cap L| \le w + 2h = W - 2$. Hence $\Delta(H[L]) \le W - 2$, and greedy coloring shows that $H[L]$ is $W$-colorable.
+
+If $N = 0$, then $L = V(H)$ is nonempty (as $\delta(H) \ge 2t$ by Claim~\ref{cl:star-anchors}), and any $x \in V(H)$ satisfies $d_H(x) \le \Delta(H[L]) \le W - 2 < 2t \le \delta(H)$, a contradiction. Hence $N \ge 1$.
+
+Finally, let $I \subseteq L$ be an independent set. If $|I| = 1$, then Claim~\ref{cl:star-anchors} gives $|N_H(I)| \ge \delta(H) \ge 2t > t|I|$. If $|I| \ge 2$, then $H$ is non-complete and removing $N_H(I)$ separates $I$ into at least $|I|$ components of $H - N_H(I)$, so the $t$-toughness of $H$ yields $|N_H(I)| \ge t|I|$.
+\end{claimproof}
+
+\begin{claim}\label{cl:star-pools-reserves}
+There exist pairwise disjoint $18$-element pools $Q(x) \subseteq N_H(x) \cap C$ ($x \in L$) and two globally vertex-disjoint routed core trees $T_1^*, T_2^*$ in $H_0$ (with $T_1^* = T_2^* = \varnothing$ when $N = 1$) such that the residual pools $S(x) := Q(x) \setminus V(T_1^* \cup T_2^*)$ satisfy $|S(x)| \ge 2$ for every $x \in L$, and every core $P_i$ contains at least $2b$ pairwise disjoint connected dominating sets of $H[P_i]$ disjoint from $V(T_1^* \cup T_2^*) \cup \bigcup_{x \in L} Q(x)$.
+\end{claim}
+
+\begin{claimproof}{cl:star-pools-reserves}
+For each core $P_i$, we have $m = 1152 A \ge 5A$ and $\alpha(H_0[P_i]) \le b$. Lemma~\ref{lem:cds-reserves}(2) therefore produces $4b + 4$ pairwise disjoint connected dominating sets of $H[P_i]$ whose vertex union has size at most $B_b = (b + 1)A$ and partitions into at most $b + 1$ reserve blocks of size at most $A$. Completing each core with singleton blocks for its remaining vertices defines a partition $\mathcal{O} = \bigsqcup_{i=1}^N \mathcal{B}_i$ of $C$ into blocks of size at most $S_{\max} := A$.
+
+We apply Lemma~\ref{lem:core-only-routing} with parameters $W$, $S_{\max} = A$, $k = q' = 3$ ($M_3 = 144$), $D_0 = 18$, $\eta = 0$, $t$, and $t_0$. Hypothesis~(1) holds by Claim~\ref{cl:star-cores}. Hypothesis~(2) holds by Claim~\ref{cl:star-anchors} together with $m = 1152 A = 8 M_3 A = 8 M_3 S_{\max}$. For hypothesis~(3), we have
+\[
+  t - W + 1 \;=\; (18A + 1)W - W + 1 \;=\; 18 A W + 1 \;>\; (D_0 + \eta) S_{\max} W,
+\]
+and $\frac{2 D_0}{q'} + 4 = \frac{36}{3} + 4 = 16 = D_0 - 2$. Lemma~\ref{lem:core-only-routing} therefore produces pairwise disjoint $18$-element pools $Q(x) \subseteq N_H(x) \cap C$ ($x \in L$) hitting each block of $\mathcal{O}$ at most once, together with routed core trees $T_1^*, T_2^*$ in $H_0$ hitting each block of $\mathcal{O}$ at most once and leaving $|S(x)| \ge 2$ for every $x \in L$.
+
+Because pools hit each reserve block of $\mathcal{O}$ in at most one vertex and $T_1^* \cup T_2^*$ hits each reserve block in at most one vertex, the pools and trees together meet each reserve block in at most $2$ vertices. Across the at most $b + 1$ reserve blocks of any core $P_i$, they therefore hit at most $2(b + 1)$ vertices, and hence intersect at most $2(b + 1)$ of the $4b + 4$ disjoint connected dominating sets. At least $(4b + 4) - 2(b + 1) = 2b + 2 \ge 2b$ connected dominating sets remain completely disjoint from $V(T_1^* \cup T_2^*) \cup \bigcup_{x \in L} Q(x)$ in every core $P_i$.
+\end{claimproof}
+
+We now assemble the compulsory paths and absorb the cores. Set $\widetilde{G} := G$ in the cycle case and $\widetilde{G} := G + uv$ in the endpoint case. Form a family $\mathcal{W}_{\mathrm{comp}}$ of compulsory paths covering $Z' \cup U_0 = V(\widetilde{G}) \setminus V(H_0)$ as follows:
+\begin{enumerate}[label=(\roman*)]
+  \item For each $z \in Z$ (cycle case) or each $z \in Z' \setminus \{u, v\}$ (endpoint case), choose fresh pool children $c_1(z) \in S(d_1(z))$ and $c_2(z) \in S(d_2(z))$ and form the length-$4$ path $c_1(z) - d_1(z) - z - d_2(z) - c_2(z)$.
+  \item In the endpoint case, choose fresh pool children $c(u) \in S(d(u))$ and $c(v) \in S(d(v))$ and add the length-$5$ path $P_{uv}^* := c(u) - d(u) - u - v - d(v) - c(v)$ traversing $uv$ in $\widetilde{G} = G + uv$.
+\end{enumerate}
+Since the residual pools $\{S(x) : x \in L\}$ are pairwise disjoint subsets of $C \setminus V(T_1^* \cup T_2^*)$, the paths in $\mathcal{W}_{\mathrm{comp}}$ are pairwise vertex-disjoint simple paths of length at least $4$, with distinct endpoints in $C \setminus \bigl(V(T_1^* \cup T_2^*) \cup \bigcup_{x \in E_0} S(x)\bigr)$ and internal vertices partitioning $Z' \cup U_0 = V(\widetilde{G}) \setminus V(H_0)$.
+
+If $N = 1$, $E_0 = \varnothing$, and $\mathcal{W}_{\mathrm{comp}} = \varnothing$ (which can occur only in the cycle case with $Z = \varnothing$, so $G = H_0[P_1]$), then $\kappa(G) \ge m > b + 1 \ge \alpha(G) + 1$, and Lemma~\ref{lem:chvatal-erdos-hc} yields a Hamilton cycle of $G$. Otherwise, at least one of $N \ge 2$, $E_0 \ne \varnothing$, or $\mathcal{W}_{\mathrm{comp}} \ne \varnothing$ holds. Applying Theorem~\ref{thm:binary-assembly}(1) to $H_0 \subseteq \widetilde{G}$ with $\mathcal{W}_{\mathrm{comp}}$, $T_1^*, T_2^*$, and $\{S(x) : x \in E_0\}$ produces a nonempty prescribed path family $\mathcal{W} \supseteq \mathcal{W}_{\mathrm{comp}}$ whose core quotient $M(\mathcal{W})$ is connected and even, with no intra-core edges and all core ports lying in $V(T_1^* \cup T_2^*) \cup \bigcup_{x \in L} Q(x)$. By Claim~\ref{cl:star-pools-reserves}, every core $P_i$ retains at least $2b$ disjoint connected dominating sets outside $V(\mathcal{W})$, so Theorem~\ref{thm:flexible-absorption} gives a Hamilton cycle of $\widetilde{G}$ containing $\mathcal{W}_{\mathrm{comp}}$ intact. In the cycle case this is a Hamilton cycle of $G$; in the endpoint case, deleting the edge $uv$ of $P_{uv}^*$ yields a spanning $u$-$v$ path in $G$. This completes the proof.
 \end{proof}
 
 Conjecture~1.4 of Kaiser and Vr\'ana~\cite{KaiserVrana2022} (reproduced in Appendix~\ref{app:external}) states: \emph{``For any integer $r \ge 2$, there is an integer $\varphi(r)$ such that every $\varphi(r)$-connected line graph of a rank-$r$ hypergraph is Hamiltonian''} (noting separately that $\varphi(r) = 2r$ is suggested as a sharper threshold, which remains open).
 
 \begin{corollary}[$K_{1, d}$-free connectivity and Kaiser--Vr\'ana Conjecture~1.4]\label{cor:star-connectivity}
-For every $d \ge 2$, every $K_{1, d}$-free graph $G$ on at least $3$ vertices with $\tau(G) \ge f(d - 1, 0)$---in particular, with $\kappa(G) \ge (d - 1) f(d - 1, 0)$---is Hamiltonian, and adding $1$ to toughness (or $d - 1$ to connectivity) implies Hamilton-connectedness. In particular, every $r f(r, 0)$-connected line graph of a rank-$r$ hypergraph ($r \ge 2$) is Hamiltonian, proving Conjecture~1.4 of Kaiser and Vr\'ana~\cite{KaiserVrana2022} with $\varphi(r) := r f(r, 0)$ (while leaving open the sharper suggested threshold $2r$).
+For every $d \ge 2$, every $K_{1, d}$-free graph $G$ on at least $3$ vertices with $\tau(G) \ge f(d - 1, 0)$ (and in particular, with $\kappa(G) \ge (d - 1) f(d - 1, 0)$) is Hamiltonian, and adding $1$ to toughness (or $d - 1$ to connectivity) implies Hamilton-connectedness. In particular, every $r f(r, 0)$-connected line graph of a rank-$r$ hypergraph ($r \ge 2$) is Hamiltonian, proving Conjecture~1.4 of Kaiser and Vr\'ana~\cite{KaiserVrana2022} with $\varphi(r) := r f(r, 0)$ (while leaving open the sharper suggested threshold $2r$).
 \end{corollary}
 
 \begin{proof}
-Apply Proposition~\ref{prop:toughness-basic}(3) and Theorem~\ref{thm:stars-main}(1) at $h = 0$; the line graph of a rank-$r$ hypergraph is $K_{1, r+1}$-free ($d = r + 1$).
+By Proposition~\ref{prop:toughness-basic}(3), every $K_{1, d}$-free graph satisfies $\tau(G) \ge \kappa(G)/(d - 1)$, so the stated connectivity bounds imply the corresponding toughness bounds. Applying Theorem~\ref{thm:stars-main}(1) at $b = d - 1$ and $h = 0$ gives Hamiltonicity and Hamilton-connectedness. Finally, every edge of a rank-$r$ hypergraph meets at most $r$ vertices, so its line graph is $K_{1, r+1}$-free; taking $d = r + 1$ yields the hypergraph statement.
 \end{proof}
 
 \subsection{Quantitative obstructions for tough non-Hamiltonian graphs}\label{subsec:star-obstructions}
 
+In contrapositive form, Theorem~\ref{thm:stars-main}(1) shows that any highly tough non-Hamiltonian graph must contain a large packing of vertex-disjoint induced copies of $K_{1, b+1}$. Balancing the star size $b$ against the toughness $T$ yields Corollary~\ref{cor:counterexample-bounds}(2).
+
 \begin{proof}[Proof of Corollary~\ref{cor:counterexample-bounds}(2)]
-For any non-Hamiltonian graph $G$ on at least $3$ vertices and $b \ge 1$, deleting the vertex set $Z$ of a maximum packing of $\nu_{b+1}(G)$ disjoint induced copies of $K_{1, b+1}$ leaves $G - Z$ free of $K_{1, b+1}$ with $|Z| = (b + 2)\nu_{b+1}(G)$, so Theorem~\ref{thm:stars-main}(1) gives $\tau(G) < f\bigl(b, (b + 2)\nu_{b+1}(G)\bigr)$. Since $A_b = 16b^2 + 12b - 10 \le 20 b^2$ for all $b \ge 1$, we have $18A_b + 1 \le 361 b^2$, $w_b^* = 2304 b A_b \le 46{,}080 b^3$, and
+Let $G$ be a non-Hamiltonian graph on at least $3$ vertices, and fix an integer $b \ge 1$. Take a maximum family of $\nu_{b+1}(G)$ pairwise vertex-disjoint induced copies of $K_{1, b+1}$ in $G$, and let $Z$ be the union of their vertex sets. Then $|Z| = (b + 2)\nu_{b+1}(G)$, and by maximality the graph $G - Z$ is $K_{1, b+1}$-free. Since $G$ is not Hamiltonian, Theorem~\ref{thm:stars-main}(1) with $h = (b + 2)\nu_{b+1}(G)$ gives $\tau(G) < f\bigl(b, (b + 2)\nu_{b+1}(G)\bigr)$.
+
+To derive the explicit lower bound on $\nu_{b+1}(G)$, observe that for every integer $b \ge 1$,
 \[
-  f\bigl(b, (b + 2)\nu\bigr) \;\le\; 361 b^2(46{,}080 b^3 + 2) + (722 b^2 + \tfrac{1}{2})(3b)\nu \;\le\; 18{,}000{,}000\, b^5 + 3000 b^3 \nu.
+  A_b \;=\; 2(2b - 1)(4b + 5) \;=\; 16b^2 + 12b - 10 \;\le\; 20 b^2,
 \]
-For $T \ge 36{,}000{,}000$ and $b := \lfloor (T / 36{,}000{,}000)^{1/5} \rfloor \ge 1$, we get $18{,}000{,}000\, b^5 \le T/2$, forcing $\nu_{b+1}(G) > T / (6000 b^3) = \Omega(T^{2/5})$.
+since $4b^2 - 12b + 10 = 4(b - 3/2)^2 + 1 > 0$. Consequently, $18A_b + 1 \le 361 b^2$ and $w_b^* = 2304 b A_b \le 46{,}080 b^3$. Writing $\nu := \nu_{b+1}(G)$ and using $b + 2 \le 3b$, we obtain
+\[
+  f\bigl(b, (b + 2)\nu\bigr) \;\le\; 361 b^2(46{,}080 b^3 + 2) + \bigl(722 b^2 + \tfrac{1}{2}\bigr)(3b)\nu \;\le\; 18{,}000{,}000\, b^5 + 3000\, b^3 \nu.
+\]
+Now assume $T \ge 36{,}000{,}000$ and put $b := \lfloor (T / 36{,}000{,}000)^{1/5} \rfloor \ge 1$. Then $18{,}000{,}000\, b^5 \le T/2$. Since $T \le \tau(G) < 18{,}000{,}000\, b^5 + 3000\, b^3 \nu_{b+1}(G)$, it follows that $3000\, b^3 \nu_{b+1}(G) > T/2$, and therefore $\nu_{b+1}(G) > T / (6000\, b^3) = \Omega(T^{2/5})$. This completes the proof.
 \end{proof}
 
 \begin{remark}[Structural limitations and separator obstructions]\label{rem:star-obstructions}
-Three facts delimit Corollary~\ref{cor:counterexample-bounds}(2) relative to the unrestricted conjecture. First, Alon~\cite{Alon1995} constructed graphs of simultaneously arbitrarily high toughness and girth; in girth at least $4$ every open neighborhood is independent, so any $m$-connected subgraph has $\alpha \ge m$ and the bounded-independence core packing of Theorem~\ref{thm:stars-main}(1) can be empty without an excluded star or modulator. Second, in a maximum-edge $T$-tough non-Hamiltonian graph $G$, joining any two leaves $x, y$ of an induced star (center $v$) from Corollary~\ref{cor:counterexample-bounds}(2) creates a Hamilton cycle through $xy$; replacing $xy$ by $y - v - x$ yields a spanning closed walk repeating only $v$. Third, for $T, k \ge 2$ and $n > T^2$, the graph $I_{Tk} \vee (k K_n)$ uniquely attains $\tau = T$ at $S = I_{Tk}$ (removing $k K_n$ gives ratio $\ge n/T > T$); although each $K_n$ is Hamilton-connected, every Hamilton cycle must shatter the $k$ cliques into $Tk$ paths to alternate with $S$, showing that endpoint flexibility inside components cannot glue across a tight separator without budgeting separator vertices.
+Three facts delimit Corollary~\ref{cor:counterexample-bounds}(2) relative to Conjecture~\ref{conj:chvatal}:
+\begin{enumerate}[label=(\roman*)]
+  \item Alon~\cite{Alon1995} constructed graphs of simultaneously arbitrarily high toughness and arbitrarily high girth. In girth at least $4$, every open neighborhood is an independent set, so every $m$-connected subgraph has independence number at least $m$; hence the bounded-independence core packing of Theorem~\ref{thm:stars-main}(1) can be empty without an excluded star or modulator.
+  \item In a maximum-edge $T$-tough non-Hamiltonian graph $G$, adding an edge $xy$ between any two leaves $x, y$ of an induced star (with center $v$) guaranteed by Corollary~\ref{cor:counterexample-bounds}(2) produces a Hamilton cycle traversing $xy$. Replacing the edge $xy$ by the path $y - v - x$ yields a spanning closed walk that repeats only the single vertex $v$.
+  \item For integers $T, k \ge 2$ and $n > T^2$, the graph $I_{Tk} \vee (k K_n)$ attains $\tau = T$ uniquely at the cutset $S = I_{Tk}$, since any separating set omitting a vertex of $I_{Tk}$ must contain all $k$ cliques $k K_n$ and therefore gives ratio at least $kn / (Tk) = n/T > T$, while enlarging $I_{Tk}$ raises the ratio. Although each clique $K_n$ is Hamilton-connected, every Hamilton cycle must shatter the $k$ cliques into $Tk$ paths to alternate with $S$. Thus endpoint flexibility inside components cannot glue across a tight separator without budgeting separator vertices.
+\end{enumerate}
 \end{remark}
 
 \subsection{Clique joins, complete-join transfer, and \texorpdfstring{$(K_{1, d} \cup P_1)$}{(K(1,d) + P1)}-free graphs}\label{subsec:star-isolate}
 
-Recall $B_b = (2b - 1)(2b + 2)(4b + 5)$ and set, for $b \ge 1$,
-\begin{equation}\label{eq:theta-params}
-  m_b := 2304 B_b, \qquad w_b := 2b\, m_b, \qquad \vartheta(b) := (14 B_b + 1) w_b = 4608\, b B_b (14 B_b + 1).
-\end{equation}
+We now extend the excluded-star threshold to $(K_{1, d} \cup P_1)$-free graphs, proving Theorem~\ref{thm:stars-main}(2). The key structural fact (Lemma~\ref{lem:star-isolate-cocomponent}) is that every co-connected $(K_{1, d} \cup P_1)$-free graph either is $K_{1, d}$-free or has independence number at most $d^2 - 1$, so every $(K_{1, d} \cup P_1)$-free graph decomposes as a complete join of $K_{1, d^2}$-free graphs. We therefore first prove a clique-join extension of the star-free theorem (Lemma~\ref{lem:clique-join-starfree}) and then transfer Hamiltonicity and Hamilton-connectedness from clique joins to arbitrary complete joins (Lemma~\ref{lem:complete-join-transfer}).
+
+For each integer $b \ge 1$, recall from~\eqref{eq:theta-params} in Appendix~\ref{app:constants} the symbolic parameters
+\[
+  B_b \;=\; (b + 1)A_b \;=\; (2b - 1)(2b + 2)(4b + 5), \qquad m_b \;=\; 8 M_7 B_b \;=\; 2304 B_b, \qquad w_b \;=\; 2b\, m_b,
+\]
+and $\vartheta(b) = (14 B_b + 1) w_b$, where $M_7 := 36(7 + 1) = 288$. Exact closed-form expressions and numerical evaluations of $\vartheta(b)$ and $\Phi(d) = \vartheta(d^2 - 1)$ are recorded in Appendix~\ref{app:constants}.
 
 \begin{lemma}[Clique-join extension]\label{lem:clique-join-starfree}
 Let $b \ge 1$, let $A$ be $K_{1, b+1}$-free, and let $J := A \vee K_k$ ($k \ge 0$) have $|V(J)| \ge 3$. If $J$ is $\vartheta(b)$-tough, then $J$ is Hamiltonian; if $J$ is $(\vartheta(b) + 1)$-tough, then $J$ is Hamilton-connected.
 \end{lemma}
 
 \begin{proof}
-Abbreviate $B := B_b, m := m_b, w := w_b, T := \vartheta(b)$; assume $J$ is non-complete.
+\setcounter{claim}{0}\stepcounter{claimblock}%
+Abbreviate $B := B_b$, $m := m_b$, $w := w_b$, and $T := \vartheta(b)$. Complete graphs on at least $3$ vertices satisfy both conclusions, so assume $J$ is non-complete. We formulate the core-packing and routing steps for an arbitrary non-complete $T$-tough clique join $H = A' \vee K_{k'}$ ($k' \ge 0$, $A'$ $K_{1, b+1}$-free), which will be applied both to $H = J$ and to $H = J - \{u, v\}$.
 
-\smallskip\noindent\emph{Step 1: Core packing and reserves in a clique join.}
-For any non-complete $T$-tough graph $H = A' \vee K_{k'}$ ($A'$ $K_{1, b+1}$-free), take an inclusion-maximal packing of disjoint $m$-connected subgraphs of $A'$ with $\alpha \le b$, leaving exterior $E_A \subseteq V(A')$; Lemma~\ref{lem:bounded-alpha-splitting} gives $\Delta(A'[E_A]) \le w - 1$. Adjoin $K_{k'}$ to one core if the packing is nonempty, or take $K_{k'}$ as the sole core if $k' \ge m + 1$ (otherwise $A' \ne \varnothing$ has a vertex of degree at most $w - 1 + m < 2T$, contradicting $\delta(H) \ge 2T$). This yields disjoint $m$-connected cores $P_1, \dots, P_N$ ($N \ge 1$, $\alpha(H[P_i]) \le b$) and exterior $E \subseteq V(A')$ with $\Delta(H[E]) \le w - 1$.
+\begin{claim}\label{cl:cjoin-cores}
+Every non-complete $T$-tough graph $H = A' \vee K_{k'}$ ($k' \ge 0$, $A'$ $K_{1, b+1}$-free) has pairwise disjoint $m$-connected cores $P_1, \dots, P_N$ ($N \ge 1$) with $\alpha(H[P_i]) \le b$ whose exterior $E := V(H) \setminus \bigsqcup_{i=1}^N P_i$ lies in $V(A')$ and satisfies $\Delta(H[E]) \le w - 1$.
+\end{claim}
 
-By Lemma~\ref{lem:cds-reserves}(1) ($m = 2304 B > B$), each $P_i$ contains two disjoint candidate reserves $R_i^0, R_i^1$ of $2b + 2$ connected dominating sets each, with $|R_i^0 \cup R_i^1| \le B$. Form the partition $\mathcal{O}$ of $C := \bigsqcup_i P_i$ from the blocks $\{R_i^0 \cup R_i^1\}$ and singletons ($S_{\max} := B$), and apply Lemma~\ref{lem:core-only-routing} to $H = H_0$ ($U_0 = \varnothing$) with $W = w$, $t = t_0 = T$, $k = 7$ ($M_7 = 288$, $m = 8 M_7 B$, $T > m > 576$), $D_0 = 12$, $\eta = 2$ ($T - w + 1 > 14Bw$), and $q' = 5$ ($\frac{24}{5} + 4 < 10 = D_0 - 2$).
+\begin{claimproof}{cl:cjoin-cores}
+Take an inclusion-maximal packing $Q_1, \dots, Q_r$ ($r \ge 0$) of pairwise disjoint $m$-connected induced subgraphs of $A'$ with $\alpha(A'[Q_i]) \le b$, and set $E_A := V(A') \setminus \bigsqcup_{i=1}^r Q_i$. For each $x \in E_A$, because $A'$ is $K_{1, b+1}$-free, the closed neighborhood $N_{A'}[x] \cap E_A$ has independence number at most $b$ and contains no $m$-connected induced subgraph; Lemma~\ref{lem:bounded-alpha-splitting} gives $|N_{A'}[x] \cap E_A| \le 2b m - 1 = w - 1$, so $\Delta(A'[E_A]) \le w - 2 \le w - 1$.
 
-\smallskip\noindent\emph{Step 2: Hamiltonicity and Hamilton-connectedness.}
-For Hamiltonicity ($H := J$), if $N = 1$ and $E = \varnothing$ apply Lemma~\ref{lem:chvatal-erdos-hc}; otherwise Lemma~\ref{lem:core-only-routing} (with $q' = 5$) yields pools $\{Q(x)\}$, untouched reserve halves $R_i \in \{R_i^0, R_i^1\}$, and trees $T_1^*, T_2^*$ hitting each $R_i$ at most once (leaving $\ge 2b + 1 \ge 2b$ connected dominating sets untouched per core), so Theorem~\ref{thm:binary-assembly}(1) and Theorem~\ref{thm:flexible-absorption} give a Hamilton cycle.
+If $r \ge 1$, adjoin the clique $V(K_{k'})$ to $Q_1$ by setting $P_1 := Q_1 \cup V(K_{k'})$ and $P_i := Q_i$ for $2 \le i \le r$ (with $N := r$). Because $V(K_{k'})$ is complete to $Q_1$, adjoining it preserves $m$-connectivity: deleting fewer than $m$ vertices from $P_1$ either leaves a vertex of $K_{k'}$ dominating the remainder, or removes all of $K_{k'}$ together with fewer than $m$ vertices of $Q_1$, leaving $Q_1$ connected. Moreover, any independent set meeting $V(K_{k'})$ has size $1$, so $\alpha(H[P_1]) \le b$. The exterior is $E = E_A \subseteq V(A')$.
 
-For Hamilton-connectedness at toughness $T + 1$, fix distinct $u, v \in V(J)$ (if $|V(J)| = 3$, $\tau(J) > 1$ forces $J = K_3$). Then $H := J - \{u, v\}$ is a $T$-tough clique join of a $K_{1, b+1}$-free graph with $|N_J(u) \cap V(H)|, |N_J(v) \cap V(H)| \ge 2(T + 1) - 1 \ge 2B$; if $H$ is complete a spanning $u$-$v$ path is immediate, and otherwise Lemma~\ref{lem:core-only-routing} (anchored variant, discarding the at most $2$ of $7$ trees meeting $\{c_u, c_v\}$ to leave at least $q' = 5$ trees), Theorem~\ref{thm:binary-assembly}(2), and Theorem~\ref{thm:flexible-absorption} on $J + uv$ yield a Hamilton cycle containing $P_{uv}^*$, whose removal of $uv$ gives a spanning $u$-$v$ path in $J$.
+If $r = 0$, we show that $k' \ge m + 1$. Suppose to the contrary that $k' \le m$. Since $H$ is non-complete, $A'$ is nonempty; pick any $x \in V(A') = E_A$. Then $d_H(x) \le d_{A'}(x) + k' \le (w - 1) + m < 2T$. However, Proposition~\ref{prop:toughness-basic}(1) gives $\delta(H) \ge 2T$, a contradiction. Thus $k' \ge m + 1$, so $P_1 := V(K_{k'})$ is an $m$-connected clique core with $\alpha(H[P_1]) = 1 \le b$ ($N := 1$), and again the exterior is $E = E_A \subseteq V(A')$.
+\end{claimproof}
+
+\begin{claim}\label{cl:cjoin-route}
+Let $H = A' \vee K_{k'}$ be as in Claim~\ref{cl:cjoin-cores} with cores $P_1, \dots, P_N$, $C := \bigsqcup_{i=1}^N P_i$, and exterior $E$. Each core $P_i$ contains two disjoint candidate reserves $R_i^0, R_i^1$, each consisting of $2b + 2$ pairwise disjoint connected dominating sets of $H[P_i]$, with $|R_i^0 \cup R_i^1| \le B$. Moreover, there exist pairwise disjoint $12$-element pools $Q(x) \subseteq N_H(x) \cap C$ ($x \in E$) hitting each block $R_i^0 \cup R_i^1$ at most once and, when $N \ge 2$, seven globally vertex-disjoint routed core trees in $H$ hitting each $R_i^0 \cup R_i^1$ at most once, such that any $5$ of these trees contain two routed core trees $T_1^*, T_2^*$ leaving $|Q(x) \setminus V(T_1^* \cup T_2^*)| \ge 2$ for every $x \in E$. If in addition $H = J - \{u, v\}$ for distinct $u, v \in V(J)$ each having at least $2B$ neighbors in $V(H)$, then distinct anchors $c_u \in N_J(u) \cap V(H)$ and $c_v \in N_J(v) \cap V(H)$ can be chosen simultaneously outside $\bigcup_{x \in E} Q(x)$ and avoiding all blocks $R_i^0 \cup R_i^1$ used by pools or by each other.
+\end{claim}
+
+\begin{claimproof}{cl:cjoin-route}
+Because $m = 2304 B > B$ and $\alpha(H[P_i]) \le b$, Lemma~\ref{lem:cds-reserves}(1) supplies two disjoint candidate reserves $R_i^0, R_i^1$ inside each core $P_i$, each consisting of $2b + 2$ disjoint connected dominating sets of $H[P_i]$, with $|R_i^0 \cup R_i^1| \le B$. Form the partition $\mathcal{O}$ of $C$ consisting of the blocks $R_i^0 \cup R_i^1$ ($1 \le i \le N$) together with singleton blocks for all remaining vertices of $C$, so every block of $\mathcal{O}$ has size at most $S_{\max} := B$.
+
+We apply Lemma~\ref{lem:core-only-routing} to $H = H_0$ ($U_0 = \varnothing$, $L = E$) with parameters $W = w$, $S_{\max} = B$, $t = t_0 = T$, $k = 7$ ($M_7 = 288$), $q' = 5$, $D_0 = 12$, and $\eta = 2$. Let us check hypotheses~(1)--(3):
+\begin{enumerate}[label=(\roman*)]
+  \item By Claim~\ref{cl:cjoin-cores}, $\Delta(H[E]) \le w - 1$, so $H[E]$ is $w$-colorable. For any independent set $I \subseteq E$, if $|I| = 1$ then Proposition~\ref{prop:toughness-basic}(1) gives $|N_H(I)| \ge \delta(H) \ge 2T > T|I|$; if $|I| \ge 2$, removing $N_H(I)$ separates $I$ into at least $|I|$ components, so $T$-toughness gives $|N_H(I)| \ge T|I|$.
+  \item We have $m = 2304 B = 8 M_7 B = 8 M_7 S_{\max}$ and $T = (14B + 1)(2b m) > m > 576 = 2 M_7$, so $t_0 = T \ge \max\{m, 2 M_7\}$.
+  \item We have $T - w + 1 = (14B + 1)w - w + 1 = 14 B w + 1 > (D_0 + \eta) S_{\max} W$, and $\frac{2 D_0}{q'} + 4 = \frac{24}{5} + 4 < 10 = D_0 - 2$.
+\end{enumerate}
+Lemma~\ref{lem:core-only-routing} therefore yields all claimed pools, routed trees, and (in the anchored case) anchors $c_u, c_v$.
+\end{claimproof}
+
+We now complete the proof of both conclusions. For Hamiltonicity, apply Claims~\ref{cl:cjoin-cores} and~\ref{cl:cjoin-route} to $H := J$. If $N = 1$ and $E = \varnothing$, then $J = H[P_1]$ satisfies $\kappa(J) \ge m > b + 1 \ge \alpha(J) + 1$, so Lemma~\ref{lem:chvatal-erdos-hc} gives a Hamilton cycle of $J$. Otherwise either $N \ge 2$ or $E \ne \varnothing$. Taking any $5$ of the $7$ routed trees (or empty trees when $N = 1$) gives routed trees $T_1^*, T_2^*$ leaving residual pools $S(x) = Q(x) \setminus V(T_1^* \cup T_2^*)$ of size at least $2$ for all $x \in E$. Because $\bigcup_{x \in E} Q(x)$ hits each block $R_i^0 \cup R_i^1$ at most once, at least one half $R_i \in \{R_i^0, R_i^1\}$ is disjoint from $\bigcup_{x \in E} Q(x)$; since $T_1^* \cup T_2^*$ hits $R_i^0 \cup R_i^1$ at most once, at least $(2b + 2) - 1 = 2b + 1 \ge 2b$ disjoint connected dominating sets in $R_i$ avoid $V(T_1^* \cup T_2^*) \cup \bigcup_{x \in E} Q(x)$. Theorem~\ref{thm:binary-assembly}(1) (with $\widetilde{G} = J$ and $\mathcal{W}_{\mathrm{comp}} = \varnothing$) and Theorem~\ref{thm:flexible-absorption} then produce a Hamilton cycle of $J$.
+
+For Hamilton-connectedness, suppose $J$ is $(T + 1)$-tough and fix distinct vertices $u, v \in V(J)$. Since $J$ is non-complete, Proposition~\ref{prop:toughness-basic}(1) gives $\delta(J) \ge 2(T + 1)$. Let $H := J - \{u, v\}$. Then $H$ is a clique join of an induced subgraph of $A$ (hence $K_{1, b+1}$-free) with a clique, is $T$-tough by Proposition~\ref{prop:toughness-basic}(2), and satisfies $|N_J(u) \cap V(H)| \ge \delta(J) - 1 \ge 2(T + 1) - 1 > 2B$ and similarly $|N_J(v) \cap V(H)| > 2B$. If $H$ is complete, pick distinct vertices $c_u \in N_J(u) \cap V(H)$ and $c_v \in N_J(v) \cap V(H)$ and order $V(H)$ from $c_u$ to $c_v$ to obtain a spanning $u$-$v$ path in $J$. If $H$ is non-complete, apply Claims~\ref{cl:cjoin-cores} and~\ref{cl:cjoin-route} (anchored variant) to $H \subseteq J$. When $N \ge 2$, the anchors $c_u, c_v$ meet at most two of the $7$ globally vertex-disjoint routed core trees, so discarding those trees leaves at least $q' = 5$ trees avoiding $\{c_u, c_v\}$, from which Claim~\ref{cl:cjoin-route} extracts $T_1^*, T_2^*$ avoiding $\{c_u, c_v\}$ (when $N = 1$, take $T_1^* = T_2^* := \varnothing$). Because $\bigcup_{x \in E} Q(x) \cup \{c_u, c_v\}$ hits each block $R_i^0 \cup R_i^1$ in at most one vertex, some half $R_i \in \{R_i^0, R_i^1\}$ avoids $\bigcup_{x \in E} Q(x) \cup \{c_u, c_v\}$; since $T_1^* \cup T_2^*$ hits $R_i^0 \cup R_i^1$ at most once, every core $P_i$ retains at least $2b + 1 \ge 2b$ disjoint connected dominating sets untouched by $V(T_1^* \cup T_2^*) \cup \bigcup_{x \in E} Q(x) \cup \{c_u, c_v\}$. Applying Theorem~\ref{thm:binary-assembly}(2) and Theorem~\ref{thm:flexible-absorption} in $J + uv$ produces a Hamilton cycle containing $P_{uv}^*$ intact; deleting the edge $uv$ yields a spanning $u$-$v$ path in $J$. This completes the proof.
 \end{proof}
 
 \begin{lemma}[Complete-join transfer]\label{lem:complete-join-transfer}
@@ -98,11 +235,43 @@ Let $\mathcal{A}$ be a graph class and $t > 1$ a real number such that every $t$
 \end{lemma}
 
 \begin{proof}
-Put $n := |V(G)| \ge 3$ and $a_i := |V(A_i)| \ge 1$. Each spanning supergraph $J_i := A_i \vee K_{n - a_i}$ satisfies $\tau(J_i) \ge \tau(G) \ge t$; let $K \subseteq G$ be the spanning complete multipartite subgraph with parts $V(A_1), \dots, V(A_s)$.
+\setcounter{claim}{0}\stepcounter{claimblock}%
+Put $n := |V(G)| \ge 3$ and $a_i := |V(A_i)| \ge 1$ for each $i \in [s]$. For every $i \in [s]$, the graph $J_i := A_i \vee K_{n - a_i}$ is obtained from $G$ by adding edges inside $V(G) \setminus V(A_i)$, so $\tau(J_i) \ge \tau(G) \ge t$. Let $K \subseteq G$ be the spanning complete multipartite subgraph with parts $V(A_1), \dots, V(A_s)$.
 
-For Hamiltonicity, if every $a_i \le n / 2$, Theorem~\ref{thm:exact-multipartite} ($p = 0$) handles $K \subseteq G$. Otherwise a unique $A = A_i$ has $a := a_i > n / 2$; set $k := n - a < a$ (if $k = 0$, apply hypothesis directly). Deleting $K_k$ from a Hamilton cycle of $A \vee K_k$ yields $1 \le r \le k$ paths partitioning $A$; since $a > k$, split them into $k$ nonempty paths and alternate cyclically with $V(G) \setminus V(A)$.
+\begin{claim}\label{cl:ctrans-ham}
+Under the Hamiltonicity hypothesis, $G$ is Hamiltonian.
+\end{claim}
 
-For Hamilton-connectedness, fix distinct $u, v \in V(G)$. If every $a_i \le (n - 1) / 2$, then $\kappa(K) = n - \max_i a_i \ge \alpha(K) + 1$ and Lemma~\ref{lem:chvatal-erdos-hc} handles $K \subseteq G$. If some $A = A_i$ has $a > n / 2$, put $k := n - a < a$ ($k = 0$ direct) and $e := |\{u, v\} \cap V(A)| \in \{0, 1, 2\}$. Deleting $K_k$ from a Hamilton $u$-$v$ path of $A \vee K_k$ leaves $1 \le r \le k - 1 + e$ paths partitioning $A$ with each of $u, v$ in $A$ an endpoint (in distinct paths if $e = 2$ as $k \ge 1$); since $a \ge k + 1 \ge k - 1 + e$ ($e = 0 \Rightarrow k \ge 2$), split into $k - 1 + e$ nonempty paths and alternate with the $k$ outside vertices placing $u$ first and $v$ last. Finally, if $n = 2k$ ($k \ge 2$) and some part $A$ has order $k$ with complete complement $B$, alternate singletons when $u, v$ lie on opposite sides; if $u, v \in A$ (symmetrically $B$), $B$ cannot be independent (else deleting $A$ gives $\tau(G) \le 1 < t$), so treat one edge of $B$ as a $2$-vertex path plus $k - 2$ singletons and alternate with $A$ placing $u, v$ at the ends.
+\begin{claimproof}{cl:ctrans-ham}
+If $a_i \le n / 2$ for every $i \in [s]$, then $2 a_i \le n$ for every part of $K$, so Theorem~\ref{thm:exact-multipartite} (with $p = 0$) gives a Hamilton cycle of $K \subseteq G$.
+
+Assume otherwise that a (necessarily unique) part $A := A_i$ has order $a := a_i > n / 2$. Put $k := n - a < a$ and $B := V(G) \setminus V(A)$, so $|B| = k$. If $k = 0$, then $G = A \vee K_0$ is Hamiltonian by hypothesis. Assume $k \ge 1$. Since $J_i = A \vee K_k$ is $t$-tough on $n \ge 3$ vertices, it contains a Hamilton cycle $C$. Deleting $V(K_k)$ from $C$ breaks $C$ into $r$ pairwise vertex-disjoint nonempty paths partitioning $V(A)$, where $1 \le r \le k$. Because $a > k \ge r$, deleting $k - r$ edges from these paths splits them into $k$ pairwise vertex-disjoint nonempty paths $P_1, \dots, P_k$ partitioning $V(A)$. Listing $B = \{b_1, \dots, b_k\}$ and alternating $P_1, b_1, P_2, b_2, \dots, P_k, b_k$ cyclically using completeness between $V(A)$ and $B$ yields a Hamilton cycle of $G$. Note that when $k = 1$, the path $P_1$ has order $a = n - 1 \ge 2$, so its two endpoints are distinct and joining both to $b_1$ yields a simple cycle.
+\end{claimproof}
+
+\begin{claim}\label{cl:ctrans-hc}
+Under the Hamilton-connectedness hypothesis, $G$ is Hamilton-connected.
+\end{claim}
+
+\begin{claimproof}{cl:ctrans-hc}
+Fix distinct vertices $u, v \in V(G)$. We consider three cases according to $\max_i a_i$.
+
+\smallskip\noindent\emph{Case 1: $a_i \le (n - 1) / 2$ for all $i \in [s]$.}
+Here $\alpha(K) = \max_i a_i$. If $K$ is complete, then $\kappa(K) = n - 1 \ge 2 = \alpha(K) + 1$ since $n \ge 3$. If $K$ is non-complete, then $\kappa(K) = n - \max_i a_i \ge (n + 1)/2 \ge \max_i a_i + 1 = \alpha(K) + 1$. In either case, Lemma~\ref{lem:chvatal-erdos-hc} yields a Hamilton $u$-$v$ path in $K \subseteq G$.
+
+\smallskip\noindent\emph{Case 2: $a_i > n / 2$ for some unique $i \in [s]$.}
+Put $A := A_i$, $a := a_i$, $k := n - a < a$, and $B := V(G) \setminus V(A)$. If $k = 0$, then $G = A \vee K_0$ is Hamilton-connected by hypothesis, so assume $k \ge 1$. Put $e := |\{u, v\} \cap V(A)| \in \{0, 1, 2\}$, and identify $V(K_k)$ with $B$ in $J_i = A \vee K_k$. Since $J_i$ is $t$-tough, it contains a Hamilton $u$-$v$ path $W$. Deleting $B$ from $W$ leaves $r$ pairwise vertex-disjoint nonempty paths partitioning $V(A)$, where:
+\begin{itemize}
+  \item if $e = 0$ ($u, v \in B$, which implies $k \ge 2$), the $k$ vertices of $B$ divide $W - B$ into at most $k - 1$ paths, so $1 \le r \le k - 1 = k - 1 + e$;
+  \item if $e = 1$ (say $u \in V(A)$ and $v \in B$), $u$ is an endpoint of the first path and the remaining $r - 1$ paths follow vertices of $B \setminus \{v\}$, so $1 \le r \le k = k - 1 + e$;
+  \item if $e = 2$ ($u, v \in V(A)$), because $k \ge 1$, the path $W$ leaves $V(A)$ to visit $B$ and returns, so $u$ and $v$ lie as endpoints of distinct paths and $2 \le r \le k + 1 = k - 1 + e$.
+\end{itemize}
+Because $a \ge k + 1 \ge k - 1 + e$, we may delete $(k - 1 + e) - r$ edges from these paths to split them into $k - 1 + e$ pairwise vertex-disjoint nonempty paths partitioning $V(A)$ while keeping every vertex of $\{u, v\} \cap V(A)$ as an endpoint (and keeping $u$ and $v$ in distinct paths when $e = 2$). Alternating these $k - 1 + e$ paths with the $k$ vertices of $B$, placing $u$ first and $v$ last, yields a Hamilton $u$-$v$ path in $G$.
+
+\smallskip\noindent\emph{Case 3: $\max_i a_i = n / 2$.}
+Then $n = 2k$ for an integer $k \ge 2$ (as $n \ge 3$ is even), and some part $A := A_i$ has order $k$; set $B := V(G) \setminus V(A)$, so $|B| = k$ and $A$ is complete to $B$. If $u$ and $v$ lie on opposite sides (say $u \in A$ and $v \in B$), order $A$ starting with $u$ and $B$ ending with $v$, and alternate single vertices of $A$ and $B$. If $u, v \in A$, then $G[B]$ cannot be an independent set: otherwise deleting $A$ leaves $k \ge 2$ isolated vertices in $B$, contradicting $\tau(G) \ge t > 1$. Pick an edge $xy \in E(G[B])$, partition $B$ into the $2$-vertex path $(x, y)$ and $k - 2$ singletons, and alternate these $k - 1$ paths in $B$ with the $k$ vertices of $A$, placing $u$ first and $v$ last. If $u, v \in B$, then $G[A]$ likewise contains an edge, and the symmetric construction yields a Hamilton $u$-$v$ path in $G$.
+\end{claimproof}
+
+Claims~\ref{cl:ctrans-ham} and~\ref{cl:ctrans-hc} complete the proof.
 \end{proof}
 
 \begin{lemma}[Elementary co-component dichotomy]\label{lem:star-isolate-cocomponent}
@@ -110,13 +279,61 @@ Let $d \ge 2$. Every co-connected $(K_{1, d} \cup P_1)$-free graph is either $K_
 \end{lemma}
 
 \begin{proof}
-Suppose a co-connected $(K_{1, d} \cup P_1)$-free graph $G$ contains an independent set $I$ of size at least $d^2$. Every $x \in V(G) \setminus I$ is either in $L := \{x : |N_G(x) \cap I| \le d - 1\}$ or in $H := \{x : I \subseteq N_G(x)\}$ (else $x$, $d$ neighbors in $I$, and a non-neighbor in $I$ induce $K_{1, d} \cup P_1$). Put $A := I \cup L$. Any induced $W \cong K_{1, d}$ in $G[A]$ has no isolated vertex, so $W \cap I \subseteq \bigcup_{w \in W} (N_G(w) \cap I)$, which has size at most $(d + 1)(d - 1) = d^2 - 1 < |I|$; any vertex of $I$ outside this union is anticomplete to $W$, contradicting $(K_{1, d} \cup P_1)$-freeness. Thus $G[A]$ is $K_{1, d}$-free. Moreover, every $h \in H$ is complete to $L$ (if $hx \notin E(G)$ for $x \in L$, then $h$ and $d$ vertices of $I \setminus N_G(x)$, of size at least $d^2 - d + 1 \ge d$, induce $K_{1, d}$ anticomplete to $x$). Hence $G = G[A] \vee G[H]$; co-connectedness forces $H = \varnothing$, so $G = G[A]$ is $K_{1, d}$-free. Applying this to each co-component proves the second claim.
+\setcounter{claim}{0}\stepcounter{claimblock}%
+Let $G$ be a co-connected $(K_{1, d} \cup P_1)$-free graph ($d \ge 2$) with $\alpha(G) \ge d^2$, and fix an independent set $I \subseteq V(G)$ of size $|I| \ge d^2$. Define
+\[
+  L := \bigl\{x \in V(G) \setminus I : |N_G(x) \cap I| \le d - 1\bigr\}
+  \qquad\text{and}\qquad
+  H := \bigl\{x \in V(G) \setminus I : I \subseteq N_G(x)\bigr\},
+\]
+and set $A := I \cup L$. We establish three structural properties of the sets $L$, $H$, and $A$.
+
+\begin{claim}\label{cl:cocomp-part}
+$V(G) \setminus I = L \sqcup H$.
+\end{claim}
+
+\begin{claimproof}{cl:cocomp-part}
+Suppose to the contrary that some vertex $x \in V(G) \setminus I$ satisfies $d \le |N_G(x) \cap I| < |I|$. Pick $d$ distinct neighbors $y_1, \dots, y_d \in N_G(x) \cap I$ and one non-neighbor $z \in I \setminus N_G(x)$. Because $I$ is independent, $\{x, y_1, \dots, y_d, z\}$ induces $K_{1, d} \cup P_1$, a contradiction.
+\end{claimproof}
+
+\begin{claim}\label{cl:cocomp-starfree}
+The induced subgraph $G[A]$ is $K_{1, d}$-free.
+\end{claim}
+
+\begin{claimproof}{cl:cocomp-starfree}
+Suppose to the contrary that some subset $W \subseteq A$ induces a copy of $K_{1, d}$ in $G[A]$. Because $K_{1, d}$ has no isolated vertex and $I$ is independent, every vertex of $W \cap I$ has a neighbor in $W \setminus I \subseteq L$. Therefore every vertex of $I$ that either belongs to $W$ or has a neighbor in $W$ lies in the union $\bigcup_{w \in W \setminus I} (N_G(w) \cap I)$. Since $W \setminus I \subseteq L$ has size at most $|W| = d + 1$, we have
+\[
+  \Bigl|\bigcup_{w \in W \setminus I} (N_G(w) \cap I)\Bigr| \;\le\; |W \setminus I| \cdot (d - 1) \;\le\; (d + 1)(d - 1) \;=\; d^2 - 1 \;<\; |I|.
+\]
+Hence there exists a vertex $z \in I$ outside $\bigcup_{w \in W \setminus I} (N_G(w) \cap I)$. Such a vertex $z$ does not lie in $W$ and has no neighbor in $W$, so $W \cup \{z\}$ induces $K_{1, d} \cup P_1$, a contradiction.
+\end{claimproof}
+
+\begin{claim}\label{cl:cocomp-complete}
+Every vertex of $H$ is complete to $L$.
+\end{claim}
+
+\begin{claimproof}{cl:cocomp-complete}
+Suppose to the contrary that $hx \notin E(G)$ for some $h \in H$ and $x \in L$. Since $x \in L$, we have $|N_G(x) \cap I| \le d - 1$, and therefore
+\[
+  |I \setminus N_G(x)| \;\ge\; d^2 - (d - 1) \;=\; d(d - 1) + 1 \;\ge\; d
+\]
+because $d \ge 2$. Pick $d$ distinct vertices $y_1, \dots, y_d \in I \setminus N_G(x)$. Because $h \in H$ is complete to $I$, $I$ is independent, and $x$ is nonadjacent to $h, y_1, \dots, y_d$, the set $\{h, y_1, \dots, y_d, x\}$ induces $K_{1, d} \cup P_1$, a contradiction.
+\end{claimproof}
+
+By definition of $H$, every vertex of $H$ is complete to $I$, and by Claim~\ref{cl:cocomp-complete} it is also complete to $L$. Hence $H$ is complete to $A = I \cup L$, so Claim~\ref{cl:cocomp-part} gives $G = G[A] \vee G[H]$. Since $G$ is co-connected and $A \supseteq I$ is nonempty, we must have $H = \varnothing$. Thus $G = G[A]$ is $K_{1, d}$-free by Claim~\ref{cl:cocomp-starfree}, proving the first assertion.
+
+For the second assertion, decompose any $(K_{1, d} \cup P_1)$-free graph $G$ as the complete join $G = G_1 \vee \dots \vee G_s$ of its co-components. Each co-component $G_i$ is co-connected and $(K_{1, d} \cup P_1)$-free, so by the first assertion either $G_i$ is $K_{1, d}$-free (hence $K_{1, d^2}$-free, as $d \le d^2$) or $\alpha(G_i) \le d^2 - 1$ (which also implies that $G_i$ is $K_{1, d^2}$-free). This completes the proof.
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\ref{thm:stars-main}(2)]
-Combine Lemmas~\ref{lem:star-isolate-cocomponent}, \ref{lem:clique-join-starfree} ($b = d^2 - 1$), and~\ref{lem:complete-join-transfer} at $t \in \{\Phi(d), \Phi(d) + 1\}$, using Proposition~\ref{prop:toughness-basic}(2) for $r$-vertex deletions.
+By heredity and Proposition~\ref{prop:toughness-basic}(2), it suffices to prove the theorem for $r = 0$ on $|V(G)| \ge 3$ vertices. Let $G$ be a $(K_{1, d} \cup P_1)$-free graph ($d \ge 2$). By Lemma~\ref{lem:star-isolate-cocomponent}, $G$ is a complete join $G = A_1 \vee \dots \vee A_s$ of $K_{1, d^2}$-free graphs. Put $b := d^2 - 1 \ge 3$, so $\Phi(d) = \vartheta(b) > 1$. Lemma~\ref{lem:clique-join-starfree} guarantees that every $\Phi(d)$-tough (resp., $(\Phi(d) + 1)$-tough) clique join $A \vee K_k$ with $A$ $K_{1, d^2}$-free on at least $3$ vertices is Hamiltonian (resp., Hamilton-connected). Applying Lemma~\ref{lem:complete-join-transfer} to the class of $K_{1, d^2}$-free graphs at $t = \Phi(d)$ and $t = \Phi(d) + 1$ completes the proof.
 \end{proof}
 
 \begin{remark}[Multi-isolate obstruction witnesses]\label{rem:multi-isolate-witnesses}
-Lemma~\ref{lem:star-isolate-cocomponent} does not directly extend to $K_{1, d} \cup r P_1$ ($r \ge 2$) or $K_{1, d} \cup P_h$ ($h \ge 2$), even at arbitrarily high toughness: both the crown graph $H_a := K_{a, a} - M_{\mathrm{perf}}$ ($a \ge d + 1$, co-connected, $\alpha = a$, $(K_{1, d} \cup 2P_1)$- and $(K_{1, d} \cup P_h)$-free for $h \ge 2$ since every induced $K_{1, d}$ has all leaves on one side, leaving only its center's matched non-neighbor anticomplete) and $J_n := (P_n \vee I_n) - M_{\mathrm{perf}}$ ($d \ge 3, n \ge 4$, co-connected, where every induced $K_{1, d}$ likewise has all leaves on one side and at most one anticomplete vertex, making $J_n$ $(K_{1, d} \cup 2P_1)$-free while containing $P_n$ and unbounded stars) preserve the forbidden forest upon complete join with $K_M$, raising toughness to at least $M / (2a)$ or $M / (2n)$.
+Lemma~\ref{lem:star-isolate-cocomponent} does not extend to $K_{1, d} \cup r P_1$ ($r \ge 2$) or $K_{1, d} \cup P_h$ ($h \ge 2$), even at arbitrarily high toughness. Two co-connected families illustrate this:
+\begin{enumerate}[label=(\roman*)]
+  \item The crown graph $H_a := K_{a, a} - M_{\mathrm{perf}}$ ($a \ge d + 1$) is co-connected with $\alpha(H_a) = a$. Every induced $K_{1, d}$ in $H_a$ has its center on one side and all $d$ leaves on the other, leaving only the center's matched non-neighbor anticomplete to it; thus $H_a$ is both $(K_{1, d} \cup 2P_1)$-free and $(K_{1, d} \cup P_h)$-free for all $h \ge 2$.
+  \item The graph $J_n := (P_n \vee I_n) - M_{\mathrm{perf}}$ ($d \ge 3$, $n \ge 4$) is co-connected and contains both $P_n$ and arbitrarily large stars. Because $\Delta(P_n) \le 2$ and each vertex of $I_n$ has only one non-neighbor in $P_n$, no induced $K_{1, d}$ ($d \ge 3$) can mix leaves across $V(P_n)$ and $I_n$. Hence every induced $K_{1, d}$ has all leaves on one side, leaving at most one vertex (the center's matched non-neighbor) anticomplete to it, so $J_n$ is $(K_{1, d} \cup 2P_1)$-free.
+\end{enumerate}
+For either family, taking the complete join with $K_M$ preserves the excluded induced forest while raising the toughness to at least $M / (2a)$ or $M / (2n)$, respectively.
 \end{remark}

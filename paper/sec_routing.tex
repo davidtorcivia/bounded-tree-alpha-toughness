@@ -1,12 +1,14 @@
 \section{Universal Core Routing, Rounding, and Cyclic Binary Assembly}\label{sec:routing}
 
-This section builds the shared routing, rounding, and assembly machinery; core vertex sets $P_1, \dots, P_N$ require no internal connectivity or density hypotheses here (absorption is treated in Section~\ref{sec:absorption}).
+In this section we develop the routing, rounding, and path-assembly tools used throughout the paper. Given pairwise disjoint vertex sets $P_1, \dots, P_N$ (called \emph{cores}) in a tough graph $G$, we first construct a fractional packing of core-to-core paths with low vertex congestion, and then round a scaled copy into globally vertex-disjoint integral routed core trees. We also prove an additive matroid basis-rounding lemma for balancing loads across core vertices and exterior pools, and establish a cyclic binary cover and parity-toggling construction that turns exterior neighbor pools and two disjoint routed core trees into an Eulerian prescribed path family. No internal connectivity or density hypotheses are imposed on the cores in this section; absorption inside the cores is treated in Section~\ref{sec:absorption}.
 
 \subsection{Preliminaries, toughness, and bounded-independence splitting}\label{subsec:prelims}
 
-For a finite simple graph $G$, we write $V(G)$, $E(G)$, $N_G(v)$, $N_G[v] := N_G(v) \cup \{v\}$, $d_G(v) := |N_G(v)|$, $\delta(G)$, $\Delta(G)$, $\alpha(G)$, $\omega(G)$, $\chi(G)$, $\kappa(G)$, and $c(G)$ for the usual invariants; for $U \subseteq V(G)$, $G[U]$, $G - U := G[V(G) \setminus U]$, and $N_G(U) := (\bigcup_{u \in U} N_G(u)) \setminus U$. Disjoint subsets $A, B$ are \emph{anticomplete} (resp., \emph{complete}) if no (resp., every) edge joins $A$ to $B$; $A \vee B$ denotes the complete join, $K_n, I_a, P_h, C_r, K_{1, d}$ denote standard graphs, and $[N] := \{1, \dots, N\}$. A graph $H$ is \emph{$m$-connected} ($m \ge 1$) if $|V(H)| > m$ and $H - S$ is connected whenever $|S| < m$ (hence $\delta(H) \ge m$).
+We begin by setting up standard graph-theoretic notation and recording four basic tools on toughness, bounded independence, treewidth degeneracy, and Hamilton-connectedness that will be used repeatedly in later sections.
 
-A \emph{tree decomposition} $(T, \{X_u\}_{u \in V(T)})$ of $G$ covers $V(G)$ and $E(G)$ in bags with $T_v := \{u : v \in X_u\}$ a nonempty connected subtree of $T$ for each $v \in V(G)$; minimizing $\max_u(|X_u| - 1)$ and $\max_u \alpha(G[X_u])$ yields $\tw(G)$~\cite{RobertsonSeymour1986,Diestel2025} ($\tw(\varnothing) := -1$) and $\treealpha(G)$~\cite{Yolov2018,DallardMilanicStorgel2024II}, with $\treealpha(G - S) \le \treealpha(G)$. Table~\ref{tab:notation} summarizes global notation used across the paper.
+For a finite simple graph $G$, we denote its vertex set and edge set by $V(G)$ and $E(G)$, respectively. For $v \in V(G)$, we write $N_G(v)$ for the neighborhood of $v$, $N_G[v] := N_G(v) \cup \{v\}$ for its closed neighborhood, and $d_G(v) := |N_G(v)|$ for its degree. We use $\delta(G)$, $\Delta(G)$, $\alpha(G)$, $\omega(G)$, $\chi(G)$, $\kappa(G)$, and $c(G)$ for the minimum degree, maximum degree, independence number, clique number, chromatic number, vertex-connectivity, and number of connected components of $G$. For $U \subseteq V(G)$, we write $G[U]$ for the subgraph induced by $U$, $G - U := G[V(G) \setminus U]$, and $N_G(U) := (\bigcup_{u \in U} N_G(u)) \setminus U$. Two disjoint subsets $A, B \subseteq V(G)$ are \emph{anticomplete} if no edge of $G$ joins $A$ to $B$, and \emph{complete} if every edge between $A$ and $B$ is present. We denote the complete join of graphs $A$ and $B$ by $A \vee B$, write $K_n, I_a, P_h, C_r, K_{1, d}$ for the complete graph, edgeless graph, path, cycle, and star, and set $[N] := \{1, \dots, N\}$. A graph $H$ is \emph{$m$-connected} (for an integer $m \ge 1$) if $|V(H)| > m$ and $H - S$ is connected for every $S \subseteq V(H)$ with $|S| < m$; in particular, every $m$-connected graph satisfies $\delta(H) \ge m$.
+
+A \emph{tree decomposition} of $G$ is a pair $(T, \{X_u\}_{u \in V(T)})$, where $T$ is a tree and each \emph{bag} $X_u \subseteq V(G)$, such that every vertex and every edge of $G$ is contained in at least one bag, and for each $v \in V(G)$ the induced subtree $T_v := \{u \in V(T) : v \in X_u\}$ is nonempty and connected. Minimizing $\max_{u \in V(T)} (|X_u| - 1)$ over all tree decompositions of $G$ yields the \emph{treewidth} $\tw(G)$~\cite{RobertsonSeymour1986,Diestel2025} (with the convention $\tw(\varnothing) := -1$), while minimizing $\max_{u \in V(T)} \alpha(G[X_u])$ yields the \emph{tree-independence number} $\treealpha(G)$~\cite{Yolov2018,DallardMilanicStorgel2024II}. Restricting every bag to $V(G) \setminus S$ shows that $\treealpha(G - S) \le \treealpha(G)$ for every $S \subseteq V(G)$. Table~\ref{tab:notation} summarizes the notation used across the paper.
 
 \begin{table}[ht]
 \centering
@@ -40,7 +42,15 @@ Let $G$ be a graph.
 \end{proposition}
 
 \begin{proof}
-For~(1), if $G$ is disconnected then $\tau = \kappa = 0$; else a minimum cut $S$ satisfies $\delta \ge \kappa = |S| \ge \tau\, c(G - S) \ge 2\tau$. For~(2), if $G - R$ is non-complete and $c((G - R) - S) \ge 2$, then $c(G - (S \cup R)) = c((G - R) - S) \ge 2$ gives $|S| + r \ge |S \cup R| \ge t\, c((G - R) - S)$, so $|S|/c((G - R) - S) \ge t - r/2$. For~(3), assuming $G$ is connected non-complete and $c(G - S) \ge 2$, each component has at least $\kappa(G)$ neighbors in $S$ while each $s \in S$ meets at most $d - 1$ components (else $s$ centers an induced $K_{1, d}$), so double counting yields $\kappa(G)\, c(G - S) \le (d - 1)|S|$.
+For~(1), if $G$ is disconnected then $\tau(G) = \kappa(G) = 0$ and the inequality holds. Otherwise $G$ is connected and non-complete, so we may choose a minimum vertex cut $S \subseteq V(G)$ of size $|S| = \kappa(G)$. Then $c(G - S) \ge 2$, and the definition of toughness gives $\delta(G) \ge \kappa(G) = |S| \ge \tau(G)\, c(G - S) \ge 2\tau(G)$.
+
+For~(2), if $G - R$ is complete or $t \le r/2$, there is nothing to prove. Otherwise let $S \subseteq V(G - R)$ be any cutset with $c((G - R) - S) \ge 2$. Since $(G - R) - S = G - (S \cup R)$, the $t$-toughness of $G$ gives
+\[
+  |S| + r \;\ge\; |S \cup R| \;\ge\; t\, c\bigl((G - R) - S\bigr).
+\]
+Dividing by $c((G - R) - S) \ge 2$ yields $|S| / c((G - R) - S) \ge t - r/2$, so $G - R$ is $(t - r/2)$-tough.
+
+For~(3), if $G$ is disconnected then $\tau(G) = \kappa(G) = 0$, and if $G$ is complete the inequality holds by convention. Assume therefore that $G$ is connected and non-complete, and let $S \subseteq V(G)$ satisfy $c(G - S) \ge 2$. Each connected component $K$ of $G - S$ has at least $\kappa(G)$ neighbors in $S$, since otherwise $N_G(K)$ would be a separating set of size less than $\kappa(G)$. On the other hand, each vertex $s \in S$ can have neighbors in at most $d - 1$ components of $G - S$; otherwise picking one neighbor of $s$ in each of $d$ distinct components would produce an induced $K_{1, d}$ centered at $s$. Counting pairs $(s, K)$ such that $s \in S$ has a neighbor in component $K$ of $G - S$ gives $\kappa(G)\, c(G - S) \le (d - 1)|S|$, and hence $\tau(G) \ge \kappa(G)/(d - 1)$.
 \end{proof}
 
 \begin{lemma}[Bounded-independence splitting without $m$-connected subgraphs]\label{lem:bounded-alpha-splitting}
@@ -48,7 +58,14 @@ If $b, m \ge 1$ and $H$ has $\alpha(H) \le b$ with no $m$-connected induced subg
 \end{lemma}
 
 \begin{proof}
-If $V(H) \ne \varnothing$, maintain a separator $S$ and a family $\mathcal{A}$ of pairwise disjoint, pairwise anticomplete nonempty subsets partitioning $V(H) \setminus S$, starting from $S := \varnothing, \mathcal{A} := \{V(H)\}$. While some $A \in \mathcal{A}$ has $|A| > m$, since $H[A]$ is not $m$-connected, pick $Z \subseteq A$ with $|Z| \le m - 1$ disconnecting $H[A \setminus Z]$, add $Z$ to $S$, and replace $A$ by the components of $H[A \setminus Z]$. Each split raises $|\mathcal{A}|$, while picking one vertex per part shows $|\mathcal{A}| \le \alpha(H) \le b$. Thus at most $b - 1$ splits occur and final parts have size $\le m$, giving $|V(H)| \le (b - 1)(m - 1) + bm = (2b - 1)m - (b - 1) \le 2bm - 1$.
+If $V(H) = \varnothing$, then $|V(H)| = 0 \le (2b - 1)m - (b - 1)$ holds since $b, m \ge 1$. Assume therefore that $V(H)$ is nonempty. We construct a vertex set $S \subseteq V(H)$ and a collection $\mathcal{A}$ of pairwise disjoint, pairwise anticomplete nonempty subsets partitioning $V(H) \setminus S$, starting from $S := \varnothing$ and $\mathcal{A} := \{V(H)\}$.
+
+As long as some set $A \in \mathcal{A}$ satisfies $|A| > m$, the induced subgraph $H[A]$ is not $m$-connected by hypothesis. Since $|A| > m$, there exists a subset $Z \subseteq A$ with $|Z| \le m - 1$ such that $H[A \setminus Z]$ is disconnected; note that $A \setminus Z$ is nonempty because $|Z| \le m - 1 < |A|$, so $H[A \setminus Z]$ has at least two connected components. We add $Z$ to $S$ and replace $A$ in $\mathcal{A}$ by the vertex sets of the connected components of $H[A \setminus Z]$. This operation preserves the invariant that the sets in $\mathcal{A}$ are nonempty, pairwise disjoint, and pairwise anticomplete, and it increases $|\mathcal{A}|$ by at least $1$.
+
+Choosing one vertex from each member of $\mathcal{A}$ yields an independent set of $H$, so $|\mathcal{A}| \le \alpha(H) \le b$ at every step. Consequently, at most $b - 1$ splitting steps can occur before the procedure terminates. At termination, we have $|S| \le (b - 1)(m - 1)$, $|\mathcal{A}| \le b$, and $|A| \le m$ for every $A \in \mathcal{A}$. Therefore
+\[
+  |V(H)| \;=\; |S| + \sum_{A \in \mathcal{A}} |A| \;\le\; (b - 1)(m - 1) + bm \;=\; (2b - 1)m - (b - 1) \;\le\; 2bm - 1. \qedhere
+\]
 \end{proof}
 
 \begin{lemma}[Degeneracy and acyclic orientation from bounded bags]\label{lem:tw-degeneracy}
@@ -56,7 +73,9 @@ If $H$ admits a tree decomposition $(T, \{B_u\})$ with $|B_u| \le w$ ($w \ge 1$)
 \end{lemma}
 
 \begin{proof}
-For any nonempty induced $H' \subseteq H$, take a restricted tree decomposition $(T', \{Y_u\})$ with $|Y_u| \le w$ minimizing $|V(T')|$. If $|V(T')| = 1$, $\Delta(H') \le w - 1$; else a leaf $u$ with neighbor $u'$ satisfies $Y_u \not\subseteq Y_{u'}$, giving $v \in Y_u \setminus Y_{u'}$ with $T'_v = \{u\}$ and $N_{H'}(v) \subseteq Y_u \setminus \{v\}$ of size $\le w - 1$. Reverse minimum-degree deletion order yields greedy $w$-coloring and the orientation.
+By definition, the existence of $(T, \{B_u\})$ gives $\tw(H) \le w - 1$. To prove $(w - 1)$-degeneracy, let $H'$ be any nonempty induced subgraph of $H$. Intersecting every bag of $(T, \{B_u\})$ with $V(H')$ produces a tree decomposition of $H'$ with all bags of size at most $w$. Among all such tree decompositions of $H'$, choose a tree decomposition $(T', \{Y_u\})$ minimizing $|V(T')|$. If $|V(T')| = 1$, then $|V(H')| \le w$, so every vertex of $H'$ has degree at most $w - 1$. Otherwise $T'$ has at least two vertices; let $u$ be a leaf of $T'$ and let $u'$ be its unique neighbor in $T'$. If $Y_u \subseteq Y_{u'}$, deleting $u$ from $T'$ would still give a valid tree decomposition of $H'$, contradicting the minimality of $|V(T')|$. Hence there exists a vertex $v \in Y_u \setminus Y_{u'}$. Because the subtree $T'_v$ is connected and avoids $u'$, we have $T'_v = \{u\}$, so every neighbor of $v$ in $H'$ must appear in $Y_u \setminus \{v\}$. Thus $d_{H'}(v) \le |Y_u| - 1 \le w - 1$.
+
+Repeatedly deleting a vertex of degree at most $w - 1$ from the remaining induced subgraph yields an ordering $v_1, \dots, v_n$ of $V(H)$ in which each $v_j$ has at most $w - 1$ neighbors in $\{v_1, \dots, v_{j-1}\}$. Coloring the vertices greedily in the order $v_1, \dots, v_n$ produces a proper $w$-coloring of $H$, and orienting each edge $v_i v_j$ ($i < j$) from $v_i$ to $v_j$ yields an acyclic orientation $\vec{D}_H$ of maximum in-degree at most $w - 1$.
 \end{proof}
 
 \begin{lemma}[Hamilton-connectedness via Chv\'atal--Erd\H{o}s~{\cite{ChvatalErdos1972}}]\label{lem:chvatal-erdos-hc}
@@ -64,12 +83,22 @@ Every nonempty graph $H$ with $\kappa(H) \ge \alpha(H) + 1$ is Hamilton-connecte
 \end{lemma}
 
 \begin{proof}
-Put $s := \alpha(H) \ge 1$, so $\kappa(H) \ge s + 1 \ge 2$. Let $P = (x_0 = u, \dots, x_r = v)$ be a longest $u$-$v$ path. If $V(H) \setminus V(P) \ne \varnothing$, let $K$ be a component of $H - V(P)$; then $A := N_H(K) \subseteq V(P)$ contains no consecutive $x_i, x_{i+1}$ (else splicing a path in $K$ lengthens $P$). Since $r \ge 1$, $V(P) \setminus A \ne \varnothing$, so $|A| \ge \kappa(H) \ge s + 1$. Set $A' := A \setminus \{v\}$ ($|A'| \ge s$), $S := \{x_{i+1} : x_i \in A'\}$, and pick $w \in V(K)$. Then $S \cap A = \varnothing$ (so $w$ is anticomplete to $S$), and $S$ is independent: an edge $x_{i+1} x_{j+1}$ ($i < j$) with a path $Q$ in $K$ between neighbors $y_1, y_2$ of $x_i, x_j$ would give the longer $u$-$v$ path $x_0 \cdots x_i y_1 Q y_2 x_j \cdots x_{i+1} x_{j+1} \cdots x_r$. Thus $S \cup \{w\}$ is independent of size $\ge s + 1$, contradiction. Closing a spanning path between endpoints of an edge handles $|V(H)| \ge 3$.
+Put $s := \alpha(H) \ge 1$, so that $\kappa(H) \ge s + 1 \ge 2$. In particular, $H$ is $2$-connected and has at least three vertices. Fix two distinct vertices $u, v \in V(H)$, and let $P = (x_0, x_1, \dots, x_r)$ be a longest $u$-$v$ path in $H$, where $x_0 = u$, $x_r = v$, and $r \ge 1$.
+
+Suppose for a contradiction that $V(H) \setminus V(P)$ is nonempty, and let $K$ be a connected component of $H - V(P)$. Set $A := N_H(K) \subseteq V(P)$. Observe that $A$ contains no two consecutive vertices $x_i, x_{i+1}$ of $P$: if both $x_i$ and $x_{i+1}$ had neighbors in $K$, then since $K$ is connected we could replace the edge $x_i x_{i+1}$ by a path through $K$ to obtain a longer $u$-$v$ path. Since $r \ge 1$, this implies that $V(P) \setminus A$ is nonempty, so $A$ separates $K$ from $V(P) \setminus A$ in $H$. Therefore $|A| \ge \kappa(H) \ge s + 1$.
+
+Set $A' := A \setminus \{v\}$, so $|A'| \ge s$, and define $S := \{x_{i+1} : x_i \in A'\}$. Because $A$ contains no consecutive vertices of $P$, the sets $S$ and $A$ are disjoint. Pick any vertex $w \in V(K)$; since $N_H(K) = A$, the vertex $w$ has no neighbor in $S$. We also check that $S$ is an independent set. Suppose to the contrary that $x_{i+1} x_{j+1} \in E(H)$ for some $x_i, x_j \in A'$ with $i < j$. Choose neighbors $y_1$ of $x_i$ and $y_2$ of $x_j$ in $K$, and let $Q$ be a $y_1$-$y_2$ path in $K$ (trivial if $y_1 = y_2$). Then
+\[
+  x_0 \cdots x_i y_1 Q y_2 x_j x_{j-1} \cdots x_{i+1} x_{j+1} \cdots x_r
+\]
+is a $u$-$v$ path in $H$ longer than $P$, a contradiction. Thus $S \cup \{w\}$ is an independent set of size at least $s + 1$, contradicting $\alpha(H) = s$. Hence $P$ spans $H$, proving that $H$ is Hamilton-connected. Finally, when $|V(H)| \ge 3$, choosing any edge $uv \in E(H)$ and closing a spanning $u$-$v$ path with $uv$ gives a Hamilton cycle.
 \end{proof}
 
 \subsection{Universal fractional core-path packing}\label{subsec:fractional-packing}
 
-Given pairwise disjoint nonempty $P_1, \dots, P_N \subseteq V(G)$ ($N \ge 1$), set $C := \bigsqcup_{i=1}^N P_i$ and $E := V(G) \setminus C$. A \emph{core-to-core path} is a simple path $P$ with endpoints in distinct cores $P_a, P_b$ and internal vertices in $E$ (length-$1$ edges permitted); write $\mathcal{P}(G)$ (or $\mathcal{P}$) for all such paths. For a partition $\Pi$ of $[N]$ into $r(\Pi) := |\Pi|$ nonempty parts, write $a \sim_\Pi b$ if $a, b$ share a part, and let $\mathcal{P}(\Pi) \subseteq \mathcal{P}$ be the paths joining different parts.
+We now turn to connecting pairwise disjoint cores inside a tough graph. Given disjoint cores $P_1, \dots, P_N$, Theorem~\ref{thm:fractional-packing} produces a fractional packing of core-to-core paths that satisfies the spanning-tree partition inequalities while keeping the fractional load on every core vertex and every exterior vertex bounded. In Subsection~\ref{subsec:subcubic-rounding}, we will scale and round this fractional packing to extract globally vertex-disjoint integral routed core trees.
+
+Given pairwise disjoint nonempty subsets $P_1, \dots, P_N \subseteq V(G)$ ($N \ge 1$), set $C := \bigsqcup_{i=1}^N P_i$ and $E := V(G) \setminus C$. A \emph{core-to-core path} is a simple path $P$ in $G$ whose endpoints lie in two distinct cores $P_a, P_b$ ($a \ne b$) and whose internal vertices all lie in $E$ (paths of length $1$ with no internal vertices are permitted). We write $\mathcal{P}(G)$, or simply $\mathcal{P}$, for the set of all core-to-core paths in $G$. For a partition $\Pi$ of $[N]$ into $r(\Pi) := |\Pi|$ nonempty parts, we write $a \sim_\Pi b$ if $a$ and $b$ belong to the same part of $\Pi$, and we denote by $\mathcal{P}(\Pi) \subseteq \mathcal{P}$ the set of core-to-core paths joining cores in distinct parts of $\Pi$.
 
 \begin{theorem}[Universal Fractional Core-Path Packing]\label{thm:fractional-packing}
 Let $G$ be $\tau$-tough ($\tau > 0$), let $P_1, \dots, P_N \subseteq V(G)$ ($N \ge 1$) be disjoint with $|P_i| \ge m > 0$, $C := \bigsqcup_i P_i$, $E := V(G) \setminus C$. There exists $y : \mathcal{P} \to \mathbb{R}_{\ge 0}$ such that:
@@ -81,89 +110,208 @@ Let $G$ be $\tau$-tough ($\tau > 0$), let $P_1, \dots, P_N \subseteq V(G)$ ($N \
 \end{theorem}
 
 \begin{proof}
-If $N = 1$, take $y \equiv 0$; assume $N \ge 2$. Set $c(v) := 4(\frac{1}{m} + \frac{1}{\tau})$ on $C$ and $c(v) := \frac{2}{\tau}$ on $E$.
-
-\smallskip\noindent\emph{Step 1: Farkas dual and auxiliary metric.}
-By Farkas's lemma, it suffices to show $\sum_{v \in V(G)} c(v)\mu(v) \ge \sum_\Pi \lambda_\Pi(r(\Pi) - 1)$ whenever $\lambda_\Pi \ge 0$ and $\mu : V(G) \to \mathbb{R}_{\ge 0}$ satisfy
+\setcounter{claim}{0}\stepcounter{claimblock}%
+If $N = 1$, then $r(\Pi) = 1$ for the unique partition $\Pi$ of $[1]$, so $y \equiv 0$ satisfies all three conditions. Assume therefore that $N \ge 2$. Define capacities $c(v) := 4(\frac{1}{m} + \frac{1}{\tau})$ for $v \in C$ and $c(v) := \frac{2}{\tau}$ for $v \in E$. By Farkas's lemma, the required vector $y : \mathcal{P} \to \mathbb{R}_{\ge 0}$ exists if and only if
+\[
+  \sum_{v \in V(G)} c(v)\mu(v) \;\ge\; \sum_\Pi \lambda_\Pi\bigl(r(\Pi) - 1\bigr)
+\]
+for every choice of nonnegative dual weights $\lambda_\Pi \ge 0$ (indexed by partitions $\Pi$ of $[N]$) and $\mu : V(G) \to \mathbb{R}_{\ge 0}$ satisfying
 \begin{equation}\label{eq:farkas-dual-cond}
   \sum_{v \in V(P)} \mu(v) \;\ge\; \sum_{\Pi : P \in \mathcal{P}(\Pi)} \lambda_\Pi \qquad (\forall P \in \mathcal{P}).
 \end{equation}
-Define $\tilde{\mu}(v) := 2\mu(v)$ on $C$ and $\tilde{\mu}(v) := \mu(v)$ on $E$. Since $G$ is connected, let $d_a(v)$ be the minimum of $\sum_{w \in V(W)} \tilde{\mu}(w)$ over simple paths $W$ from $P_a$ to $v$, and set $d(a, b) := \min_{v \in P_b} d_a(v)$ ($a \ne b$), $d(a, a) := 0$. Then $d_a(v) \le d_a(u) + \tilde{\mu}(v)$ for $uv \in E(G)$, and $d(a, b) \le d_a(u) + d_b(v)$ whenever $u = v$ or $uv \in E(G)$. Splitting a minimum-cost $P_a$-$P_b$ path at its vertices in $C$ charges each $E$-vertex once and each $C$-vertex at most twice, so~\eqref{eq:farkas-dual-cond} gives
-\begin{equation}\label{eq:metric-dom}
-  d(a, b) \;\ge\; \sum_{\Pi : a \not\sim_\Pi b} \lambda_\Pi \qquad (a \ne b).
-\end{equation}
 
-\smallskip\noindent\emph{Step 2: Kruskal integral representation.}
-Let $T^*$ be a minimum spanning tree~\cite{Kruskal1956,Edmonds1971} of $(K_N, d)$ of weight $\MST(d)$. For $t > 0$, put $H(t) := ([N], \{ab : d(a, b) \le 2t\})$ and $c(t) := c(H(t))$. Since $T^*$ crosses every $\Pi$ at least $r(\Pi) - 1$ times and Kruskal's algorithm gives $|\{e \in E(T^*) : d(e) > 2t\}| = c(t) - 1$, integrating~\eqref{eq:metric-dom} yields
+Fix such weights $\lambda_\Pi$ and $\mu$, and define modified vertex weights $\tilde{\mu}(v) := 2\mu(v)$ for $v \in C$ and $\tilde{\mu}(v) := \mu(v)$ for $v \in E$. Since $\tau > 0$, Proposition~\ref{prop:toughness-basic}(1) ensures that $G$ is connected. For each $a \in [N]$ and $v \in V(G)$, let $d_a(v)$ be the minimum of $\sum_{w \in V(W)} \tilde{\mu}(w)$ over all simple paths $W$ in $G$ with one endpoint in $P_a$ and the other endpoint at $v$. For distinct $a, b \in [N]$, set $d(a, b) := \min_{v \in P_b} d_a(v)$, and set $d(a, a) := 0$. Reversing paths shows that $d(a, b) = d(b, a)$.
+
+\begin{claim}\label{cl:frac-metric}
+The distances $d_a$ and $d$ satisfy the following properties:
+\begin{enumerate}[label=(\alph*)]
+  \item for every $a \in [N]$ and every edge $uv \in E(G)$, we have $d_a(v) \le d_a(u) + \tilde{\mu}(v)$;
+  \item for all distinct $a, b \in [N]$ and all $u, v \in V(G)$ with $u = v$ or $uv \in E(G)$, we have $d(a, b) \le d_a(u) + d_b(v)$;
+  \item for all distinct $a, b \in [N]$,
+  \begin{equation}\label{eq:metric-dom}
+    d(a, b) \;\ge\; \sum_{\Pi : a \not\sim_\Pi b} \lambda_\Pi.
+  \end{equation}
+\end{enumerate}
+\end{claim}
+
+\begin{claimproof}{cl:frac-metric}
+For~(a), let $W$ be a simple $P_a$-$u$ path realizing $d_a(u)$. If $v \in V(W)$, truncating $W$ at $v$ gives a simple $P_a$-$v$ path of weight at most $d_a(u) \le d_a(u) + \tilde{\mu}(v)$ since $\tilde{\mu} \ge 0$. Otherwise appending the edge $uv$ to $W$ yields a simple $P_a$-$v$ path of weight $d_a(u) + \tilde{\mu}(v)$. In both cases $d_a(v) \le d_a(u) + \tilde{\mu}(v)$.
+
+For~(b), take a simple $P_a$-$u$ path $W_1$ realizing $d_a(u)$ and a simple $P_b$-$v$ path $W_2$ realizing $d_b(v)$. Concatenating $W_1$ with the reversal of $W_2$ (joining $u$ to $v$ by the edge $uv$ when $u \ne v$) gives a walk from $P_a$ to $P_b$ whose vertex set is contained in $V(W_1) \cup V(W_2)$. Shortcutting this walk to a simple $P_a$-$P_b$ path does not increase its weight since $\tilde{\mu} \ge 0$, so $d(a, b) \le d_a(u) + d_b(v)$.
+
+For~(c), let $W$ be a simple $P_a$-$P_b$ path realizing $d(a, b)$, and let $w_0, w_1, \dots, w_s$ be the vertices of $V(W) \cap C$ in order along $W$, with $w_0 \in P_a$ and $w_s \in P_b$. Write $a_j \in [N]$ for the core index with $w_j \in P_{a_j}$, so $a_0 = a$ and $a_s = b$. For each $j \in [s]$, let $W_j$ be the subpath of $W$ from $w_{j-1}$ to $w_j$; whenever $a_{j-1} \ne a_j$, the subpath $W_j$ is a core-to-core path in $\mathcal{P}$. Every exterior vertex of $W$ lies on at most one subpath $W_j$, while every core vertex $w_j$ lies on at most two subpaths ($W_j$ and $W_{j+1}$). Because $\tilde{\mu}(w) = 2\mu(w)$ on $C$ and $\tilde{\mu}(w) = \mu(w)$ on $E$, applying~\eqref{eq:farkas-dual-cond} to each $W_j$ with $a_{j-1} \ne a_j$ yields
+\[
+  d(a, b) \;=\; \sum_{w \in V(W)} \tilde{\mu}(w) \;\ge\; \sum_{j : a_{j-1} \ne a_j} \sum_{w \in V(W_j)} \mu(w) \;\ge\; \sum_{j : a_{j-1} \ne a_j} \sum_{\Pi : W_j \in \mathcal{P}(\Pi)} \lambda_\Pi \;\ge\; \sum_{\Pi : a \not\sim_\Pi b} \lambda_\Pi,
+\]
+where the last inequality holds because any partition $\Pi$ with $a_0 \not\sim_\Pi a_s$ must have $a_{j-1} \not\sim_\Pi a_j$ (and in particular $a_{j-1} \ne a_j$) for at least one index $j \in [s]$.
+\end{claimproof}
+
+Let $T^*$ be a minimum spanning tree~\cite{Kruskal1956,Edmonds1971} of the complete graph $K_N$ weighted by $d$, and denote its total weight by $\MST(d)$. For each $t > 0$, define the threshold graph $H(t) := ([N], \{ab : d(a, b) \le 2t\})$ and let $c(t) := c(H(t))$ be its number of connected components.
+
+\begin{claim}\label{cl:frac-kruskal}
+We have
 \begin{equation}\label{eq:kruskal-int}
   \sum_\Pi \lambda_\Pi\bigl(r(\Pi) - 1\bigr) \;\le\; \MST(d) \;=\; 2 \int_0^\infty \bigl(c(t) - 1\bigr)\,dt.
 \end{equation}
+\end{claim}
 
-\smallskip\noindent\emph{Step 3: Ball growing and toughness charge.}
-Put $d^*(v) := \min_{a \in [N]} d_a(v)$, let $\mathcal{K}_1, \dots, \mathcal{K}_{c(t)}$ be the components of $H(t)$, and define $B_j(t) := \{v : \min_{a \in \mathcal{K}_j} d_a(v) < t\}$ and $S(t) := \{v : d^*(v) - \tilde{\mu}(v) < t \le d^*(v)\}$. The balls $B_j(t)$ are pairwise disjoint and pairwise anticomplete (an adjacency or overlap gives $d(a, b) < 2t$ between distinct components of $H(t)$), disjoint from $S(t)$, and satisfy $N_G(B_j(t)) \subseteq S(t)$ (an edge $uv$ from $B_j(t)$ outside $B_j(t)$ has $t \le d^*(v) < t + \tilde{\mu}(v)$).
+\begin{claimproof}{cl:frac-kruskal}
+For every partition $\Pi$ of $[N]$ into $r(\Pi)$ parts, contracting each part of $\Pi$ turns the spanning tree $T^*$ into a connected multigraph on $r(\Pi)$ vertices, so at least $r(\Pi) - 1$ edges of $T^*$ cross $\Pi$. Summing~\eqref{eq:metric-dom} over all edges $ab \in E(T^*)$ therefore gives
+\begin{align*}
+  \MST(d) \;=\; \sum_{ab \in E(T^*)} d(a, b)
+  &\;\ge\; \sum_{ab \in E(T^*)} \sum_{\Pi : a \not\sim_\Pi b} \lambda_\Pi \\
+  &\;=\; \sum_\Pi \lambda_\Pi\, |\{ab \in E(T^*) : a \not\sim_\Pi b\}|
+  \;\ge\; \sum_\Pi \lambda_\Pi\bigl(r(\Pi) - 1\bigr).
+\end{align*}
+For the integral identity, by Kruskal's algorithm the forest $\{e \in E(T^*) : d(e) \le 2t\}$ has the same connected components as $H(t)$ for every $t > 0$, so it contains $N - c(t)$ edges. Hence the number of edges $e \in E(T^*)$ with $d(e) > 2t$ is $(N - 1) - (N - c(t)) = c(t) - 1$. Writing $d(e) = 2\int_0^\infty \mathbf{1}_{d(e) > 2t}\,dt$ for each $e \in E(T^*)$ and summing over $E(T^*)$ yields $\MST(d) = 2\int_0^\infty (c(t) - 1)\,dt$.
+\end{claimproof}
 
-Count nonempty and empty balls as $r_{\mathrm{live}}(t) + r_{\mathrm{empty}}(t) = c(t)$. If $B_j(t) = \varnothing$ and $a \in \mathcal{K}_j$, then every $v \in P_a$ has $d^*(v) \ge t$ (else $d_b(v) < t$ forces $d(a, b) < t < 2t$, putting $b \in \mathcal{K}_j$ and $v \in B_j(t)$) and $d^*(v) \le d_a(v) \le \tilde{\mu}(v)$, so $P_a \subseteq S(t) \cap C$; core disjointness and $|P_a| \ge m$ give $|S(t) \cap C| / m \ge r_{\mathrm{empty}}(t)$. If $r_{\mathrm{live}}(t) \ge 2$, the nonempty balls lie in distinct components of $G - S(t)$, so $\tau$-toughness gives $|S(t)| / \tau \ge r_{\mathrm{live}}(t)$. Combining $r_{\mathrm{live}}(t) \ge 2$ and $\le 1$ yields
+For each $v \in V(G)$, set $d^*(v) := \min_{a \in [N]} d_a(v)$. For each $t > 0$, define the shell
+\[
+  S(t) \;:=\; \bigl\{v \in V(G) : d^*(v) - \tilde{\mu}(v) < t \le d^*(v)\bigr\}.
+\]
+
+\begin{claim}\label{cl:frac-balls}
+For every $t > 0$,
 \[
   \left(\frac{1}{m} + \frac{1}{\tau}\right)|S(t) \cap C| + \frac{1}{\tau}|S(t) \cap E| \;\ge\; c(t) - 1.
 \]
-Since $v \in S(t)$ holds on an interval $(d^*(v) - \tilde{\mu}(v), d^*(v)] \cap (0, \infty)$ of length at most $\tilde{\mu}(v)$, integrating and applying~\eqref{eq:kruskal-int} gives $\sum_\Pi \lambda_\Pi(r(\Pi) - 1) \le 2(\frac{1}{m} + \frac{1}{\tau})\sum_{v \in C} \tilde{\mu}(v) + \frac{2}{\tau}\sum_{v \in E} \tilde{\mu}(v) = \sum_{v \in V(G)} c(v)\mu(v)$.
+\end{claim}
+
+\begin{claimproof}{cl:frac-balls}
+Fix $t > 0$, let $\mathcal{K}_1, \dots, \mathcal{K}_{c(t)}$ be the connected components of $H(t)$, and for each $j \in [c(t)]$ define the open ball
+\[
+  B_j(t) \;:=\; \Bigl\{v \in V(G) : \min_{a \in \mathcal{K}_j} d_a(v) < t\Bigr\}.
+\]
+We first verify three separation properties of these balls. First, the sets $B_1(t), \dots, B_{c(t)}(t)$ are pairwise disjoint and pairwise anticomplete. Indeed, if $u \in B_i(t)$ and $v \in B_j(t)$ with $i \ne j$ satisfied either $u = v$ or $uv \in E(G)$, then there would exist $a \in \mathcal{K}_i$ and $b \in \mathcal{K}_j$ with $d_a(u) < t$ and $d_b(v) < t$; Claim~\ref{cl:frac-metric}(b) would then give $d(a, b) \le d_a(u) + d_b(v) < 2t$, placing $ab \in E(H(t))$ and contradicting that $\mathcal{K}_i$ and $\mathcal{K}_j$ are distinct components of $H(t)$. Second, each $B_j(t)$ is disjoint from $S(t)$, because $v \in B_j(t)$ implies $d^*(v) < t$ whereas $v \in S(t)$ requires $t \le d^*(v)$. Third, $N_G(B_j(t)) \subseteq S(t)$ for every $j$. Indeed, if $uv \in E(G)$ with $u \in B_j(t)$ and $v \notin B_j(t)$, then by the first property $v$ lies in no ball $B_i(t)$, so $d^*(v) \ge t$; choosing $a \in \mathcal{K}_j$ with $d_a(u) < t$, Claim~\ref{cl:frac-metric}(a) gives $d^*(v) \le d_a(v) \le d_a(u) + \tilde{\mu}(v) < t + \tilde{\mu}(v)$, whence $d^*(v) - \tilde{\mu}(v) < t \le d^*(v)$ and thus $v \in S(t)$.
+
+Now let $r_{\mathrm{live}}(t)$ be the number of indices $j \in [c(t)]$ with $B_j(t) \ne \varnothing$, and let $r_{\mathrm{empty}}(t)$ be the number of indices with $B_j(t) = \varnothing$, so $r_{\mathrm{live}}(t) + r_{\mathrm{empty}}(t) = c(t)$. Suppose $B_j(t) = \varnothing$, and fix any core index $a \in \mathcal{K}_j$. For every vertex $v \in P_a$, we must have $d^*(v) \ge t$: if instead $d_b(v) < t$ for some $b \in [N]$, then either $b = a$ or $d(a, b) = d(b, a) \le d_b(v) < t < 2t$, so in both cases $b \in \mathcal{K}_j$, forcing $v \in B_j(t)$, a contradiction. Meanwhile, the trivial one-vertex path $(v)$ gives $d^*(v) \le d_a(v) \le \tilde{\mu}(v)$, so $d^*(v) - \tilde{\mu}(v) \le 0 < t \le d^*(v)$ and hence $v \in S(t)$. Thus $P_a \subseteq S(t) \cap C$. Because the cores $P_a$ are pairwise disjoint and each has size at least $m$, it follows that $|S(t) \cap C| / m \ge r_{\mathrm{empty}}(t)$.
+
+To bound $r_{\mathrm{live}}(t)$, suppose first that $r_{\mathrm{live}}(t) \ge 2$. Since the nonempty balls $B_j(t)$ are pairwise disjoint, pairwise anticomplete, and have all their neighbors in $S(t)$, they lie in distinct connected components of $G - S(t)$. Hence $c(G - S(t)) \ge r_{\mathrm{live}}(t) \ge 2$, and the $\tau$-toughness of $G$ gives $|S(t)| / \tau \ge r_{\mathrm{live}}(t)$. If instead $r_{\mathrm{live}}(t) \le 1$, then $r_{\mathrm{live}}(t) - 1 \le 0 \le |S(t)| / \tau$. In either case we have $|S(t)| / \tau \ge r_{\mathrm{live}}(t) - 1$. Adding this to $|S(t) \cap C| / m \ge r_{\mathrm{empty}}(t)$ gives
+\[
+  \left(\frac{1}{m} + \frac{1}{\tau}\right)|S(t) \cap C| + \frac{1}{\tau}|S(t) \cap E| \;=\; \frac{|S(t) \cap C|}{m} + \frac{|S(t)|}{\tau} \;\ge\; r_{\mathrm{empty}}(t) + r_{\mathrm{live}}(t) - 1 \;=\; c(t) - 1. \qedhere
+\]
+\end{claimproof}
+
+For every vertex $v \in V(G)$, the membership $v \in S(t)$ holds on the interval $(d^*(v) - \tilde{\mu}(v), d^*(v)] \cap (0, \infty)$, whose length is at most $\tilde{\mu}(v)$. Integrating Claim~\ref{cl:frac-balls} over $t \in (0, \infty)$ and combining the result with Claim~\ref{cl:frac-kruskal} gives
+\[
+  \sum_\Pi \lambda_\Pi\bigl(r(\Pi) - 1\bigr) \;\le\; 2\int_0^\infty \bigl(c(t) - 1\bigr)\,dt \;\le\; 2\left(\frac{1}{m} + \frac{1}{\tau}\right)\sum_{v \in C} \tilde{\mu}(v) + \frac{2}{\tau}\sum_{v \in E} \tilde{\mu}(v) \;=\; \sum_{v \in V(G)} c(v)\mu(v),
+\]
+using $\tilde{\mu}(v) = 2\mu(v)$ on $C$ and $\tilde{\mu}(v) = \mu(v)$ on $E$. This verifies the Farkas dual inequality and completes the proof.
 \end{proof}
 
 \subsection{Subcubic terminal-cut laminar rounding and integral routing}\label{subsec:subcubic-rounding}
 
-Write $\delta_J(S)$ for edges of $J \subseteq E^+$ crossing $S$, and call $S$ \emph{$Z$-separating} if $S \cap Z \ne \varnothing$ and $Z \setminus S \ne \varnothing$. The next lemma adapts iterative laminar rounding~\cite{LauNaorSalavatipourSingh2009} to subcubic nonterminals.
+The fractional packing produced by Theorem~\ref{thm:fractional-packing} allows core-to-core paths to share exterior vertices and core blocks fractionally. In this subsection we round a fractional terminal-cut solution to an integral spanning subgraph whose nonterminals all have degree at most $3$ (Lemma~\ref{lem:subcubic-rounding}), and then combine that subgraph with the $T$-connector packing theorem of DeVos, McDonald, and Pivotto~\cite{DeVosMcDonaldPivotto2016} to extract globally vertex-disjoint routed core trees respecting arbitrary block partitions of the cores (Theorem~\ref{thm:block-routing}).
+
+For a graph $G^+ = (Z \sqcup U, E^+)$ and an edge subset $J \subseteq E^+$, write $\delta_J(S)$ for the set of edges in $J$ with one endpoint in $S$ and the other outside $S$, and write $\delta_J(v) := \delta_J(\{v\})$. A vertex subset $S \subseteq V(G^+)$ is \emph{$Z$-separating} if both $S \cap Z$ and $Z \setminus S$ are nonempty. The next lemma adapts iterative laminar rounding~\cite{LauNaorSalavatipourSingh2009} to subcubic nonterminals.
 
 \begin{lemma}[Subcubic Terminal-Cut Laminar Rounding]\label{lem:subcubic-rounding}
 Let $G^+ = (Z \sqcup U, E^+)$ be a simple graph ($|Z| \ge 2$), $R \in \mathbb{Z}_{\ge 1}$, and suppose $x \in [0, 1]^{E^+}$ satisfies $x(\delta_{E^+}(S)) \ge R$ for every $Z$-separating $S$ and $x(\delta_{E^+}(v)) \le 1/3$ for every $v \in U$. Then some spanning $F \subseteq G^+$ satisfies $|\delta_F(S)| \ge R$ for every $Z$-separating $S$ and $d_F(v) \le 3$ for every $v \in U$.
 \end{lemma}
 
 \begin{proof}
-Fix $z_0 \in Z$ and call $S \subseteq V(G^+) \setminus \{z_0\}$ with $S \cap Z \ne \varnothing$ a \emph{$Z$-cut}.
+\setcounter{claim}{0}\stepcounter{claimblock}%
+Fix an arbitrary terminal $z_0 \in Z$, and call a subset $S \subseteq V(G^+) \setminus \{z_0\}$ with $S \cap Z \ne \varnothing$ a \emph{$Z$-cut}. Every $Z$-separating set is either a $Z$-cut or the complement of a $Z$-cut, and complementary sets share the same edge boundary, so it suffices to control $|\delta_F(S)|$ over all $Z$-cuts $S$.
 
-\smallskip\noindent\emph{Step 1: Iterative rounding invariants.}
-Maintain disjoint $F_{\mathrm{fix}}, J \subseteq E^+$ and active nonterminals $U_{\mathrm{act}} \subseteq U$ (initially $\varnothing, E^+, U$) preserving:
+We run an iterative rounding procedure maintaining disjoint edge sets $F_{\mathrm{fix}}, J \subseteq E^+$ and a set of active nonterminals $U_{\mathrm{act}} \subseteq U$, initialized with $F_{\mathrm{fix}} := \varnothing$, $J := E^+$, and $U_{\mathrm{act}} := U$. Writing $R_S := R - |\delta_{F_{\mathrm{fix}}}(S)|$ for each $Z$-cut $S$, we maintain the following three invariants:
 \begin{enumerate}[label=(R\arabic*)]
-  \item $d_{F_{\mathrm{fix}}}(v) = 0$ on $U_{\mathrm{act}}$;
-  \item $d_{F_{\mathrm{fix}} \cup J}(v) \le 3$ on $U \setminus U_{\mathrm{act}}$;
-  \item putting $R_S := R - |\delta_{F_{\mathrm{fix}}}(S)|$, the polytope
-  \[
-    \mathcal{Q} := \bigl\{x \in [0, 1]^J : x(\delta_J(S)) \ge R_S \text{ whenever } R_S > 0,\; x(\delta_J(v)) \le 1/3 \;\forall v \in U_{\mathrm{act}}\bigr\}
-  \]
+  \item $d_{F_{\mathrm{fix}}}(v) = 0$ for every $v \in U_{\mathrm{act}}$;
+  \item $d_{F_{\mathrm{fix}} \cup J}(v) \le 3$ for every $v \in U \setminus U_{\mathrm{act}}$;
+  \item the polytope
+  \begin{align*}
+    \mathcal{Q} \;:=\; \bigl\{x \in [0, 1]^J :\; &x(\delta_J(S)) \ge R_S \text{ for every $Z$-cut } S \text{ with } R_S > 0, \\
+    &x(\delta_J(v)) \le 1/3 \text{ for every } v \in U_{\mathrm{act}}\bigr\}
+  \end{align*}
   is nonempty.
 \end{enumerate}
-When $J = \varnothing$, $F := (V(G^+), F_{\mathrm{fix}})$ satisfies the conclusion. While $J \ne \varnothing$, take an extreme point $x \in \mathcal{Q}$ and apply the first applicable rule:
+Initially (R1)--(R3) hold by the hypotheses of the lemma. Moreover, if the procedure reaches $J = \varnothing$, then $F := (V(G^+), F_{\mathrm{fix}})$ satisfies the conclusion: the empty vector in $\mathcal{Q}$ forces $R_S \le 0$ (hence $|\delta_F(S)| \ge R$) for every $Z$-cut $S$, while (R1) gives $d_F(v) = 0 \le 3$ for $v \in U_{\mathrm{act}}$ and (R2) gives $d_F(v) \le 3$ for $v \in U \setminus U_{\mathrm{act}}$.
+
+While $J \ne \varnothing$, choose an extreme point $x$ of the nonempty compact polytope $\mathcal{Q}$, and apply the first applicable rule below:
 \begin{enumerate}[label=(\alph*)]
-  \item if $x_e = 0$, delete $e$ from $J$;
+  \item if $x_e = 0$ for some $e \in J$, delete $e$ from $J$;
   \item if $d_J(v) \le 3$ for some $v \in U_{\mathrm{act}}$, remove $v$ from $U_{\mathrm{act}}$;
-  \item if $x_e \ge 1/3$, move $e$ from $J$ to $F_{\mathrm{fix}}$ (neither endpoint can lie in $U_{\mathrm{act}}$, since rule~(b) failed and $d_J(v) \ge 4$ with strictly positive weights forces $x(\delta_J(v)) > 1/3$).
+  \item if $x_e \ge 1/3$ for some $e \in J$, move $e$ from $J$ to $F_{\mathrm{fix}}$.
 \end{enumerate}
-Each rule decreases $|J| + |U_{\mathrm{act}}|$ and preserves (R1)--(R3).
 
-\smallskip\noindent\emph{Step 2: Uncrossing and laminar basis.}
-Suppose for contradiction that $J \ne \varnothing$ and rules~(a)--(c) all fail, so $0 < x_e < 1/3$ for all $e \in J$ and $d_J(v) \ge 4$ for all $v \in U_{\mathrm{act}}$. Put $\mathcal{T} := \{S \text{ a $Z$-cut} : R_S > 0,\, x(\delta_J(S)) = R_S\}$ and $U_{\mathrm{tight}} := \{v \in U_{\mathrm{act}} : x(\delta_J(v)) = 1/3\}$. Any crossing pair $A, B \in \mathcal{T}$ uncrosses via submodularity ($C_1 := A \cap B, C_2 := A \cup B$ when $(A \cap B) \cap Z \ne \varnothing$) or posimodularity ($C_1 := A \setminus B, C_2 := B \setminus A$ otherwise), yielding $\chi_{\delta_J(A)} + \chi_{\delta_J(B)} = \chi_{\delta_J(C_1)} + \chi_{\delta_J(C_2)}$ (since $x_e > 0$ rules out cross-edges between the uncrossed sides) with each $C_i \in \mathcal{T}$ or $\chi_{\delta_J(C_i)} = 0$.
+\begin{claim}\label{cl:subcubic-inv}
+Whenever $J \ne \varnothing$ and one of rules~(a)--(c) applies to an extreme point $x \in \mathcal{Q}$, the resulting update decreases $|J| + |U_{\mathrm{act}}|$ by $1$ and preserves invariants~(R1)--(R3).
+\end{claim}
 
-By standard uncrossing (choosing $B \in \mathcal{T}$ outside the linear span crossing the fewest members of $\mathcal{L}$), a maximum-cardinality linearly independent laminar subfamily $\mathcal{L} \subseteq \mathcal{T}$ spans $\{\chi_{\delta_J(S)} : S \in \mathcal{T}\}$. Extend $\{\chi_{\delta_J(S)} : S \in \mathcal{L}\}$ to a basis of $\mathbb{R}^J$ using singletons $W \subseteq U_{\mathrm{tight}}$. Because every $S \in \mathcal{L}$ meets $Z$ while $W \subseteq U$, the family $\mathcal{F} := \mathcal{L} \sqcup \{\{v\} : v \in W\}$ is laminar of size $|\mathcal{F}| = |J| \ge 1$.
+\begin{claimproof}{cl:subcubic-inv}
+If rule~(a) applies to $e \in J$, then $|J|$ drops by $1$, invariants~(R1) and~(R2) remain valid, and restricting $x$ to $J \setminus \{e\}$ preserves all cut and degree constraints since $x_e = 0$, giving~(R3).
 
-\smallskip\noindent\emph{Step 3: Token counting contradiction.}
-Assign $1$ token to each endpoint of every edge $e \in J$ ($2|J|$ tokens in total), and deposit each endpoint's token at the inclusion-minimal member of $\mathcal{F}$ containing that endpoint. We prove by bottom-up induction on the inclusion forest of $\mathcal{F}$ that every $X \in \mathcal{F}$ receives at least $4$ tokens (direct deposits plus surpluses passed up from its children), allowing $X$ to retain $2$ tokens and pass at least $2$ upward:
-\begin{itemize}
-  \item \emph{Leaf $\{v\}$ ($v \in W$):} receives $d_J(v) \ge 4$ tokens directly.
-  \item \emph{Leaf $X \in \mathcal{L}$:} satisfies $x(\delta_J(X)) = R_X \ge 1$ with $x_e < 1/3$, so $|\delta_J(X)| \ge 4$.
-  \item \emph{$X \in \mathcal{L}$ with $c \ge 2$ children:} receives at least $2c \ge 4$ tokens from its children.
-  \item \emph{$X \in \mathcal{L}$ with a unique child $Y$:} receives $2$ tokens from $Y$ plus $|A| + |B|$ directly, where $A := \delta_J(X) \setminus \delta_J(Y)$ and $B := \delta_J(Y) \setminus \delta_J(X)$. If $Y \in \mathcal{L}$, linear independence rules out $|A| + |B| = 0$, while $x(A) - x(B) = R_X - R_Y \in \mathbb{Z}$ with $0 < x_e < 1/3$ rules out $|A| + |B| = 1$, giving $|A| + |B| \ge 2$. If $Y = \{v\} \in W$, then $x(A) \ge x(A) - x(B) = R_X - 1/3 \ge 2/3$ with $x_e < 1/3$ forces $|A| \ge 3$.
-\end{itemize}
-Because $\mathcal{F} \ne \varnothing$ has at least one root, total tokens are at least $2|\mathcal{F}| + 2 = 2|J| + 2 > 2|J|$, a contradiction.
+If rule~(b) applies to $v \in U_{\mathrm{act}}$, then $|U_{\mathrm{act}}|$ drops by $1$. Invariant~(R1) continues to hold on $U_{\mathrm{act}} \setminus \{v\}$. Prior to the update, (R1) gave $d_{F_{\mathrm{fix}}}(v) = 0$, so $d_{F_{\mathrm{fix}} \cup J}(v) = d_J(v) \le 3$, which establishes~(R2) for $v$. Dropping the constraint at $v$ leaves $x$ feasible, preserving~(R3).
+
+Suppose now that rules~(a) and~(b) do not apply and rule~(c) applies to $e \in J$, so $x_f > 0$ for every $f \in J$, $d_J(v) \ge 4$ for every $v \in U_{\mathrm{act}}$, and $x_e \ge 1/3$. We first check that neither endpoint of $e$ belongs to $U_{\mathrm{act}}$. If an endpoint $v$ of $e$ lay in $U_{\mathrm{act}}$, then since $d_J(v) \ge 4$ and all weights $x_f$ ($f \in \delta_J(v)$) are positive, we would have
+\[
+  x\bigl(\delta_J(v)\bigr) \;=\; x_e + \sum_{f \in \delta_J(v) \setminus \{e\}} x_f \;>\; \frac{1}{3},
+\]
+contradicting $x \in \mathcal{Q}$. Thus $e$ is disjoint from $U_{\mathrm{act}}$, so moving $e$ to $F_{\mathrm{fix}}$ preserves~(R1). Because $F_{\mathrm{fix}} \cup J$ is unchanged, (R2) is also preserved. For~(R3), let $J' := J \setminus \{e\}$ and restrict $x$ to $J'$. The degree bounds on $U_{\mathrm{act}}$ still hold since $e$ is not incident to $U_{\mathrm{act}}$. For any $Z$-cut $S$, if $e \notin \delta_J(S)$ then both $R_S$ and $x(\delta_J(S))$ are unchanged; if $e \in \delta_J(S)$, then the residual requirement drops to $R'_S = R_S - 1$ while $x(\delta_{J'}(S)) = x(\delta_J(S)) - x_e \ge R_S - 1 = R'_S$ since $x_e \le 1$. Thus the restriction of $x$ lies in the updated polytope, establishing~(R3), and $|J|$ drops by $1$.
+\end{claimproof}
+
+Suppose for a contradiction that at some stage we have $J \ne \varnothing$ and none of rules~(a)--(c) applies to the extreme point $x \in \mathcal{Q}$. Then $0 < x_e < 1/3$ for every $e \in J$, and $d_J(v) \ge 4$ for every $v \in U_{\mathrm{act}}$. Define the tight families
+\[
+  \mathcal{T} \;:=\; \bigl\{S \text{ a $Z$-cut} : R_S > 0 \text{ and } x(\delta_J(S)) = R_S\bigr\},
+  \qquad
+  U_{\mathrm{tight}} \;:=\; \bigl\{v \in U_{\mathrm{act}} : x(\delta_J(v)) = 1/3\bigr\}.
+\]
+Since $0 < x_e < 1$ for all $e \in J$, no box constraint is tight at $x$. Because $x$ is an extreme point of $\mathcal{Q} \subseteq \mathbb{R}^J$, the edge-incidence vectors $\{\chi_{\delta_J(S)} : S \in \mathcal{T}\} \cup \{\chi_{\delta_J(v)} : v \in U_{\mathrm{tight}}\}$ span $\mathbb{R}^J$.
+
+\begin{claim}\label{cl:subcubic-laminar}
+There exist a laminar subfamily $\mathcal{L} \subseteq \mathcal{T}$ and a subset $W \subseteq U_{\mathrm{tight}}$ such that $\{\chi_{\delta_J(S)} : S \in \mathcal{L}\} \cup \{\chi_{\delta_J(v)} : v \in W\}$ is a basis of $\mathbb{R}^J$. Consequently, $\mathcal{F} := \mathcal{L} \sqcup \{\{v\} : v \in W\}$ is a laminar family of subsets of $V(G^+) \setminus \{z_0\}$ of size $|\mathcal{F}| = |J| \ge 1$.
+\end{claim}
+
+\begin{claimproof}{cl:subcubic-laminar}
+We first establish the uncrossing property for any two crossing sets $A, B \in \mathcal{T}$ (meaning that $A \cap B$, $A \setminus B$, and $B \setminus A$ are all nonempty). Consider two cases.
+
+\emph{Case 1: $(A \cap B) \cap Z \ne \varnothing$.} Then $C_1 := A \cap B$ and $C_2 := A \cup B$ are both $Z$-cuts. By submodularity of cut functions, for any edge set $K$ we have $|\delta_K(A)| + |\delta_K(B)| = |\delta_K(C_1)| + |\delta_K(C_2)| + 2|E_K(A \setminus B, B \setminus A)|$. Applying this to $F_{\mathrm{fix}}$ yields $R_{C_1} + R_{C_2} \ge R_A + R_B$, while applying the weighted version to $x$ gives
+\begin{align*}
+  R_A + R_B \;=\; x(\delta_J(A)) + x(\delta_J(B))
+  &\;=\; x(\delta_J(C_1)) + x(\delta_J(C_2)) + 2x\bigl(E_J(A \setminus B, B \setminus A)\bigr) \\
+  &\;\ge\; R_{C_1} + R_{C_2} \;\ge\; R_A + R_B,
+\end{align*}
+where we used $x(\delta_J(C_i)) \ge R_{C_i}$ (which holds by feasibility if $R_{C_i} > 0$, and holds trivially as $x(\delta_J(C_i)) \ge 0 \ge R_{C_i}$ if $R_{C_i} \le 0$). Thus equality holds throughout. Because $x_e > 0$ for all $e \in J$, we obtain $E_J(A \setminus B, B \setminus A) = \varnothing$, which implies the vector identity $\chi_{\delta_J(A)} + \chi_{\delta_J(B)} = \chi_{\delta_J(C_1)} + \chi_{\delta_J(C_2)}$. Moreover, for each $i \in \{1, 2\}$, equality forces $x(\delta_J(C_i)) = R_{C_i}$, so either $R_{C_i} > 0$ (hence $C_i \in \mathcal{T}$) or $x(\delta_J(C_i)) = 0$ (hence $\chi_{\delta_J(C_i)} = 0$ since $x_e > 0$).
+
+\emph{Case 2: $(A \cap B) \cap Z = \varnothing$.} Since $A$ and $B$ are $Z$-cuts, both $C_1 := A \setminus B$ and $C_2 := B \setminus A$ meet $Z$ and avoid $z_0$, so they are $Z$-cuts. By posimodularity of cut functions, $|\delta_K(A)| + |\delta_K(B)| = |\delta_K(C_1)| + |\delta_K(C_2)| + 2|E_K(A \cap B, V(G^+) \setminus (A \cup B))|$. Repeating the exact same chain of inequalities gives $E_J(A \cap B, V(G^+) \setminus (A \cup B)) = \varnothing$, hence $\chi_{\delta_J(A)} + \chi_{\delta_J(B)} = \chi_{\delta_J(C_1)} + \chi_{\delta_J(C_2)}$, with each $C_i$ satisfying either $C_i \in \mathcal{T}$ or $\chi_{\delta_J(C_i)} = 0$.
+
+Now choose a laminar subfamily $\mathcal{L} \subseteq \mathcal{T}$ of maximum cardinality such that $\{\chi_{\delta_J(S)} : S \in \mathcal{L}\}$ is linearly independent. We claim that $\mathcal{L}$ spans $\{\chi_{\delta_J(S)} : S \in \mathcal{T}\}$. Suppose to the contrary that some $B \in \mathcal{T}$ has $\chi_{\delta_J(B)} \notin \operatorname{span}\{\chi_{\delta_J(S)} : S \in \mathcal{L}\}$, and choose such a $B$ crossing as few members of $\mathcal{L}$ as possible. By the maximality of $\mathcal{L}$, the set $B$ must cross some $A \in \mathcal{L}$. Uncrossing $A$ and $B$ produces $C_1, C_2$ as above with $\chi_{\delta_J(A)} + \chi_{\delta_J(B)} = \chi_{\delta_J(C_1)} + \chi_{\delta_J(C_2)}$. Since $\chi_{\delta_J(A)}$ lies in $\operatorname{span}(\mathcal{L})$ while $\chi_{\delta_J(B)}$ does not, at least one $C_i$ satisfies $\chi_{\delta_J(C_i)} \notin \operatorname{span}(\mathcal{L})$; in particular $\chi_{\delta_J(C_i)} \ne 0$, so $C_i \in \mathcal{T}$. Because $\mathcal{L}$ is laminar, every member of $\mathcal{L}$ that crosses $C_i$ must also cross $B$, while $A \in \mathcal{L}$ crosses $B$ and does not cross $C_i$. Thus $C_i$ crosses strictly fewer members of $\mathcal{L}$ than $B$, contradicting the choice of $B$.
+
+Hence $\{\chi_{\delta_J(S)} : S \in \mathcal{L}\}$ spans $\{\chi_{\delta_J(S)} : S \in \mathcal{T}\}$. Extending it to a basis of $\mathbb{R}^J$ using singletons from $U_{\mathrm{tight}}$ produces the desired subset $W \subseteq U_{\mathrm{tight}}$ with $|\mathcal{L}| + |W| = |J| \ge 1$. Finally, every $S \in \mathcal{L}$ intersects $Z$ while every $v \in W$ belongs to $U = V(G^+) \setminus Z$, so no singleton $\{v\}$ ($v \in W$) equals or crosses any member of $\mathcal{L}$. Thus $\mathcal{F} := \mathcal{L} \sqcup \{\{v\} : v \in W\}$ is laminar of size $|\mathcal{F}| = |J|$.
+\end{claimproof}
+
+We now reach a contradiction via a token-counting argument on the laminar family $\mathcal{F}$. Create $2|J|$ tokens by assigning $1$ token to each of the two endpoints of every edge $e \in J$. Deposit each endpoint's token at the inclusion-minimal member of $\mathcal{F}$ containing that endpoint (leaving the token unassigned if no member of $\mathcal{F}$ contains that endpoint). View $\mathcal{F}$ as a rooted forest under inclusion, where larger sets are ancestors of smaller ones.
+
+\begin{claim}\label{cl:subcubic-tokens}
+By bottom-up redistribution along the inclusion forest of $\mathcal{F}$, every $X \in \mathcal{F}$ receives at least $4$ tokens in total (from tokens deposited at $X$ together with surplus tokens passed upward by its children), so $X$ can retain $2$ tokens and pass at least $2$ tokens upward to its parent.
+\end{claim}
+
+\begin{claimproof}{cl:subcubic-tokens}
+We proceed by bottom-up induction on the inclusion forest of $\mathcal{F}$, considering four cases for a set $X \in \mathcal{F}$.
+
+\emph{Case 1: $X = \{v\}$ for some $v \in W$.} Since $X$ is a singleton, it is a leaf of $\mathcal{F}$ and is the inclusion-minimal member of $\mathcal{F}$ containing $v$. Every edge of $\delta_J(v)$ deposits $1$ token at $X$, so $X$ receives $d_J(v) \ge 4$ tokens.
+
+\emph{Case 2: $X \in \mathcal{L}$ is a leaf of $\mathcal{F}$.} Every edge of $\delta_J(X)$ has one endpoint in $X$, and since $X$ has no children in $\mathcal{F}$, that endpoint's token is deposited at $X$. Because $X \in \mathcal{T}$, we have $x(\delta_J(X)) = R_X \ge 1$, while every $e \in J$ satisfies $x_e < 1/3$. Thus $|\delta_J(X)| > 3$, giving $|\delta_J(X)| \ge 4$ tokens deposited at $X$.
+
+\emph{Case 3: $X \in \mathcal{L}$ has $c \ge 2$ children in $\mathcal{F}$.} By the induction hypothesis, each child of $X$ passes at least $2$ tokens upward to $X$, so $X$ receives at least $2c \ge 4$ tokens.
+
+\emph{Case 4: $X \in \mathcal{L}$ has a unique child $Y \in \mathcal{F}$.} By the induction hypothesis, $Y$ passes $2$ tokens upward to $X$. Let $A := \delta_J(X) \setminus \delta_J(Y)$ and $B := \delta_J(Y) \setminus \delta_J(X)$. Every edge in $A$ crosses $X$ without crossing $Y$, so it has an endpoint in $X \setminus Y$; likewise, every edge in $B$ crosses $Y$ without crossing $X$, so it runs from $Y$ to $X \setminus Y$ and also has an endpoint in $X \setminus Y$. Since $Y$ is the unique child of $X$ in $\mathcal{F}$, the inclusion-minimal member of $\mathcal{F}$ containing any vertex of $X \setminus Y$ is $X$ itself. Because $A$ and $B$ are disjoint, each edge of $A \cup B$ contributes at least $1$ token deposited at $X$, so $X$ receives at least $2 + |A| + |B|$ tokens in total.
+
+It remains to verify that $|A| + |B| \ge 2$. Observe that $x(A) - x(B) = x(\delta_J(X)) - x(\delta_J(Y))$. If $Y \in \mathcal{L}$, then linear independence of $\chi_{\delta_J(X)}$ and $\chi_{\delta_J(Y)}$ ensures that $A \cup B = \delta_J(X) \mathbin{\triangle} \delta_J(Y)$ is nonempty, so $|A| + |B| \ge 1$; meanwhile $x(A) - x(B) = R_X - R_Y \in \mathbb{Z}$, and since $0 < x_e < 1/3$ for all $e \in J$, no single edge can have an integral weight (neither $x_e$ nor $-x_e$ is an integer), which rules out $|A| + |B| = 1$ and gives $|A| + |B| \ge 2$. If instead $Y = \{v\}$ with $v \in W$, then $x(\delta_J(Y)) = 1/3$ while $x(\delta_J(X)) = R_X \ge 1$, so $x(A) \ge x(A) - x(B) = R_X - 1/3 \ge 2/3$. Since every $e \in A$ has $x_e < 1/3$, this forces $|A| \ge 3$, and hence $|A| + |B| \ge 3$. Thus $X$ receives at least $4$ tokens in all cases.
+\end{claimproof}
+
+Because $\mathcal{F}$ is nonempty, its inclusion forest has at least one root. By Claim~\ref{cl:subcubic-tokens}, every member of $\mathcal{F}$ retains $2$ tokens and each root has at least $2$ leftover surplus tokens, so the total number of tokens is at least $2|\mathcal{F}| + 2 = 2|J| + 2 > 2|J|$, a contradiction. Therefore one of rules~(a)--(c) applies whenever $J \ne \varnothing$. By Claim~\ref{cl:subcubic-inv}, the procedure terminates with $J = \varnothing$, and $F := (V(G^+), F_{\mathrm{fix}})$ satisfies the lemma.
 \end{proof}
 
-Following West and Wu~\cite{WestWu2012} and DeVos, McDonald, and Pivotto~\cite{DeVosMcDonaldPivotto2016} (reproduced in full in Appendix~\ref{app:external}), for a graph (or multigraph) $G$ and terminal set $T \subseteq V(G)$, \emph{``a $T$-connector is a subgraph of $G$ which may be turned into a connected subgraph with vertex set $T$ by splitting pairs of edges''} (at nonterminals; in particular, every nonterminal $u \notin T$ has even degree in every $T$-connector).
+Following West and Wu~\cite{WestWu2012} and DeVos, McDonald, and Pivotto~\cite{DeVosMcDonaldPivotto2016} (reproduced in full in Appendix~\ref{app:external}), for a graph (or multigraph) $G$ and terminal set $T \subseteq V(G)$, \emph{``a $T$-connector is a subgraph of $G$ which may be turned into a connected subgraph with vertex set $T$ by splitting pairs of edges''} at nonterminals; in particular, every nonterminal $u \notin T$ has even degree in every $T$-connector.
 
 \begin{theorem*}[DeVos--McDonald--Pivotto~{\cite[Theorem~1.6]{DeVosMcDonaldPivotto2016}}]
 ``Let $G$ be a graph and let $T \subseteq V(G)$. If every edge-cut in $G$ separating $T$ has size $\ge 6k + 6$ then $G$ contains $k$ pairwise edge-disjoint $T$-connectors.''
 \end{theorem*}
 
-Although~\cite[Theorem~1.6]{DeVosMcDonaldPivotto2016} applies to multigraphs as well, our auxiliary graph $G^+$ in Theorem~\ref{thm:block-routing} below is a finite simple graph whose terminal set $Z$ is an independent set. We do not invoke West and Wu's conjectured $3k$ threshold~\cite{WestWu2012} directly: it was disproved in general by \v{C}ada, Kabela, Kaiser, and Vr\'ana~\cite{CadaKabelaKaiserVrana2023}, and the subcubic $3k$ bound proved in \texttt{SubcubicTConnectors.lean} (Section~\ref{sec:formalization}) requires the nonterminal set $V \setminus Z$ to be independent, which fails in $G^+$ because exterior vertices in $E$ may be adjacent to one another.
+Although~\cite[Theorem~1.6]{DeVosMcDonaldPivotto2016} applies to multigraphs as well, our auxiliary graph $G^+$ in Theorem~\ref{thm:block-routing} below is a finite simple graph whose terminal set $Z$ is an independent set. We do not use West and Wu's conjectured $3k$ threshold~\cite{WestWu2012}: it was disproved in general by \v{C}ada, Kabela, Kaiser, and Vr\'ana~\cite{CadaKabelaKaiserVrana2023}, and the subcubic $3k$ bound formalized in Section~\ref{sec:formalization} requires the nonterminal set $V \setminus Z$ to be independent, which fails in $G^+$ because exterior vertices in $E$ may be adjacent to one another.
 
-A \emph{routed core tree} for disjoint $P_1, \dots, P_N$ is a family of $N - 1$ pairwise vertex-disjoint core-to-core paths contracting to a spanning tree on $[N]$; several are \emph{globally vertex-disjoint} if all their physical paths are pairwise vertex-disjoint. A \emph{routed core skeleton} relaxes vertex-disjointness of the physical paths, requiring only that the $N - 1$ core-to-core paths contract to a spanning tree on $[N]$.
+A \emph{routed core tree} for disjoint cores $P_1, \dots, P_N$ is a family of $N - 1$ pairwise vertex-disjoint core-to-core paths contracting to a spanning tree on $[N]$; several routed core trees are \emph{globally vertex-disjoint} if all their physical paths are pairwise vertex-disjoint. A \emph{routed core skeleton} relaxes vertex-disjointness of the physical paths, requiring only that the $N - 1$ core-to-core paths contract to a spanning tree on $[N]$.
 
 \begin{theorem}[Block-Constrained Integral Core-Tree Routing]\label{thm:block-routing}
 Let $H_0$ be a simple graph with disjoint nonempty $P_1, \dots, P_N$ ($N \ge 2$), $C := \bigsqcup_i P_i$, $E := V(H_0) \setminus C$, block partitions $\mathcal{B}_i$ of $P_i$, $\mathcal{B} := \bigsqcup_i \mathcal{B}_i$, $k \ge 1$, and $M_k := 36(k + 1)$. Suppose $\tilde{y} : \mathcal{P}(H_0) \to \mathbb{R}_{\ge 0}$ satisfies:
@@ -176,14 +324,65 @@ Then $H_0$ contains $k$ globally vertex-disjoint routed core trees hitting each 
 \end{theorem}
 
 \begin{proof}
-\emph{Step 1: Auxiliary graph $G^+$ and fractional flow.}
-Form the finite simple graph $G^+ = (Z \sqcup U, E^+)$ with independent terminal set $Z := \{z_1, \dots, z_N\}$ and nonterminals $U := E \sqcup \{u_B : B \in \mathcal{B}\}$, placing edges $z_i u_B$ ($B \in \mathcal{B}_i$), $E(H_0[E])$, $x u_B$ whenever $H_0$ joins $x \in E$ to $B$, and $u_B u_{B'}$ ($B \in \mathcal{B}_a, B' \in \mathcal{B}_b, a \ne b$) whenever $H_0$ joins $B$ to $B'$ (Figure~\ref{fig:aux-trimming}, left). Extending each $P \in \mathcal{P}(H_0)$ between $B_a \subseteq P_a$ and $B_b \subseteq P_b$ to a $z_a$-$z_b$ path $\widehat{P}$ via $z_a u_{B_a}$ and $u_{B_b} z_b$, define $x_e := \frac{1}{6} \sum_{P : e \in E(\widehat{P})} \tilde{y}_P$. Every $u \in U$ has degree $0$ or $2$ in $\widehat{P}$, so~(2)--(3) give $x(\delta_{E^+}(u)) \le 1/3$ (hence $x_e \le 1/3 \le 1$ since $Z$ is independent). For every $Z$-separating $S \subseteq V(G^+)$, let $A := \{i \in [N] : z_i \in S\}$; every $P \in \mathcal{P}(\{A, [N] \setminus A\})$ has $\widehat{P}$ crossing $\delta_{E^+}(S)$ at least once, so~(1) yields $x(\delta_{E^+}(S)) \ge M_k / 6 = 6k + 6$.
+\setcounter{claim}{0}\stepcounter{claimblock}%
+Form an auxiliary finite simple graph $G^+ = (Z \sqcup U, E^+)$ as follows (Figure~\ref{fig:aux-trimming}, left). Let $Z := \{z_1, \dots, z_N\}$ be an independent set of $N$ terminals, one for each core, and let $U := E \sqcup \{u_B : B \in \mathcal{B}\}$ be the nonterminal set, consisting of the exterior vertices of $H_0$ together with one block-vertex $u_B$ for each block $B \in \mathcal{B}$. Put in $E^+$:
+\begin{itemize}
+  \item the edge $z_i u_B$ for every $i \in [N]$ and $B \in \mathcal{B}_i$;
+  \item all edges of $H_0[E]$;
+  \item the edge $x u_B$ whenever $H_0$ has at least one edge between $x \in E$ and $B \in \mathcal{B}$;
+  \item the edge $u_B u_{B'}$ for $B \in \mathcal{B}_a$ and $B' \in \mathcal{B}_b$ with $a \ne b$ whenever $H_0$ has at least one edge between $B$ and $B'$.
+\end{itemize}
+Every core-to-core path $P \in \mathcal{P}(H_0)$ with endpoints $v_a \in B_a \subseteq P_a$ and $v_b \in B_b \subseteq P_b$ ($a \ne b$) lifts to a simple $z_a$-$z_b$ path $\widehat{P}$ in $G^+$ by replacing $v_a$ with $z_a - u_{B_a}$ and $v_b$ with $u_{B_b} - z_b$ while keeping its internal vertices in $E$ unchanged. Define fractional edge weights $x \in \mathbb{R}_{\ge 0}^{E^+}$ by
+\[
+  x_e \;:=\; \frac{1}{6} \sum_{P \in \mathcal{P}(H_0) :\, e \in E(\widehat{P})} \tilde{y}_P.
+\]
 
-\smallskip\noindent\emph{Step 2: Subcubic rounding and $Z$-connector extraction.}
-Lemma~\ref{lem:subcubic-rounding} yields a spanning subgraph $F \subseteq G^+$ with $|\delta_F(S)| \ge 6k + 6$ on every $Z$-separating $S$ and $d_F(u) \le 3$ for every $u \in U$. By DeVos--McDonald--Pivotto~\cite[Theorem~1.6]{DeVosMcDonaldPivotto2016}, $F$ contains $k$ pairwise edge-disjoint $Z$-connectors $H_1, \dots, H_k \subseteq F$. Because every $u \in U$ has even degree $d_{H_j}(u) \in \{0, 2\}$ and $\sum_{j=1}^k d_{H_j}(u) \le d_F(u) \le 3$, each $u \in U$ has degree $2$ in at most one $H_j$, so the active nonterminal sets of $H_1, \dots, H_k$ are pairwise disjoint. Discarding $Z$-disjoint components of $H_j$ and suppressing degree-$2$ nonterminals turns $H_j$ into a connected graph on $Z$; taking a spanning tree $T'_j$ on $Z$ represents its $N - 1$ edges by globally nonterminal-disjoint simple $Z$-paths $\{Q_e : e \in E(T'_j)\}$.
+\begin{claim}\label{cl:block-cut}
+The vector $x$ satisfies $x \in [0, 1]^{E^+}$, $x(\delta_{E^+}(u)) \le 1/3$ for every $u \in U$, and $x(\delta_{E^+}(S)) \ge 6k + 6$ for every $Z$-separating set $S \subseteq V(G^+)$.
+\end{claim}
 
-\smallskip\noindent\emph{Step 3: Sequential fundamental-cut trimming.}
-Fix $j \in [k]$ and trim the $N - 1$ edges of $T'_j$ one by one (Figure~\ref{fig:aux-trimming}, right). For an untrimmed edge $e = z_a z_b$ of the current spanning tree $T$ with fundamental cut $(A_e, B_e)$ of $Z$ and representing path $Q$, delete the endpoints $z_a, z_b$ from $Q$ and split $Q - \{z_a, z_b\}$ at all block-vertices $u_B$, labelling each $u_B$ ($B \in \mathcal{B}_i$) by $z_i$. Because the first label lies in $A_e$ and the last in $B_e$, some consecutive segment $P$ runs between $u_{B_{a'}}$ ($z_{a'} \in A_e$) and $u_{B_{b'}}$ ($z_{b'} \in B_e$) with all internal vertices strictly in $E$. Replacing $e$ by $z_{a'} z_{b'}$ in $T$ and $Q$ by $P$ preserves a spanning tree on $Z$ and global nonterminal disjointness. After trimming all $k$ trees, every used block-vertex $u_B$ appears as a single degree-$1$ endpoint across all $k$ trees; lifting each used $u_B$ to a physical vertex of $B$ incident with its unique path edge yields the $k$ globally vertex-disjoint routed core trees.
+\begin{claimproof}{cl:block-cut}
+For any path $P \in \mathcal{P}(H_0)$, its two endpoints lie in distinct cores, so $P$ meets any given block $B \in \mathcal{B}$ in at most one vertex. Therefore every nonterminal $u \in U$ has degree $0$ or $2$ in the simple path $\widehat{P}$: for $u \in E$, $d_{\widehat{P}}(u) = 2$ if and only if $u \in V(P)$, and for $u = u_B$ ($B \in \mathcal{B}$), $d_{\widehat{P}}(u_B) = 2$ if and only if $P$ has an endpoint in $B$. Summing over $P \in \mathcal{P}(H_0)$ gives
+\[
+  x\bigl(\delta_{E^+}(u)\bigr) \;=\; \frac{1}{6}\sum_{P : u \in V(P)} 2\tilde{y}_P \;=\; \frac{1}{3}\sum_{P : u \in V(P)} \tilde{y}_P \;\le\; \frac{1}{3} \qquad (u \in E)
+\]
+by hypothesis~(2), and
+\[
+  x\bigl(\delta_{E^+}(u_B)\bigr) \;=\; \frac{1}{3}\sum_{v \in B} \sum_{P : v \in V(P)} \tilde{y}_P \;\le\; \frac{1}{3} \qquad (B \in \mathcal{B})
+\]
+by hypothesis~(3). Because $Z$ is an independent set in $G^+$, every edge $e \in E^+$ is incident to some $u \in U$, so $0 \le x_e \le x(\delta_{E^+}(u)) \le 1/3 \le 1$.
+
+Now let $S \subseteq V(G^+)$ be any $Z$-separating set, and put $A := \{i \in [N] : z_i \in S\}$, so $\{A, [N] \setminus A\}$ is a nontrivial bipartition of $[N]$. For every path $P \in \mathcal{P}(\{A, [N] \setminus A\})$, its lifted path $\widehat{P}$ joins a terminal in $S \cap Z$ to a terminal in $Z \setminus S$, and therefore uses at least one edge of $\delta_{E^+}(S)$. Using hypothesis~(1), we obtain
+\[
+  x\bigl(\delta_{E^+}(S)\bigr) \;\ge\; \frac{1}{6}\sum_{P \in \mathcal{P}(\{A, [N] \setminus A\})} \tilde{y}_P \;\ge\; \frac{M_k}{6} \;=\; 6k + 6. \qedhere
+\]
+\end{claimproof}
+
+\begin{claim}\label{cl:block-lift}
+The auxiliary graph $G^+$ contains $k$ spanning trees $T'_1, \dots, T'_k$ on $Z$ and a family of simple $Z$-paths $\{Q_e : j \in [k],\, e \in E(T'_j)\}$ in $G^+$ such that each $Q_e$ connects the endpoints of $e$ with all internal vertices in $U$, and the internal vertex sets $V(Q_e) \cap U$ are pairwise disjoint across all $j \in [k]$ and $e \in E(T'_j)$.
+\end{claim}
+
+\begin{claimproof}{cl:block-lift}
+By Claim~\ref{cl:block-cut}, we may apply Lemma~\ref{lem:subcubic-rounding} with $R := 6k + 6$ to $G^+$ and $x$, obtaining a spanning subgraph $F \subseteq G^+$ such that $|\delta_F(S)| \ge 6k + 6$ for every $Z$-separating set $S$ and $d_F(u) \le 3$ for every $u \in U$. By~\cite[Theorem~1.6]{DeVosMcDonaldPivotto2016}, the graph $F$ contains $k$ pairwise edge-disjoint $Z$-connectors $H_1, \dots, H_k$.
+
+Since every $H_j$ is a $Z$-connector, every nonterminal $u \in U$ has even degree in $H_j$. On the other hand, the subgraphs $H_1, \dots, H_k$ are pairwise edge-disjoint in $F$, so $\sum_{j=1}^k d_{H_j}(u) \le d_F(u) \le 3$. Consequently, for each $u \in U$ we have $d_{H_j}(u) \in \{0, 2\}$ for all $j$, and at most one index $j \in [k]$ satisfies $d_{H_j}(u) = 2$. In particular, the active nonterminal sets $\{u \in U : d_{H_j}(u) = 2\}$ are pairwise disjoint across $j = 1, \dots, k$.
+
+Fix $j \in [k]$. Since every nonterminal in $H_j$ has degree $0$ or $2$, splitting pairs of edges at nonterminals amounts to discarding components of $H_j$ disjoint from $Z$ (which are cycles in $U$ or isolated vertices) and suppressing all remaining degree-$2$ nonterminals. Because $H_j$ is a $Z$-connector, the resulting multigraph on $Z$ is connected, and its edges correspond to internally vertex-disjoint simple $Z$-paths in $H_j$ whose internal vertices are the degree-$2$ nonterminals outside $Z$-disjoint cycles. Choosing a spanning tree $T'_j$ of this connected multigraph on $Z$ and retaining the representing path $Q_e$ for each $e \in E(T'_j)$ yields the required paths, whose internal vertex sets in $U$ are pairwise disjoint both within each $T'_j$ and across distinct $j \in [k]$.
+\end{claimproof}
+
+\begin{claim}\label{cl:block-trim}
+For each $j \in [k]$, there exist a spanning tree $T_j$ on $Z$ and simple paths $\{P_e : e \in E(T_j)\}$ in $G^+ - Z$ such that each $P_e$ ($e = z_{a'} z_{b'}$) joins a block-vertex $u_{B_{a'}}$ ($B_{a'} \in \mathcal{B}_{a'}$) to a block-vertex $u_{B_{b'}}$ ($B_{b'} \in \mathcal{B}_{b'}$) with all internal vertices in $E$, and the vertex sets $V(P_e)$ are pairwise disjoint over all $j \in [k]$ and all $e \in E(T_j)$.
+\end{claim}
+
+\begin{claimproof}{cl:block-trim}
+Fix $j \in [k]$. Starting from the spanning tree $T := T'_j$ and its representing paths $\{Q_e : e \in E(T'_j)\}$ from Claim~\ref{cl:block-lift}, we trim the $N - 1$ edges of $T'_j$ sequentially (Figure~\ref{fig:aux-trimming}, right).
+
+Consider an untrimmed edge $e = z_a z_b$ of the current spanning tree $T$, let $Q = Q_e$ be its representing $z_a$-$z_b$ path in $G^+$, and let $(A_e, B_e)$ be the fundamental bipartition of $Z$ induced by the two components of $T - e$, with $z_a \in A_e$ and $z_b \in B_e$. Delete the endpoints $z_a$ and $z_b$ from $Q$ to obtain a simple path $Q' := Q - \{z_a, z_b\}$ in $G^+ - Z$. By the construction of $G^+$, every neighbor of a terminal $z_i$ is a block-vertex $u_B$ with $B \in \mathcal{B}_i$, so $Q'$ starts at a block-vertex $u_{B_a}$ ($B_a \in \mathcal{B}_a$) and ends at a block-vertex $u_{B_b}$ ($B_b \in \mathcal{B}_b$).
+
+List all block-vertices occurring along $Q'$ in order as $u_{B^{(0)}}, u_{B^{(1)}}, \dots, u_{B^{(t)}}$ (with $t \ge 1$, $B^{(0)} = B_a$, and $B^{(t)} = B_b$), and assign each $u_{B^{(s)}}$ the terminal label $z_{i_s}$, where $B^{(s)} \in \mathcal{B}_{i_s}$. Since $z_{i_0} = z_a \in A_e$ and $z_{i_t} = z_b \in B_e$, there exists an index $s \in \{0, \dots, t - 1\}$ with $z_{i_s} \in A_e$ and $z_{i_{s+1}} \in B_e$. Let $P$ be the subpath of $Q'$ running from $u_{B^{(s)}}$ to $u_{B^{(s+1)}}$. Because $u_{B^{(s)}}$ and $u_{B^{(s+1)}}$ are consecutive block-vertices along $Q'$, every internal vertex of $P$ lies in $E$, and $i_s \ne i_{s+1}$ since $A_e$ and $B_e$ are disjoint. Replacing $e = z_a z_b$ by $e' := z_{i_s} z_{i_{s+1}}$ in $T$ preserves a spanning tree on $Z$ (as $e'$ crosses $(A_e, B_e)$), and replacing $Q$ by its subpath $P \subseteq V(Q) \cap U$ preserves global vertex-disjointness in $U$. Processing all $N - 1$ edges of $T'_j$ yields $T_j$ and $\{P_e : e \in E(T_j)\}$.
+\end{claimproof}
+
+We now lift the trimmed segments $\{P_e : j \in [k],\, e \in E(T_j)\}$ from Claim~\ref{cl:block-trim} back to $H_0$. Because the vertex sets $V(P_e)$ are pairwise disjoint across all $j$ and $e$, every block-vertex $u_B$ appears in at most one segment $P_e$, and whenever it appears it is an endpoint of $P_e$ incident to a single edge of $P_e$. If $P_e$ has length at least $2$, its unique edge at $u_B$ joins $u_B$ to an exterior vertex $x \in E$; by definition of $G^+$, $x$ has a neighbor $v \in B$ in $H_0$, and we replace $u_B$ by $v$. If $P_e$ consists of a single edge $u_B u_{B'}$, then by definition of $G^+$ there is an edge $v v' \in E(H_0)$ with $v \in B$ and $v' \in B'$, and we replace $P_e$ by $v v'$. Since distinct segments use distinct block-vertices and disjoint exterior vertices, the lifted paths are pairwise vertex-disjoint core-to-core paths in $H_0$, hit every block $B \in \mathcal{B}$ in at most one physical vertex, and for each $j \in [k]$ contract to the spanning tree $T_j$ on $[N]$. This yields the desired $k$ globally vertex-disjoint routed core trees.
 \end{proof}
 
 \begin{figure}[ht]
@@ -262,21 +461,82 @@ Let $G$ be $\tau$-tough with disjoint $P_1, \dots, P_N$ ($N \ge 2$, $|P_i| \ge m
 \end{corollary}
 
 \begin{proof}
-Scale Theorem~\ref{thm:fractional-packing} by $M_K$: exterior loads are $\le 2M_K/\tau \le 1$ and core loads are $\le 8M_K/m \le a$. Replace each $v \in P_i$ by $a$ independent clones inheriting its edges outside $P_i$, split $\tilde{y}_P$ equally across its $a^2$ cloned copies, apply Theorem~\ref{thm:block-routing} ($k = K$, singleton clone blocks), and project back to $G$.
+Apply Theorem~\ref{thm:fractional-packing} to $G$ and $P_1, \dots, P_N$, and scale the resulting vector $y$ by $M_K$ to obtain $\tilde{y} := M_K y$. Since $\tau \ge \max\{m, 2M_K\}$, every partition $\Pi$ of $[N]$ satisfies $\sum_{P \in \mathcal{P}(\Pi)} \tilde{y}_P \ge M_K(r(\Pi) - 1)$, every exterior vertex $v \in E$ has load at most $2M_K / \tau \le 1$, and every core vertex $v \in C$ has load at most $4M_K(\frac{1}{m} + \frac{1}{\tau}) \le \frac{8M_K}{m} \le a$.
+
+Construct an auxiliary simple graph $H_0$ by replacing each core vertex $v \in P_i$ with $a$ independent clones $v^{(1)}, \dots, v^{(a)}$, giving every clone the same neighbors in $E$ and among clones of other cores $P_j$ ($j \ne i$) that $v$ has in $G$. Let $P'_i$ denote the set of clones of $P_i$, partitioned into singleton blocks $\mathcal{B}_i := \{\{w\} : w \in P'_i\}$. Each core-to-core path $P \in \mathcal{P}(G)$ between $u \in P_c$ and $v \in P_d$ ($c \ne d$) lifts to $a^2$ cloned copies in $\mathcal{P}(H_0)$ corresponding to the $a^2$ choices of clones of $u$ and $v$; assign each cloned copy weight $\tilde{y}_P / a^2$. Then the total weight across every bipartition of $[N]$ remains at least $M_K$, the load on every exterior vertex $x \in E$ remains at most $1$, and the load on each clone $v^{(r)}$ equals $1/a$ times the load on $v$, which is at most $1$. Applying Theorem~\ref{thm:block-routing} to $H_0$ with $k = K$ and singleton blocks yields $K$ globally vertex-disjoint routed core trees in $H_0$. Projecting clones back to their original vertices in $G$ produces $K$ routed core skeletons whose $K(N - 1)$ paths have pairwise disjoint exterior traces and use every vertex $v \in C$ in at most $a$ paths.
 \end{proof}
 
 \subsection{Additive matroid basis rounding and \texorpdfstring{$k$}{k}-fold graphic matroid union}\label{subsec:matroid-rounding}
 
-The next lemma is an additive $+2\Delta$ basis-rounding variant in the iterative-rounding framework of Kir\'aly, Lau, and Singh~\cite{KiralyLauSingh2012}.
+In Section~\ref{sec:tree-alpha}, we extract many routed core skeletons via Corollary~\ref{cor:core-clones} and then need to select a small subcollection of $k$ skeletons whose paths have small overlap with every core reserve and every exterior neighbor pool. To round a fractional uniform selection over $r$ spanning trees into an integral union of $k$ spanning trees with bounded additive error, we combine an iterative basis-rounding lemma (in the spirit of Kir\'aly, Lau, and Singh~\cite{KiralyLauSingh2012}) with the $k$-fold graphic matroid union~\cite{NashWilliams1961,EdmondsFulkerson1965,Edmonds1970}.
 
 \begin{lemma}[Additive Matroid Basis Rounding]\label{lem:matroid-rounding}
 Let $M = (S, \mathcal{I})$ be a finite matroid, let $A \in \mathbb{R}_{\ge 0}^{R \times S}$ have every column sum at most $\Delta \ge 0$, and let $u \in \mathbb{R}^R$. If $z \in \mathbb{R}_{\ge 0}^S$ satisfies $z(X) \le \rk_M(X)$ ($\forall X \subseteq S$), $z(S) = \rk_M(S)$, and $Az \le u$, then some basis $Z \in \mathcal{B}(M)$ satisfies $(A\mathbf{1}_Z)_r \le u_r + 2\Delta$ for all $r \in R$.
 \end{lemma}
 
 \begin{proof}
-Maintain independent $F \subseteq S$, undecided $S' \subseteq S \setminus F$, and active rows $R_{\mathrm{act}} \subseteq R$ (initially $\varnothing, S, R$), with $M' := (M / F)|_{S'}$ and $u'_r := u_r - \sum_{e \in F} A_{r, e}$, preserving: (M1)~$\rk_{M'}(S') = \rk_M(S) - |F|$; (M2)~feasibility of the residual polytope $\mathcal{R}$ on $S'$; and (M3)~$\sum_{e \in F \cup S'} A_{r, e} \le u_r + 2\Delta$ for $r \in R \setminus R_{\mathrm{act}}$. When $S' = \varnothing$, $Z := F$ works.
+\setcounter{claim}{0}\stepcounter{claimblock}%
+We run an iterative rounding procedure maintaining an independent set $F \subseteq S$ of $M$, an undecided ground set $S' \subseteq S \setminus F$, and a set of active rows $R_{\mathrm{act}} \subseteq R$, initialized with $F := \varnothing$, $S' := S$, and $R_{\mathrm{act}} := R$. Write $M' := (M / F)|_{S'}$ for the matroid obtained from $M$ by contracting $F$ and restricting to $S'$, and set $u'_r := u_r - \sum_{e \in F} A_{r, e}$ for each $r \in R$. Define the residual polytope
+\[
+  \mathcal{R} \;:=\; \Bigl\{z \in \mathbb{R}_{\ge 0}^{S'} : z(X) \le \rk_{M'}(X)\ \forall X \subseteq S',\; z(S') = \rk_{M'}(S'),\; \sum_{e \in S'} A_{r, e} z_e \le u'_r\ \forall r \in R_{\mathrm{act}}\Bigr\}.
+\]
+We maintain the following three invariants:
+\begin{enumerate}[label=(M\arabic*)]
+  \item $\rk_{M'}(S') = \rk_M(S) - |F|$;
+  \item the polytope $\mathcal{R}$ is nonempty;
+  \item for every dropped row $r \in R \setminus R_{\mathrm{act}}$, we have $\sum_{e \in F \cup S'} A_{r, e} \le u_r + 2\Delta$.
+\end{enumerate}
+Initially (M1)--(M3) hold by hypothesis. Moreover, if $S' = \varnothing$, then (M1) gives $|F| = \rk_M(S)$, so $Z := F$ is a basis of $M$; for every active row $r \in R_{\mathrm{act}}$, feasibility of the empty vector in $\mathcal{R}$ gives $0 \le u'_r$, i.e., $\sum_{e \in F} A_{r, e} \le u_r \le u_r + 2\Delta$, while for every dropped row $r \in R \setminus R_{\mathrm{act}}$, invariant~(M3) gives $\sum_{e \in F} A_{r, e} \le u_r + 2\Delta$.
 
-While $S' \ne \varnothing$, take an extreme point $z \in \mathcal{R}$. If $z_e = 0$ for some $e \in S'$, delete $e$ from $S'$ (rank persists since $z(S' \setminus \{e\}) = \rk_{M'}(S')$). If $z_e = 1$ for some $e \in S'$, then $e$ is not a loop of $M'$; move $e$ to $F$ and contract $e$ (for $X \subseteq S' \setminus \{e\}$, $z(X) = z(X \cup \{e\}) - 1 \le \rk_{M'}(X \cup \{e\}) - 1 = \rk_{M'/e}(X)$). Otherwise $0 < z_e < 1$ on $S'$. By submodularity of $\rk_{M'}$, tight sets $\mathcal{T} := \{X \subseteq S' : z(X) = \rk_{M'}(X)\}$ are closed under $\cup$ and $\cap$, so a maximal chain $\varnothing = X_0 \subsetneq X_1 \subsetneq \dots \subsetneq X_p \subseteq S'$ in $\mathcal{T}$ spans $\{\mathbf{1}_X : X \in \mathcal{T}\}$. Extend to a basis of $\mathbb{R}^{S'}$ using tight rows $R' \subseteq R_{\mathrm{act}}$ ($p + |R'| = |S'|$). Each $D_i := X_i \setminus X_{i-1}$ has integral weight $z(D_i) = \rk_{M'}(X_i) - \rk_{M'}(X_{i-1}) \ge 1$ with $z_e < 1$, forcing $|D_i| \ge 2$, hence $p \le |S'|/2$ and $|R'| \ge |S'|/2$. Averaging $\sum_{r \in R'} \sum_{e \in S'} A_{r, e} \le \Delta |S'| \le 2\Delta |R'|$ yields $r^* \in R'$ with $\sum_{e \in S'} A_{r^*, e} \le 2\Delta$, so $\sum_{e \in F \cup S'} A_{r^*, e} \le u_{r^*} + 2\Delta$ (as $u'_{r^*} \ge 0$); drop $r^*$ from $R_{\mathrm{act}}$. Every step shrinks $|S'| + |R_{\mathrm{act}}|$.
+\begin{claim}\label{cl:matroid-integral}
+Suppose $S' \ne \varnothing$ and $z \in \mathcal{R}$.
+\begin{enumerate}[label=(\alph*)]
+  \item If $z_e = 0$ for some $e \in S'$, then deleting $e$ from $S'$ decreases $|S'| + |R_{\mathrm{act}}|$ by $1$ and preserves~(M1)--(M3).
+  \item If $z_e = 1$ for some $e \in S'$, then $e$ is not a loop of $M'$, and moving $e$ from $S'$ to $F$ keeps $F \cup \{e\}$ independent in $M$, decreases $|S'| + |R_{\mathrm{act}}|$ by $1$, and preserves~(M1)--(M3).
+\end{enumerate}
+\end{claim}
+
+\begin{claimproof}{cl:matroid-integral}
+For~(a), put $S'' := S' \setminus \{e\}$. Since $z_e = 0$, we have $\rk_{M'}(S') = z(S') = z(S'') \le \rk_{M'}(S'') \le \rk_{M'}(S')$, so $\rk_{M'}(S'') = \rk_{M'}(S')$, establishing~(M1). Restricting $z$ to $S''$ preserves all rank and active-row constraints, giving~(M2), and since $A$ is nonnegative and $F \cup S'' \subseteq F \cup S'$, invariant~(M3) persists as well.
+
+For~(b), since $1 = z_e \le \rk_{M'}(\{e\}) \le 1$, we have $\rk_{M'}(\{e\}) = 1$, so $e$ is not a loop of $M' = (M / F)|_{S'}$. Hence $F' := F \cup \{e\}$ is independent in $M$. Put $S'' := S' \setminus \{e\}$ and $M'' := (M / F')|_{S''} = (M' / e)|_{S''}$. For every subset $X \subseteq S''$, the contraction rank formula gives
+\[
+  \rk_{M''}(X) \;=\; \rk_{M'}(X \cup \{e\}) - \rk_{M'}(\{e\}) \;=\; \rk_{M'}(X \cup \{e\}) - 1.
+\]
+Taking $X = S''$ yields $\rk_{M''}(S'') = \rk_{M'}(S') - 1 = \rk_M(S) - |F'|$, establishing~(M1). Restricting $z$ to $S''$, every $X \subseteq S''$ satisfies $z(X) = z(X \cup \{e\}) - 1 \le \rk_{M'}(X \cup \{e\}) - 1 = \rk_{M''}(X)$, with equality at $X = S''$, and every $r \in R_{\mathrm{act}}$ satisfies $\sum_{f \in S''} A_{r, f} z_f = \sum_{f \in S'} A_{r, f} z_f - A_{r, e} \le u'_r - A_{r, e} = u_r - \sum_{f \in F'} A_{r, f}$, giving~(M2). Finally, $F' \cup S'' = F \cup S'$, so~(M3) is unchanged.
+\end{claimproof}
+
+\begin{claim}\label{cl:matroid-drop}
+Suppose $S' \ne \varnothing$ and $z$ is an extreme point of $\mathcal{R}$ satisfying $0 < z_e < 1$ for every $e \in S'$. Then there exists a row $r^* \in R_{\mathrm{act}}$ such that $\sum_{e \in S'} A_{r^*, e} \le 2\Delta$, and removing $r^*$ from $R_{\mathrm{act}}$ decreases $|S'| + |R_{\mathrm{act}}|$ by $1$ and preserves~(M1)--(M3).
+\end{claim}
+
+\begin{claimproof}{cl:matroid-drop}
+Let $\mathcal{T} := \{X \subseteq S' : z(X) = \rk_{M'}(X)\}$ be the family of tight rank constraints. Note that $\varnothing \in \mathcal{T}$ and $S' \in \mathcal{T}$. Because $\rk_{M'}$ is submodular and $z$ is modular, $\mathcal{T}$ is closed under union and intersection: for any $X, Y \in \mathcal{T}$,
+\begin{align*}
+  \rk_{M'}(X) + \rk_{M'}(Y)
+  &\;=\; z(X) + z(Y) \;=\; z(X \cup Y) + z(X \cap Y) \\
+  &\;\le\; \rk_{M'}(X \cup Y) + \rk_{M'}(X \cap Y) \;\le\; \rk_{M'}(X) + \rk_{M'}(Y),
+\end{align*}
+so equality holds throughout and both $X \cup Y$ and $X \cap Y$ belong to $\mathcal{T}$.
+
+Let $\varnothing = X_0 \subsetneq X_1 \subsetneq \dots \subsetneq X_p = S'$ be a chain of maximum length in $\mathcal{T}$. Its nonzero indicator vectors $\mathbf{1}_{X_1}, \dots, \mathbf{1}_{X_p}$ are linearly independent. We verify that they span $\{\mathbf{1}_X : X \in \mathcal{T}\}$. Suppose to the contrary that some $Y \in \mathcal{T}$ has $\mathbf{1}_Y \notin \operatorname{span}\{\mathbf{1}_{X_1}, \dots, \mathbf{1}_{X_p}\}$, and choose such a $Y$ incomparable with (meaning neither $Y \subseteq X_i$ nor $X_i \subseteq Y$) as few sets $X_i$ of the chain as possible. If $Y$ were comparable with every set $X_i$, then letting $i$ be the largest index with $X_i \subseteq Y$ we would have $X_i \subsetneq Y \subsetneq X_{i+1}$, contradicting the maximality of the chain. Thus $Y$ is incomparable with some $X_i$. Since $Y \cap X_i, Y \cup X_i \in \mathcal{T}$ satisfy $\mathbf{1}_Y + \mathbf{1}_{X_i} = \mathbf{1}_{Y \cap X_i} + \mathbf{1}_{Y \cup X_i}$, at least one of $Y \cap X_i$ or $Y \cup X_i$ lies outside $\operatorname{span}\{\mathbf{1}_{X_1}, \dots, \mathbf{1}_{X_p}\}$. Because every chain member comparable with $Y$ is also comparable with both $Y \cap X_i$ and $Y \cup X_i$, while $X_i$ itself is comparable with both, this set is incomparable with fewer members of the chain than $Y$, a contradiction.
+
+Because $z$ is an extreme point of $\mathcal{R}$ and $z_e > 0$ for all $e \in S'$, no nonnegativity constraint is tight. Therefore the tight rank constraints and the tight active row constraints span $\mathbb{R}^{S'}$. Extending $\{\mathbf{1}_{X_1}, \dots, \mathbf{1}_{X_p}\}$ to a basis of $\mathbb{R}^{S'}$ using a subset of tight rows $R' \subseteq R_{\mathrm{act}}$ yields $p + |R'| = |S'|$.
+
+Now set $D_i := X_i \setminus X_{i-1}$ for each $i \in [p]$. Since $X_{i-1}, X_i \in \mathcal{T}$ with $X_{i-1} \subsetneq X_i$, we have
+\[
+  z(D_i) \;=\; z(X_i) - z(X_{i-1}) \;=\; \rk_{M'}(X_i) - \rk_{M'}(X_{i-1}) \;\in\; \mathbb{Z}.
+\]
+Because $D_i$ is nonempty and $z_e > 0$ for all $e \in S'$, it follows that $z(D_i) \ge 1$. Since $z_e < 1$ for every $e \in D_i$, this forces $|D_i| \ge 2$ for each $i \in [p]$. The sets $D_1, \dots, D_p$ are pairwise disjoint subsets of $S'$, so $2p \le \sum_{i=1}^p |D_i| \le |S'|$, and therefore $|R'| = |S'| - p \ge |S'| / 2$. In particular, $R'$ is nonempty because $S' \ne \varnothing$.
+
+Since every column sum of $A$ is at most $\Delta$, we have
+\[
+  \sum_{r \in R'} \sum_{e \in S'} A_{r, e} \;=\; \sum_{e \in S'} \sum_{r \in R'} A_{r, e} \;\le\; \Delta |S'| \;\le\; 2\Delta |R'|.
+\]
+By averaging, there exists a row $r^* \in R'$ with $\sum_{e \in S'} A_{r^*, e} \le 2\Delta$. Because $z \in \mathcal{R}$ and $A, z \ge 0$, we also have $u'_{r^*} \ge \sum_{e \in S'} A_{r^*, e} z_e \ge 0$, which means $\sum_{e \in F} A_{r^*, e} \le u_{r^*}$. Combining the two bounds gives $\sum_{e \in F \cup S'} A_{r^*, e} \le u_{r^*} + 2\Delta$. Dropping $r^*$ from $R_{\mathrm{act}}$ therefore preserves~(M3), while~(M1) and~(M2) clearly remain valid.
+\end{claimproof}
+
+While $S' \ne \varnothing$, the polytope $\mathcal{R}$ is nonempty, closed, and bounded inside $[0, 1]^{S'}$ (as $z_e \le \rk_{M'}(\{e\}) \le 1$), so it has an extreme point $z$. Applying Claim~\ref{cl:matroid-integral} or Claim~\ref{cl:matroid-drop} decreases $|S'| + |R_{\mathrm{act}}|$ by $1$ at every step while preserving~(M1)--(M3). The procedure therefore terminates with $S' = \varnothing$, and $Z := F$ is the desired basis.
 \end{proof}
 
 \begin{lemma}[$k$-Fold Graphic Matroid Union~{\cite{NashWilliams1961,EdmondsFulkerson1965,Edmonds1970}}]\label{lem:k-forest-matroid}
@@ -284,16 +544,20 @@ Let $N \ge 2, k \ge 1$, and let $G_S = ([N], S)$ be a loopless multigraph. Then 
 \end{lemma}
 
 \begin{proof}
-Orient each $e \in S$ with signed incidence vector $b_e \in \mathbb{Q}^N$ ($F$ is a forest iff $\{b_e : e \in F\}$ is independent). Over $\mathbb{F} := \mathbb{Q}(\{t_{e, i}\})$, form the $(kN) \times |S|$ matrix $M$ stacking $t_{e, 1} b_e, \dots, t_{e, k} b_e$ in column $e$. For $I \subseteq S$ and $R_1, \dots, R_k \subseteq [N]$ with $\sum_i |R_i| = |I|$, block Laplace expansion gives
+Orient each edge $e \in S$ arbitrarily and let $b_e \in \mathbb{Q}^N$ be its signed incidence vector (with $+1$ at the head, $-1$ at the tail, and $0$ elsewhere). It is standard that a subset $F \subseteq S$ is a forest in $G_S$ if and only if $\{b_e : e \in F\}$ is linearly independent over $\mathbb{Q}$. Introduce algebraically independent indeterminates $\{t_{e, i} : e \in S,\, 1 \le i \le k\}$ over $\mathbb{Q}$, let $\mathbb{F} := \mathbb{Q}(\{t_{e, i}\})$, and form the $(kN) \times |S|$ matrix $M$ over $\mathbb{F}$ whose column indexed by $e \in S$ stacks the $k$ vectors $t_{e, 1} b_e, \dots, t_{e, k} b_e$ vertically.
+
+Let $I \subseteq S$. For any subsets of rows $R_1, \dots, R_k \subseteq [N]$ (one in each of the $k$ vertical blocks) with $\sum_{i=1}^k |R_i| = |I|$, block Laplace expansion across the $k$ blocks yields
 \[
-  \det M[R_1 \sqcup \dots \sqcup R_k,\, I] \;=\; \sum_{\substack{I = F_1 \sqcup \dots \sqcup F_k \\ |F_i| = |R_i|}} \varepsilon(F_1, \dots, F_k) \prod_{i=1}^k \Bigl(\prod_{e \in F_i} t_{e, i}\Bigr) \det\bigl((b_e)_{R_i, F_i}\bigr).
+  \det M[R_1 \sqcup \dots \sqcup R_k,\, I] \;=\; \sum_{\substack{I = F_1 \sqcup \dots \sqcup F_k \\ |F_i| = |R_i|}} \varepsilon(F_1, \dots, F_k) \prod_{i=1}^k \Bigl(\prod_{e \in F_i} t_{e, i}\Bigr) \det\bigl((b_e)_{R_i, F_i}\bigr),
 \]
-Distinct partitions yield distinct monomials, so $I$ is column-independent over $\mathbb{F}$ iff $I \in \mathcal{I}_k$. When $S = T_1 \sqcup \dots \sqcup T_r$, $\rk(S) = k(N - 1)$ and $z \equiv k/r$ averages the $\binom{r}{k}$ basis indicators $\mathbf{1}_{\bigsqcup_{j \in A} T_j}$.
+where $\varepsilon(F_1, \dots, F_k) \in \{\pm 1\}$. Because the indeterminates $t_{e, i}$ are algebraically independent, distinct ordered partitions $I = F_1 \sqcup \dots \sqcup F_k$ produce distinct monomials $\prod_{i=1}^k \prod_{e \in F_i} t_{e, i}$. Hence some $|I| \times |I|$ minor of $M$ on columns $I$ is a nonzero element of $\mathbb{F}$ if and only if there exist a partition $I = F_1 \sqcup \dots \sqcup F_k$ and row sets $R_1, \dots, R_k$ with $|R_i| = |F_i|$ such that $\det((b_e)_{R_i, F_i}) \ne 0$ for all $i \in [k]$. This holds if and only if each $F_i$ is a forest, i.e., $I \in \mathcal{I}_k$. Thus $(S, \mathcal{I}_k)$ is the linear matroid represented by the columns of $M$ over $\mathbb{F}$.
+
+Suppose now that $S = T_1 \sqcup \dots \sqcup T_r$ is a disjoint union of $r \ge k$ spanning trees of $G_S$. Every forest on $N$ vertices has at most $N - 1$ edges, so every $I \in \mathcal{I}_k$ has $|I| \le k(N - 1)$, with equality if and only if $I$ partitions into $k$ spanning trees. Since $r \ge k$, the union of any $k$ of the trees $T_1, \dots, T_r$ belongs to $\mathcal{I}_k$ and has size $k(N - 1)$; hence $\rk(S) = k(N - 1)$ and the bases of $M(G_S)^{\vee k}$ are the disjoint unions of $k$ spanning trees. Finally, averaging the basis indicator vectors $\mathbf{1}_{\bigsqcup_{j \in A} T_j}$ over all $\binom{r}{k}$ subsets $A \subseteq [r]$ of size $k$ expresses $z \equiv k / r$ as a convex combination of bases, so $z$ lies in the base polytope of $M(G_S)^{\vee k}$.
 \end{proof}
 
 \subsection{Cyclic binary directed component covers and parity assembly}\label{subsec:cyclic-binary}
 
-Unlike acyclic-forest covers, the directed child graph below allows directed cycles (including opposite arcs on one edge), applying uniformly to both unoriented pools (Sections~\ref{sec:paths} and~\ref{sec:stars-joins}) and acyclic orientations (Section~\ref{sec:tree-alpha}).
+Suppose we have found two globally vertex-disjoint routed core trees $T_1^*, T_2^*$ together with pairwise disjoint $2$-element neighbor sets $S(x)$ for all exterior vertices $x \in E$. To prepare the graph for the core-absorption theorems of Section~\ref{sec:absorption}, we must absorb all remaining exterior vertices into vertex-disjoint core-to-core paths while ensuring that the resulting core quotient multigraph is connected and Eulerian. We accomplish this in two stages: first, Lemmas~\ref{lem:binary-tree-covers} and~\ref{lem:cyclic-binary-covers} cover the components of a directed child graph of out-degree $2$ (on exterior vertices) and in-degree at most $1$; second, Theorem~\ref{thm:binary-assembly} attaches spokes to the internal vertices of $T_2^*$ and toggles alternating edges along $T_2^*$ to repair all core degree parities. Because the child digraph is allowed to contain directed cycles (including opposite arcs on a single edge), this approach applies both to unoriented neighbor pools (Sections~\ref{sec:paths} and~\ref{sec:stars-joins}) and to acyclic orientations (Section~\ref{sec:tree-alpha}).
 
 \begin{lemma}[Open and closed covers of rooted binary trees]\label{lem:binary-tree-covers}
 Let $T$ be a finite rooted tree directed away from its root whose nonleaves are exterior vertices of out-degree $2$ and whose leaves are core vertices. Then $T$ admits:
@@ -304,7 +568,9 @@ Let $T$ be a finite rooted tree directed away from its root whose nonleaves are 
 \end{lemma}
 
 \begin{proof}
-Induct on $|V(T)|$. A singleton core leaf is immediate. Otherwise let root $x$ have child subtrees $T_L, T_R$: joining open covers of $T_L, T_R$ through $x$ gives a closed cover; extending an open cover of $T_L$ to $x$ together with a closed cover of $T_R$ gives an open cover.
+We proceed by induction on $|V(T)|$. If $|V(T)| = 1$, then the root is a single core leaf; the empty family is a closed cover, and the empty family together with the trivial path consisting of the root alone is an open cover.
+
+Assume now that $|V(T)| \ge 2$, so the root $x$ is an exterior vertex with two child subtrees $T_L$ and $T_R$ rooted at its two out-neighbors $y_L$ and $y_R$. By the induction hypothesis, each $T_i$ ($i \in \{L, R\}$) admits a closed cover $\mathcal{C}_i$ and an open cover $(\mathcal{C}'_i, P_i)$, where $P_i$ is a simple path in $T_i$ from $y_i$ to a core leaf. Joining $P_L$ and $P_R$ through $x$ via the edges $y_L x$ and $x y_R$ yields a simple path of length at least $2$ between two distinct core leaves (one in $T_L$, one in $T_R$) containing $x$ as an internal vertex; combining this path with $\mathcal{C}'_L \cup \mathcal{C}'_R$ produces a closed cover of $T$. Similarly, extending $P_L$ to $x$ via the edge $x y_L$ yields a simple path from $x$ to a core leaf in $T_L$, which together with $\mathcal{C}'_L \cup \mathcal{C}_R$ forms an open cover of $T$.
 \end{proof}
 
 \begin{lemma}[Covers of cyclic binary directed components]\label{lem:cyclic-binary-covers}
@@ -316,7 +582,34 @@ Let $\mathcal{D}$ be a finite loopless digraph on $E' \sqcup C'$ where every $x 
 \end{lemma}
 
 \begin{proof}
-Tracing predecessors backward from any vertex reaches either a unique in-degree-$0$ root or a unique directed cycle (any second root or cycle forces in-degree $\ge 2$). Rooted components satisfy Lemma~\ref{lem:binary-tree-covers}, proving~(2) and the rooted case of~(1). If a component has a directed cycle $\Gamma$ of length $k \ge 2$, every vertex of $\Gamma$ lies in $E'$ (since $C'$ has out-degree $0$) and its second out-neighbor roots a pairwise disjoint acyclic binary tree branch outside $\Gamma$ (any merger or cycle would force in-degree $\ge 2$). For $k \ge 3$, delete one arc of $\Gamma$, give its two endpoint branches open covers joined along $\Gamma$, and give the other $k - 2$ branches closed covers; for $k = 2$ (opposite arcs on edge $xy$), join open covers of both branches across the single edge $xy$ (length $\ge 3$, simple), retaining both closed families.
+\setcounter{claim}{0}\stepcounter{claimblock}%
+Let $K$ be a weak component of $\mathcal{D}$. We first classify the structure of $K$.
+
+\begin{claim}\label{cl:cyc-struct}
+Every weak component $K$ of $\mathcal{D}$ satisfies one of the following:
+\begin{enumerate}[label=(\alph*)]
+  \item $K$ contains a unique vertex of in-degree $0$, and $K$ is a rooted binary tree as in Lemma~\ref{lem:binary-tree-covers};
+  \item $K$ has no vertex of in-degree $0$, and $K$ contains a directed cycle $\Gamma$ of length $k \ge 2$ with $V(\Gamma) \subseteq E'$ such that the second out-neighbor $r_x$ of each $x \in V(\Gamma)$ lies outside $V(\Gamma)$ and roots a binary tree $T_x$ as in Lemma~\ref{lem:binary-tree-covers}, with $V(\Gamma)$ and $\{V(T_x) : x \in V(\Gamma)\}$ partitioning $V(K)$.
+\end{enumerate}
+\end{claim}
+
+\begin{claimproof}{cl:cyc-struct}
+Write $A(K)$ for the arc set of $K$. Since $K$ is weakly connected, any spanning tree of its underlying simple graph uses $|V(K)| - 1$ edges, so $|A(K)| \ge |V(K)| - 1$. On the other hand, every vertex of $K$ has in-degree at most $1$, so $|A(K)| = \sum_{v \in V(K)} d^-_{\mathcal{D}}(v) \le |V(K)|$.
+
+If $|A(K)| = |V(K)| - 1$, then $K$ cannot contain a pair of opposite arcs (otherwise its underlying simple graph would have at most $|V(K)| - 2$ edges, contradicting weak connectivity), so the underlying simple graph of $K$ is a tree. Moreover, $\sum_{v \in V(K)} d^-_{\mathcal{D}}(v) = |V(K)| - 1$ with $d^-_{\mathcal{D}}(v) \le 1$ forces a unique vertex $r \in V(K)$ to have in-degree $0$ and every other vertex to have in-degree $1$. Therefore every arc of $K$ is directed away from $r$, and $K$ is a rooted binary tree satisfying Lemma~\ref{lem:binary-tree-covers}, giving~(a).
+
+Suppose instead that $|A(K)| = |V(K)|$, so every vertex of $K$ has in-degree $1$. Walking backward along incoming arcs from an arbitrary vertex of $K$ must eventually repeat a vertex, producing a directed cycle $\Gamma$ in $K$; its length $k$ is at least $2$ because $\mathcal{D}$ is loopless. Every vertex of $\Gamma$ has out-degree at least $1$, so $V(\Gamma) \subseteq E'$. Thus every $x \in V(\Gamma)$ has out-degree $2$: one arc along $\Gamma$, and one second arc $(x, r_x)$. Since every vertex of $V(\Gamma)$ already receives an arc of $\Gamma$ and has in-degree $1$ in $\mathcal{D}$, no other arc of $K$ enters $V(\Gamma)$; in particular, $r_x \notin V(\Gamma)$ for all $x \in V(\Gamma)$.
+
+Now delete the $k$ arcs of $\Gamma$ from $K$, obtaining a subdigraph $K' := K - A(\Gamma)$ in which the $k$ vertices of $V(\Gamma)$ have in-degree $0$ and all vertices of $V(K) \setminus V(\Gamma)$ have in-degree $1$. Every weak component $L$ of $K'$ must meet $V(\Gamma)$, because $K$ was weakly connected and only arcs inside $V(\Gamma)$ were removed. On the other hand, no weak component $L$ of $K'$ can contain two distinct vertices of $V(\Gamma)$, since then $|A(L)| = \sum_{v \in V(L)} d^-_{K'}(v) \le |V(L)| - 2$, contradicting weak connectivity of $L$. Thus $K'$ decomposes into $k$ pairwise vertex-disjoint weak components $K_x$ ($x \in V(\Gamma)$), each containing $x$ as its unique vertex of in-degree $0$. By the case $|A| = |V| - 1$ applied to $K_x$, each $K_x$ is an out-arborescence rooted at $x$ whose unique child is $r_x$, so $T_x := K_x - x$ is a rooted binary tree rooted at $r_x$ as in Lemma~\ref{lem:binary-tree-covers}. This proves~(b).
+\end{claimproof}
+
+Part~(2) and the rooted case of part~(1) follow from Claim~\ref{cl:cyc-struct}(a) and Lemma~\ref{lem:binary-tree-covers}: in particular, because each weak component contains at most one vertex of in-degree $0$, distinct vertices of in-degree $0$ belong to distinct rooted binary tree components and can receive independent open covers.
+
+It remains to construct a closed cover for a weak component $K$ as in Claim~\ref{cl:cyc-struct}(b), with directed cycle $\Gamma = (x_1, x_2, \dots, x_k, x_1)$ ($k \ge 2$) and disjoint binary tree branches $T_{x_1}, \dots, T_{x_k}$ rooted at $r_{x_1}, \dots, r_{x_k}$. Apply Lemma~\ref{lem:binary-tree-covers}(2) to $T_{x_1}$ and $T_{x_k}$ to obtain open covers $(\mathcal{C}_1, P_1)$ and $(\mathcal{C}_k, P_k)$, where $P_1$ runs from $r_{x_1}$ to a core leaf $c_1 \in C'$ and $P_k$ runs from $r_{x_k}$ to a core leaf $c_k \in C'$. For each remaining index $2 \le i \le k - 1$, apply Lemma~\ref{lem:binary-tree-covers}(1) to $T_{x_i}$ to obtain a closed cover $\mathcal{C}_i$. Form the path
+\[
+  Q \;:=\; c_1 P_1^{\mathrm{rev}} r_{x_1} - x_1 - x_2 - \dots - x_k - r_{x_k} P_k c_k
+\]
+in the underlying simple graph of $K$. When $k = 2$, the two opposite arcs between $x_1$ and $x_2$ yield a single simple edge $x_1 x_2$ in the underlying simple graph, so $Q = c_1 P_1^{\mathrm{rev}} r_{x_1} - x_1 - x_2 - r_{x_2} P_2 c_2$ is still a simple path of length at least $3$. Because $V(\Gamma)$ and $V(T_{x_1}), \dots, V(T_{x_k})$ are pairwise disjoint, $Q$ is a simple path of length at least $3$ with distinct endpoints $c_1, c_k \in C'$, and $\{Q\} \cup \bigcup_{i=1}^k \mathcal{C}_i$ is a closed cover of $K$. This completes the proof.
 \end{proof}
 
 \begin{theorem}[Cyclic Binary Cover and Parity Assembly]\label{thm:binary-assembly}
@@ -328,19 +621,88 @@ Let $H$ be a simple graph with $V(H) = C \sqcup E$, $C = \bigsqcup_{i=1}^N P_i$ 
 \end{theorem}
 
 \begin{proof}
-\emph{Step 1: Child digraph and spoke branches.}
-Direct arcs from each $x \in E \setminus W$ to two vertices of $S(x)$, forming a digraph $\mathcal{D}$ on $(E \setminus W) \sqcup (C \setminus W)$ satisfying Lemma~\ref{lem:cyclic-binary-covers}. For each $z \in V(T_2^*) \cap E$, pick one child $c(z) \in S(z)$; these distinct vertices have in-degree $0$ in $\mathcal{D}$, so Lemma~\ref{lem:cyclic-binary-covers}(2) yields disjoint rooted binary trees $T_z$ with open covers $(\mathcal{C}_z, A_z)$ ($A_z$ from $c(z)$ to a core leaf $a_z \in C$) and \emph{spokes} $z c(z) A_z$. In~(2), $c_u, c_v$ likewise have in-degree $0$ and root disjoint trees with open covers $(\mathcal{C}_u, A_u), (\mathcal{C}_v, A_v)$ ($a_u, a_v \in C$), giving the compulsory path $P_{uv}^* := a_u A_u^{\mathrm{rev}} c_u - u - v - c_v A_v a_v$ in $G^+$ (length $\ge 3$, $a_u \ne a_v$); in~(1), endpoints of $\mathcal{W}_{\mathrm{comp}}$ are isolated in $\mathcal{D}$. Give all remaining weak components of $\mathcal{D}$ closed covers $\mathcal{C}_{\mathrm{rem}}$ via Lemma~\ref{lem:cyclic-binary-covers}(1).
+\setcounter{claim}{0}\stepcounter{claimblock}%
+Build a loopless digraph $\mathcal{D}$ on $(E \setminus W) \sqcup (C \setminus W)$ by choosing, for each $x \in E \setminus W$, two distinct vertices in $S(x)$ and directing arcs from $x$ to those two vertices. Because $S(x) \subseteq N_H(x) \setminus W$ and the sets $\{S(x) : x \in E\}$ are pairwise disjoint, every $x \in E \setminus W$ has out-degree $2$, every $c \in C \setminus W$ has out-degree $0$, and every vertex of $\mathcal{D}$ has in-degree at most $1$. Thus $\mathcal{D}$ satisfies the hypotheses of Lemma~\ref{lem:cyclic-binary-covers}.
 
-\smallskip\noindent\emph{Step 2: $\OFF$/$\ON$ parity toggling along $T_2^*$.}
-To each path $P = (v_0, \dots, v_\ell) \in T_2^*$ ($v_0 \in P_a, v_\ell \in P_b, a \ne b$), assign two path families $\mathcal{W}_{\OFF}(P), \mathcal{W}_{\ON}(P)$ (Figure~\ref{fig:off-on-toggle}):
-\begin{itemize}
-  \item if $\ell = 1$, set $\mathcal{W}_{\OFF}(P) := \varnothing$ and $\mathcal{W}_{\ON}(P) := \{(v_0, v_1)\}$;
-  \item if $\ell \ge 2$, both states retain $\bigcup_{t=1}^{\ell-1} \mathcal{C}_{v_t}$ and all spokes $v_t c(v_t) A_{v_t}$, while $\OFF$ retains the odd edges $v_{2j-1} v_{2j}$ and $\ON$ retains the even edges $v_{2j} v_{2j+1}$ (including $v_0 v_1$, and including $v_{\ell-1} v_\ell$ in $\ON$ if $\ell$ is odd and in $\OFF$ if $\ell$ is even).
-\end{itemize}
-Every internal vertex $v_t$ ($1 \le t \le \ell - 1$) receives degree $2$ (one spoke plus one edge of $P$), yielding pairwise vertex-disjoint simple paths of length at least $2$ partitioning $\{v_1, \dots, v_{\ell-1}\} \cup \bigcup_{t=1}^{\ell-1} (V(T_{v_t}) \cap E)$. Switching $P$ from $\OFF$ to $\ON$ changes the used core endpoints by symmetric difference $\{v_0, v_\ell\}$ (adding both when $\ell$ is odd, replacing $v_\ell$ by $v_0$ when $\ell$ is even), toggling precisely the degree parities of $a$ and $b$ in the core quotient.
+\begin{claim}\label{cl:bin-spokes}
+For each $z \in V(T_2^*) \cap E$, pick a vertex $c(z) \in S(z)$. Then:
+\begin{enumerate}[label=(\roman*)]
+  \item The vertices $\{c(z) : z \in V(T_2^*) \cap E\}$ are pairwise distinct vertices of in-degree $0$ in $\mathcal{D}$, so they root pairwise vertex-disjoint binary tree components $T_z$ of $\mathcal{D}$. Each $T_z$ admits an open cover $(\mathcal{C}_z, A_z)$ where $A_z$ runs from $c(z)$ to a core leaf $a_z \in C \cap \bigcup_{x \in E} S(x)$, yielding a simple \emph{spoke} $S_z := z - c(z) A_z a_z$ in $H$ with internal vertices $V(A_z) \setminus \{a_z\} \subseteq E \setminus W$.
+  \item In part~(1), every endpoint of a path in $\mathcal{W}_{\mathrm{comp}}$ is an isolated vertex of $\mathcal{D}$ outside $\bigcup_{z \in V(T_2^*) \cap E} V(T_z)$. In part~(2), the vertices $c_u$ and $c_v$ are distinct vertices of in-degree $0$ in $\mathcal{D}$ different from all $c(z)$, so they root two additional disjoint binary tree components $T_u$ and $T_v$ with open covers $(\mathcal{C}_u, A_u)$ and $(\mathcal{C}_v, A_v)$ ending at distinct core vertices $a_u, a_v \in C \cap (\bigcup_{x \in E} S(x) \cup \{c_u, c_v\})$. Joining them across $uv$ yields a simple path
+  \[
+    P_{uv}^* \;:=\; a_u A_u^{\mathrm{rev}} c_u - u - v - c_v A_v a_v
+  \]
+  in $G^+ := G + uv$ of length at least $3$ traversing $uv$, with internal vertices $\{u, v\} \cup ((V(A_u) \cup V(A_v)) \setminus \{a_u, a_v\})$.
+  \item All remaining weak components of $\mathcal{D}$ admit closed covers whose union is a family $\mathcal{C}_{\mathrm{rem}}$ of pairwise vertex-disjoint simple paths of length at least $2$ with endpoints in $C \cap \bigcup_{x \in E} S(x)$.
+\end{enumerate}
+\end{claim}
 
-\smallskip\noindent\emph{Step 3: Global parity repair.}
-Set $\mathcal{W}_0 := T_1^* \cup \mathcal{C}_{\mathrm{rem}} \cup \bigcup_{P \in T_2^*} \mathcal{W}_{\OFF}(P) \cup \mathcal{W}_{\mathrm{ext}}$, where $\mathcal{W}_{\mathrm{ext}} := \mathcal{W}_{\mathrm{comp}}$ in~(1) and $\mathcal{W}_{\mathrm{ext}} := \{P_{uv}^*\} \cup \mathcal{C}_u \cup \mathcal{C}_v$ in~(2). If $N = 1$, then $\mathcal{W} := \mathcal{W}_0$ is nonempty and every path is a loop on $\{1\}$, so $M(\mathcal{W})$ is connected and even. If $N \ge 2$, let $O \subseteq [N]$ be the odd-degree vertices of $M(\mathcal{W}_0)$ ($|O|$ even), root the spanning tree $T_2^*$ arbitrarily, and toggle from $\OFF$ to $\ON$ every $P \in T_2^*$ whose child subtree contains an odd number of vertices of $O$. The resulting family $\mathcal{W}$ keeps $T_1^*$ and $\mathcal{W}_{\mathrm{ext}}$ intact and makes $M(\mathcal{W})$ connected and even.
+\begin{claimproof}{cl:bin-spokes}
+Every arc of $\mathcal{D}$ starts at some $x \in E \setminus W$ and enters $S(x)$. For each $z \in V(T_2^*) \cap E$, we have $z \in W$, so $z \notin V(\mathcal{D})$. Because the sets $\{S(x) : x \in E\}$ are pairwise disjoint, the vertices $c(z) \in S(z)$ are pairwise distinct and receive no incoming arc in $\mathcal{D}$. By Lemma~\ref{lem:cyclic-binary-covers}(2), they root pairwise vertex-disjoint binary tree components $T_z$ of $\mathcal{D}$, each admitting an open cover $(\mathcal{C}_z, A_z)$ ending at a core leaf $a_z \in C \setminus W$. Note that $a_z$ is either the root $c(z) \in S(z)$ (when $c(z) \in C$) or is reached by an arc of $\mathcal{D}$ from some $x \in E \setminus W$ (in which case $a_z \in S(x)$); in either case $a_z \in C \cap \bigcup_{x \in E} S(x)$. Appending the edge $z c(z) \in E(H)$ gives the spoke $S_z$ in~(i).
+
+In part~(1), every endpoint $w$ of a path in $\mathcal{W}_{\mathrm{comp}}$ lies in $C \setminus (W \cup \bigcup_{x \in E} S(x))$. Thus $w \in C \setminus W$ has out-degree $0$ and in-degree $0$ in $\mathcal{D}$, and $w \ne c(z)$ for all $z$, so $w$ is an isolated vertex of $\mathcal{D}$ outside all trees $T_z$.
+
+In part~(2), the vertices $c_u, c_v \in V(H) \setminus (W \cup \bigcup_{x \in E} S(x))$ are distinct vertices of $\mathcal{D}$ avoiding $\bigcup_{x \in E} S(x)$, so neither receives an incoming arc in $\mathcal{D}$ and neither equals any $c(z)$. Applying Lemma~\ref{lem:cyclic-binary-covers}(2) to all in-degree-$0$ vertices $\{c(z) : z \in V(T_2^*) \cap E\} \cup \{c_u, c_v\}$ yields two further pairwise disjoint binary tree components $T_u, T_v$ with open covers $(\mathcal{C}_u, A_u)$ and $(\mathcal{C}_v, A_v)$ ending at distinct core vertices $a_u, a_v$. As before, $a_u \in \{c_u\} \cup \bigcup_{x \in E} S(x)$ and $a_v \in \{c_v\} \cup \bigcup_{x \in E} S(x)$. Since $T_u$ and $T_v$ are disjoint from each other and avoid $\{u, v\}$, the concatenated path $P_{uv}^*$ is simple, has length at least $3$ (using at least the three edges $c_u u$, $uv$, $v c_v$), and traverses $uv$.
+
+Finally, applying Lemma~\ref{lem:cyclic-binary-covers}(1) to every remaining weak component of $\mathcal{D}$ gives the closed-cover family $\mathcal{C}_{\mathrm{rem}}$ in~(iii); every endpoint of a path of length at least $2$ in $\mathcal{C}_{\mathrm{rem}}$ is a core leaf of $\mathcal{D}$ with positive in-degree, so it belongs to $C \cap \bigcup_{x \in E} S(x)$.
+\end{claimproof}
+
+Next we construct two alternating path states along each path of the second routed core tree $T_2^*$ (Figure~\ref{fig:off-on-toggle}).
+
+\begin{claim}\label{cl:bin-comb}
+For each path $P = (v_0, v_1, \dots, v_\ell) \in T_2^*$ with $v_0 \in P_a$, $v_\ell \in P_b$ ($a \ne b$), and internal vertices $v_1, \dots, v_{\ell-1} \in E$, there exist two families $\mathcal{W}_{\OFF}(P)$ and $\mathcal{W}_{\ON}(P)$ of pairwise vertex-disjoint simple paths in $H$ such that:
+\begin{enumerate}[label=(\roman*)]
+  \item every path in either family has length at least $1$, distinct endpoints in $\{v_0, v_\ell\} \cup \bigcup_{t=1}^{\ell-1} (V(T_{v_t}) \cap C) \subseteq C \cap (W \cup \bigcup_{x \in E} S(x))$, and no intra-core edge;
+  \item in both states, the internal vertices of the paths partition the exterior set $\{v_1, \dots, v_{\ell-1}\} \cup \bigcup_{t=1}^{\ell-1} (V(T_{v_t}) \cap E)$;
+  \item the sets of core endpoints used by $\mathcal{W}_{\OFF}(P)$ and $\mathcal{W}_{\ON}(P)$ differ by symmetric difference $\{v_0, v_\ell\}$: switching from $\OFF$ to $\ON$ adds both $v_0$ and $v_\ell$ when $\ell$ is odd, and replaces $v_\ell$ by $v_0$ when $\ell$ is even. In particular, switching $P$ from $\OFF$ to $\ON$ changes the degree parities of $a$ and $b$ in the core quotient multigraph and leaves all other degree parities unchanged.
+\end{enumerate}
+\end{claim}
+
+\begin{claimproof}{cl:bin-comb}
+If $\ell = 1$, then $P = (v_0, v_1)$ has no internal vertices and joins distinct cores $P_a$ and $P_b$. Setting $\mathcal{W}_{\OFF}(P) := \varnothing$ and $\mathcal{W}_{\ON}(P) := \{(v_0, v_1)\}$ satisfies~(i)--(iii).
+
+Assume now that $\ell \ge 2$. Partition the edge set of $P$ into the two alternating matchings
+\[
+  E_{\OFF}(P) \;:=\; \{v_{2j-1} v_{2j} : 1 \le 2j \le \ell\}
+  \qquad\text{and}\qquad
+  E_{\ON}(P) \;:=\; \{v_{2j} v_{2j+1} : 0 \le 2j \le \ell - 1\}.
+\]
+Observe that every internal vertex $v_t$ ($1 \le t \le \ell - 1$) is incident to one edge of $E_{\OFF}(P)$ and one edge of $E_{\ON}(P)$. At the endpoints of $P$, the vertex $v_0$ is unmatched in $E_{\OFF}(P)$ and matched to $v_1$ in $E_{\ON}(P)$; the vertex $v_\ell$ is unmatched in $E_{\OFF}(P)$ and matched to $v_{\ell-1}$ in $E_{\ON}(P)$ when $\ell$ is odd, whereas $v_\ell$ is matched to $v_{\ell-1}$ in $E_{\OFF}(P)$ and unmatched in $E_{\ON}(P)$ when $\ell$ is even.
+
+In both states, keep all closed-cover paths $\bigcup_{t=1}^{\ell-1} \mathcal{C}_{v_t}$ and all spokes $S_{v_1}, \dots, S_{v_{\ell-1}}$ from Claim~\ref{cl:bin-spokes}(i). Define $\mathcal{W}_{\OFF}(P)$ (resp., $\mathcal{W}_{\ON}(P)$) to consist of $\bigcup_{t=1}^{\ell-1} \mathcal{C}_{v_t}$ together with the connected components of the graph formed by the union of the spokes $S_{v_1}, \dots, S_{v_{\ell-1}}$ and the matching $E_{\OFF}(P)$ (resp., $E_{\ON}(P)$).
+
+Since the trees $T_{v_1}, \dots, T_{v_{\ell-1}}$ are pairwise disjoint and avoid $W$, the spokes $S_{v_1}, \dots, S_{v_{\ell-1}}$ are pairwise vertex-disjoint and meet $P$ only at $v_1, \dots, v_{\ell-1}$. Each $v_t$ ($1 \le t \le \ell - 1$) therefore has degree $2$ in the union of the spokes and $E_{\OFF}(P)$ (one spoke edge plus one edge of $P$), and likewise in the union with $E_{\ON}(P)$. Consequently, each connected component of this union is a simple path of length at least $2$ whose internal vertices all lie in $E$: either $a_{v_t} S_{v_t}^{\mathrm{rev}} v_t - v_{t+1} S_{v_{t+1}} a_{v_{t+1}}$, or $v_0 - v_1 S_{v_1} a_{v_1}$, or $a_{v_{\ell-1}} S_{v_{\ell-1}}^{\mathrm{rev}} v_{\ell-1} - v_\ell$. Because every path has length at least $2$ with exterior internal vertices, no path contains an intra-core edge. All vertices in $\{v_1, \dots, v_{\ell-1}\} \cup \bigcup_{t=1}^{\ell-1} (V(T_{v_t}) \cap E)$ appear as internal vertices in both states, verifying~(i) and~(ii).
+
+Finally, every endpoint of $\bigcup_{t=1}^{\ell-1} \mathcal{C}_{v_t}$ and every spoke leaf $a_{v_t}$ ($1 \le t \le \ell - 1$) is used in both states. The only endpoints whose usage changes when switching $P$ from $\OFF$ to $\ON$ are $v_0 \in P_a$ (always added) and $v_\ell \in P_b$ (added when $\ell$ is odd, removed when $\ell$ is even). Thus the core-endpoint set changes by symmetric difference $\{v_0, v_\ell\}$, toggling the degree parities of $a$ and $b$ in the core quotient and leaving all other core degree parities fixed.
+\end{claimproof}
+
+Define the baseline path family
+\[
+  \mathcal{W}_0 \;:=\; T_1^* \cup \mathcal{C}_{\mathrm{rem}} \cup \bigcup_{P \in T_2^*} \mathcal{W}_{\OFF}(P) \cup \mathcal{W}_{\mathrm{ext}},
+\]
+where $\mathcal{W}_{\mathrm{ext}} := \mathcal{W}_{\mathrm{comp}}$ in part~(1) and $\mathcal{W}_{\mathrm{ext}} := \{P_{uv}^*\} \cup \mathcal{C}_u \cup \mathcal{C}_v$ in part~(2).
+
+\begin{claim}\label{cl:bin-parity}
+There exists a subset $\mathcal{S} \subseteq T_2^*$ such that replacing $\mathcal{W}_{\OFF}(P)$ by $\mathcal{W}_{\ON}(P)$ in $\mathcal{W}_0$ for every $P \in \mathcal{S}$ produces a nonempty family $\mathcal{W}$ satisfying all conclusions of part~(1) or part~(2).
+\end{claim}
+
+\begin{claimproof}{cl:bin-parity}
+Observe first that for any subset $\mathcal{S} \subseteq T_2^*$, the resulting family $\mathcal{W}$ consists of pairwise vertex-disjoint simple paths and satisfies properties~(a) and~(b) as well as nonemptiness. Indeed, the paths of $T_1^*$, the components covered by $\mathcal{C}_{\mathrm{rem}}$, the spoke-comb blocks $\{P\} \cup \bigcup_{z \in V(P) \cap E} T_z$ ($P \in T_2^*$), and $\mathcal{W}_{\mathrm{ext}}$ occupy pairwise disjoint vertex sets by global vertex-disjointness of $T_1^*$ and $T_2^*$ and Claim~\ref{cl:bin-spokes}. Every path in $T_1^*$ joins distinct cores with interior in $E$, and every remaining path satisfies Claim~\ref{cl:bin-spokes} or Claim~\ref{cl:bin-comb}(i), so no path contains an intra-core edge and all endpoints lie in the stated subset of $C$, giving~(a). The exterior vertices of $H$ partition into $V(T_1^*) \cap E$, $V(T_2^*) \cap E$, and $E \setminus W$; combining $T_1^*$, Claim~\ref{cl:bin-comb}(ii), Claim~\ref{cl:bin-spokes}, and $\mathcal{W}_{\mathrm{ext}}$ shows that the internal vertices of $\mathcal{W}$ partition $V(\widetilde{G}) \setminus C$ in~(1) and $E \cup \{u, v\}$ in~(2), giving~(b). In part~(2), $P_{uv}^* \in \mathcal{W}$ is the unique path traversing $uv$, so $\mathcal{W}$ is nonempty; in part~(1), $\mathcal{W}$ is nonempty because $T_1^* \ne \varnothing$ when $N \ge 2$, $\mathcal{W}_{\mathrm{comp}} \subseteq \mathcal{W}$ when $\mathcal{W}_{\mathrm{comp}} \ne \varnothing$, and at least one path is needed to cover $E$ when $E \ne \varnothing$.
+
+It remains to choose $\mathcal{S} \subseteq T_2^*$ so that $M(\mathcal{W})$ is connected and even. If $N = 1$, then $T_1^* = T_2^* = \varnothing$ and we take $\mathcal{S} := \varnothing$. Every path of $\mathcal{W} = \mathcal{W}_0$ has both endpoints in $P_1$ and therefore becomes a loop on vertex $1$ in $M(\mathcal{W})$, contributing $2$ to its degree; thus $M(\mathcal{W})$ is connected and even.
+
+Assume now that $N \ge 2$. For any choice of $\mathcal{S}$, the family $\mathcal{W}$ keeps $T_1^*$ intact, so $M(\mathcal{W})$ contains the spanning tree $M(T_1^*)$ on $[N]$ and is therefore connected. Let $O \subseteq [N]$ be the set of vertices of odd degree in $M(\mathcal{W}_0)$; by the handshaking lemma, $|O|$ is even. Root the spanning tree $M(T_2^*)$ on $[N]$ at an arbitrary vertex $r \in [N]$. For each edge $e$ of $M(T_2^*)$ (corresponding to a path $P_e \in T_2^*$), let $D(e) \subseteq [N]$ be the vertex set of the subtree of $M(T_2^*) - e$ not containing $r$, and set
+\[
+  \mathcal{S} \;:=\; \bigl\{P_e \in T_2^* : |D(e) \cap O| \text{ is odd}\bigr\}.
+\]
+For any vertex $i \in [N] \setminus \{r\}$, let $e_i$ be the edge of $M(T_2^*)$ joining $i$ to its parent and let $e^{(1)}, \dots, e^{(m)}$ be the edges joining $i$ to its children. Then $D(e_i) = \{i\} \sqcup \bigsqcup_{s=1}^m D(e^{(s)})$, so
+\[
+  |D(e_i) \cap O| \;\equiv\; \mathbf{1}_{i \in O} + \sum_{s=1}^m |D(e^{(s)}) \cap O| \pmod 2.
+\]
+Hence the number of edges of $\mathcal{S}$ incident to $i$ has the same parity as $\mathbf{1}_{i \in O}$. By Claim~\ref{cl:bin-comb}(iii), toggling every $P \in \mathcal{S}$ from $\OFF$ to $\ON$ flips the degree parity of $i$ in $M(\mathcal{W}_0)$ if and only if $i \in O$, so every vertex $i \in [N] \setminus \{r\}$ has even degree in $M(\mathcal{W})$. Since the sum of all degrees in $M(\mathcal{W})$ is even, the root $r$ also has even degree in $M(\mathcal{W})$. Thus $M(\mathcal{W})$ is connected and even.
+\end{claimproof}
+
+Claim~\ref{cl:bin-parity} completes the proof of Theorem~\ref{thm:binary-assembly}.
 \end{proof}
 
 \begin{figure}[ht]

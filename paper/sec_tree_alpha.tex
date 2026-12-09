@@ -1,47 +1,14 @@
 \section{Bounded Tree-Independence Number}\label{sec:tree-alpha}
 
-We now instantiate Sections~\ref{sec:routing} and~\ref{subsec:bounded-alpha-absorption} to prove Theorem~\ref{thm:tree-alpha}, Corollary~\ref{cor:induced-tree}, and Corollary~\ref{cor:counterexample-bounds}(1).
+In this section we prove Theorem~\ref{thm:tree-alpha}, Corollary~\ref{cor:induced-tree}, and Corollary~\ref{cor:counterexample-bounds}(1) by combining the routing and assembly results of Section~\ref{sec:routing} with the bounded-independence absorption method of Section~\ref{subsec:bounded-alpha-absorption}.
 
-\subsection{Parameter hierarchy and verified inequalities}\label{subsec:tree-alpha-params}
+Let us explain the main difference from the excluded-star setting of Section~\ref{sec:stars-joins}. When we assume only $\treealpha(G) \le b$, an exterior vertex may still have arbitrarily many neighbors inside the exterior $E$, so Hall neighbor pools $Q(x)$ cannot be forced to lie wholly inside the cores $C$. However, packing $m$-connected cores inside the bags of a tree decomposition leaves an exterior $G[E]$ of bounded treewidth. Bounded treewidth supplies two ingredients that overcome this obstacle: an orientation of $G[E]$ with bounded in-degree (allowing Hall extraction of out-neighbor pools), and a shortcutting procedure (Lemma~\ref{lem:shortcutting}) that keeps shortened paths inside their original tree-decomposition footprints, enabling a two-stage matroid rounding step (Theorem~\ref{thm:two-stage}) that protects exterior pools and core pools separately.
 
-Fix $\beta \ge 1$, put $b := \lceil \beta \rceil \in \mathbb{Z}_{\ge 1}$, and define the acyclic parameter chain
-\begin{equation}\label{eq:param-chain}
-\begin{aligned}
-  s &\;:=\; 4b + 4, &
-  B &\;:=\; (2b - 1)\tfrac{s(s + 1)}{2} \;=\; (2b - 1)(2b + 2)(4b + 5), \\
-  q &\;:=\; 7, \quad M_q := 288, &
-  m &\;:=\; 120{,}000\, B, \quad w := 2bm, \quad L := 2w, \quad D := 40\, w^2, \\
-  J &\;:=\; 360\, D, &
-  K &\;:=\; 4 J D \;=\; 2{,}304{,}000\, w^4, \quad M_K := 36(K + 1), \quad g(\beta) := 2 M_K.
-\end{aligned}
-\end{equation}
-Since $m$ depends only on $B$, core cloning ($a := \lceil 8M_K / m \rceil$) followed by Stage~1 sampling ($J/K$) cancels $K$, leaving only $B/m = 1/120{,}000$. For all $b \ge 1$, $B \ge 36$, $m \ge 4.32 \times 10^6$, $w \ge 8.64 \times 10^6$, $D > 10^{15}$, $K > 10^{34}$, $B \le w / 240{,}000$, and $g(\beta) = 165{,}888{,}000\, w^4 + 72 = O(\lceil \beta \rceil^{16})$. Table~\ref{tab:inequalities} collects the twelve inequalities used below (with $\Delta_1 := 2(w - 1)L + 2 = 4w^2 - 4w + 2$).
-
-\begin{table}[ht]
-\centering
-\caption{Exact parameter inequalities for Theorem~\ref{thm:tree-alpha}, valid for all $b = \lceil \beta \rceil \ge 1$.}\label{tab:inequalities}
-\small
-\begin{tabular}{@{}c>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}p{7.1cm}@{}}
-\toprule
-Label & Where used & Inequality & Verification for all $b \ge 1$ \\
-\midrule
-(I1) & Lemma~\ref{lem:cds-reserves}(1) & $m > B$ and $m \ge b + 1$ & $m = 120{,}000\, B > B \ge 36b > b + 1$. \\[1.5pt]
-(I2) & Lemma~\ref{lem:core-packing} & $2g(\beta) > w$ & $g(\beta) = 165{,}888{,}000\, w^4 + 72 > w$. \\[1.5pt]
-(I3) & Lemma~\ref{lem:hall-pools} & $g(\beta) \ge w - 1 + Bw(D + 2)$ & $B \le \frac{w}{240{,}000} \Rightarrow w - 1 + Bw(40w^2 + 2) < w^4 < g(\beta)$. \\[1.5pt]
-(I4) & Theorem~\ref{thm:tree-alpha}(2) & $2(g(\beta) + 1) - 1 \ge 2B$ & $g(\beta) > m > B$. \\[1.5pt]
-(I5) & Corollary~\ref{cor:core-clones} & $g(\beta) \ge m$ & $g(\beta) > w = 2bm \ge m$. \\[1.5pt]
-(I6) & Corollary~\ref{cor:core-clones} & $2M_K / g(\beta) \le 1$ & Exact equality $g(\beta) = 2M_K = 72(K + 1)$. \\[1.5pt]
-(I7) & Lemma~\ref{lem:shortcutting}(2) & $L > w - 1$ & $L = 2w > w - 1$. \\[1.5pt]
-(I8) & Lemma~\ref{lem:shortcutting}(3) & $(L + 2 - w)p \le (w - 1)D \Rightarrow p < D$ & $(w + 2)p \le (w - 1)D < (w + 2)D \Rightarrow p \le D - 1$. \\[1.5pt]
-(I9) & Thm.~\ref{thm:two-stage} Stage~1(a) & $\frac{J}{K}D^2 + 2\Delta_1 + (w - 1)L \le \frac{D}{2} - 2$ & $\frac{D}{4} + 5(w - 1)(2w) + 4 = \frac{D}{2} - (10w - 4) \le \frac{D}{2} - 2$. \\[1.5pt]
-(I10) & Thm.~\ref{thm:two-stage} Stage~1(b) & $D \cdot M_7 \le J$ & $288\, D \le 360\, D = J$. \\[1.5pt]
-(I11) & Thm.~\ref{thm:two-stage} Stage~1(c) & $\frac{J}{K}aB + 2\Delta_1 \le \frac{J}{M_7}$ & Multiply by $\frac{288}{J}$: $\frac{432}{625}(1 + \frac{1}{K}) + \frac{288B}{K} + \frac{576\Delta_1}{J} < \frac{3}{4} + \frac{4}{25} < 1$. \\[1.5pt]
-(I12) & Thm.~\ref{thm:two-stage} Stage~2 & $\frac{2}{q'}D + 4 \le \frac{D}{2} - 2$ ($q' \ge 5$) & $\frac{2}{5}D + 4 \le \frac{D}{2} - 2 \iff D \ge 60$. \\
-\bottomrule
-\end{tabular}
-\end{table}
+Throughout this section, for a fixed real number $\beta \ge 1$ and $b := \lceil \beta \rceil \in \mathbb{Z}_{\ge 1}$, all numerical parameters $s, B, q = 7, M_7, m, w, L, D, J, K, M_K$, and $g(\beta)$ are defined by the acyclic chain~\eqref{eq:param-chain} in Appendix~\ref{app:constants}, and all parameter inequalities~(I1)--(I12) are verified in Table~\ref{tab:inequalities} there. Intuitively, $m$ is the connectivity threshold of packed bag-contained cores (large enough to extract reserves of total size at most $B$ from each core), $w - 1$ bounds every restricted exterior bag, $D$ is the size of each Hall out-neighbor pool, $L$ is the shortcutting threshold on exterior pools, $K$ is the initial number of core-cloned skeletons from Corollary~\ref{cor:core-clones}, and $J$ is the number of skeletons retained after Stage~1 matroid rounding before recovering $7$ vertex-disjoint core trees.
 
 \subsection{Bag-contained core packing and Hall out-neighbor pools}\label{subsec:core-packing-hall}
+
+We first pack $m$-connected cores inside the bags of a tree decomposition and extract pairwise disjoint out-neighbor pools for all exterior vertices.
 
 \begin{lemma}[Bag-Contained Core Packing]\label{lem:core-packing}
 Let $b, m \ge 1$, let $G$ admit a tree decomposition $(T, \{X_u\})$ with $\alpha(G[X_u]) \le b$, and let $\mathcal{P} = \{P_1, \dots, P_N\}$ be an inclusion-maximal collection of disjoint bag-contained $m$-connected subsets ($P_i \subseteq X_{u_i}$). Put $C := \bigsqcup_i P_i$, $E := V(G) \setminus C$, and $w := 2bm$. Then:
@@ -54,10 +21,16 @@ Let $b, m \ge 1$, let $G$ admit a tree decomposition $(T, \{X_u\})$ with $\alpha
 \end{lemma}
 
 \begin{proof}
-Part~(1) is immediate;~(2) applies Lemma~\ref{lem:bounded-alpha-splitting} to $G[B_u]$;~(3) follows from Lemma~\ref{lem:tw-degeneracy}; for~(4), $N = 0$ would give $\delta(G) \le w - 2 < 2\tau(G)$, contradicting Proposition~\ref{prop:toughness-basic}(1).
+For~(1), every $m$-connected graph has order exceeding $m$ and minimum degree at least $m$; since $P_i \subseteq X_{u_i}$, we also have $\alpha(G[P_i]) \le \alpha(G[X_{u_i}]) \le b$.
+
+For~(2), fix a node $u \in V(T)$ and consider the induced subgraph $G[B_u]$. If $G[B_u]$ contained an $m$-connected induced subgraph $H$, then $V(H)$ would lie inside $X_u$ and be disjoint from $C$, contradicting the maximality of $\mathcal{P}$. Since $\alpha(G[B_u]) \le \alpha(G[X_u]) \le b$, Lemma~\ref{lem:bounded-alpha-splitting} gives $|B_u| \le (2b - 1)m - (b - 1) \le 2bm - 1 = w - 1$.
+
+For~(3), restricting every bag of $(T, \{X_u\})$ to $E$ produces a tree decomposition $(T, \{B_u\})$ of $G[E]$ in which every bag has size at most $w - 1$ (note $w - 1 = 2bm - 1 \ge 1$). Applying Lemma~\ref{lem:tw-degeneracy} with bag-size bound $w - 1$ yields $\tw(G[E]) \le w - 2$, shows that $G[E]$ is $(w - 2)$-degenerate and $(w - 1)$-colorable (hence $w$-colorable), and provides an acyclic orientation $\vec{D}_E$ of $G[E]$ of maximum in-degree at most $w - 2$.
+
+For~(4), suppose to the contrary that $N = 0$. Then $E = V(G)$, so $G = G[E]$ is $(w - 2)$-degenerate by~(3) and therefore satisfies $\delta(G) \le w - 2$. On the other hand, since $G$ is non-complete, Proposition~\ref{prop:toughness-basic}(1) gives $\delta(G) \ge 2\tau(G) > w - 1$, a contradiction. Thus $N \ge 1$.
 \end{proof}
 
-Extend an orientation $\vec{D}_E$ of $G[E]$ to $\vec{D}$ by directing every $E$-$C$ edge from $E$ to $C$, with neighborhoods $N_{\vec{D}}^+(x), N_{\vec{D}}^-(x)$.
+Given an orientation $\vec{D}_E$ of $G[E]$, extend it to an orientation $\vec{D}$ of all edges incident with $E$ by directing every edge between $E$ and $C$ from $E$ toward $C$. For each $x \in E$, we write $N_{\vec{D}}^+(x)$ and $N_{\vec{D}}^-(x)$ for its out- and in-neighborhoods in $\vec{D}$.
 
 \begin{lemma}[Hall $D$-Neighbor Pool Extraction]\label{lem:hall-pools}
 Let $G$ be non-complete and $\tau$-tough ($\tau > 0$) with $V(G) = C \sqcup E$ and $C = \bigsqcup_{i=1}^N P_i$ ($N \ge 1$). Suppose:
@@ -70,17 +43,39 @@ Then there exist pairwise disjoint $D$-element pools $Q(x) \subseteq N_{\vec{D}}
 \end{lemma}
 
 \begin{proof}
-Prove the anchored form (omit $u, v$ for the first). Partition $V(G)$ into slots $\mathcal{O} := \{R_i^0 \cup R_i^1 : i \in [N]\} \cup \{\{z\} : z \notin \bigcup_i (R_i^0 \cup R_i^1)\}$ of size $\le B$. Join $x \in E$ to $O \in \mathcal{O}$ meeting $N_{\vec{D}}^+(x)$ (demand $D$) and $z \in \{u, v\}$ to $O$ meeting $N_{\widetilde{G}}(z)$ (demand $1$). For nonempty $X \subseteq E \cup \{u, v\}$, put $X_0 := X \cap E$. If $X_0 \ne \varnothing$, $w$-colorability gives independent $I \subseteq X_0$ with $|I| \ge |X_0|/w$; since $|N_G(I)| \ge \tau |I|$ (using $\delta(G) \ge 2\tau$ when $|I| = 1$) and $|N_{\vec{D}}^-(I)| \le (w - 1)|I|$, we obtain $|N_{\vec{D}}^+(I)| \ge (\tau - w + 1)|I| \ge B(D + 2)|X_0|$, hitting $\ge (D + 2)|X_0| \ge D|X_0| + 2 \ge \sum_{y \in X} d(y)$ slots. If $X_0 = \varnothing$, any $z \in X$ has $\ge 2B$ neighbors in $V(G)$, hitting $\ge 2 \ge |X|$ slots. Hall's theorem~\cite{Hall1935} yields $\{Q(x)\}$ and $c_u, c_v$; using each $R_i^0 \cup R_i^1$ at most once leaves an untouched half $R_i \in \{R_i^0, R_i^1\}$.
+We prove the anchored form; omitting $u$ and $v$ yields the first statement by the same argument. Partition $V(G)$ into a family $\mathcal{O}$ of slots consisting of the $N$ reserve blocks $R_i^0 \cup R_i^1$ ($i \in [N]$) together with the singletons $\{z\}$ for all $z \in V(G) \setminus \bigcup_{i=1}^N (R_i^0 \cup R_i^1)$. By~(2), every slot $O \in \mathcal{O}$ has size at most $B$.
+
+Form a bipartite graph between $E \cup \{u, v\}$ and $\mathcal{O}$ as follows. Join each $x \in E$ to every slot $O \in \mathcal{O}$ that intersects $N_{\vec{D}}^+(x)$, with demand $d(x) := D$. Join each $z \in \{u, v\}$ to every slot $O \in \mathcal{O}$ that intersects $N_{\widetilde{G}}(z) \cap V(G)$, with demand $d(z) := 1$. We verify Hall's demand condition for every nonempty subset $X \subseteq E \cup \{u, v\}$. Put $X_0 := X \cap E$.
+
+Suppose first that $X_0 \ne \varnothing$. Since $G[E]$ is $w$-colorable, $X_0$ contains an independent set $I$ of size $|I| \ge |X_0| / w$. We observe that $|N_G(I)| \ge \tau |I|$. If $|I| = 1$, then Proposition~\ref{prop:toughness-basic}(1) gives $|N_G(I)| \ge \delta(G) \ge 2\tau > \tau |I|$; if $|I| \ge 2$, then deleting $N_G(I)$ isolates every vertex of the independent set $I$, so $c(G - N_G(I)) \ge |I| \ge 2$ and $\tau$-toughness yields $|N_G(I)| \ge \tau\, c(G - N_G(I)) \ge \tau |I|$.
+
+Write $N_{\vec{D}}^+(I) := \bigcup_{x \in I} N_{\vec{D}}^+(x)$ and $N_{\vec{D}}^-(I) := \bigcup_{x \in I} N_{\vec{D}}^-(x)$. Because $I$ is independent, every neighbor of $I$ in $G$ lies in $N_{\vec{D}}^+(I) \cup N_{\vec{D}}^-(I)$. Since edges between $E$ and $C$ are oriented away from $E$, hypothesis~(1) implies $|N_{\vec{D}}^-(x)| \le w - 1$ for every $x \in I$, and hence $|N_{\vec{D}}^-(I)| \le (w - 1)|I|$. Using hypothesis~(3) and $|I| \ge |X_0| / w$, we obtain
+\[
+  \bigl|N_{\vec{D}}^+(X_0)\bigr|
+  \;\ge\; \bigl|N_{\vec{D}}^+(I)\bigr|
+  \;\ge\; |N_G(I)| - \bigl|N_{\vec{D}}^-(I)\bigr|
+  \;\ge\; (\tau - w + 1)|I|
+  \;\ge\; Bw(D + 2) \cdot \frac{|X_0|}{w}
+  \;=\; B(D + 2)|X_0|.
+\]
+As every slot in $\mathcal{O}$ has size at most $B$, the set $N_{\vec{D}}^+(X_0)$ meets at least $(D + 2)|X_0|$ slots of $\mathcal{O}$. Because $|X_0| \ge 1$ and $|X \setminus X_0| \le 2$, we have $(D + 2)|X_0| \ge D|X_0| + 2 \ge \sum_{y \in X} d(y)$.
+
+Suppose next that $X_0 = \varnothing$, so $X$ is a nonempty subset of $\{u, v\}$. Choose any $z \in X$. By hypothesis, $|N_{\widetilde{G}}(z) \cap V(G)| \ge 2B$. Since every slot in $\mathcal{O}$ has size at most $B$, the set $N_{\widetilde{G}}(z) \cap V(G)$ intersects at least $2 \ge |X| = \sum_{y \in X} d(y)$ slots of $\mathcal{O}$.
+
+By Hall's marriage theorem~\cite{Hall1935} (applied after replacing each $x \in E$ by $D$ copies), we can assign $D$ slots to each $x \in E$ and $1$ slot to each of $u$ and $v$ so that all assigned slots are pairwise distinct. Choosing one neighbor from each assigned slot produces pairwise disjoint $D$-element pools $Q(x) \subseteq N_{\vec{D}}^+(x)$ ($x \in E$) together with distinct vertices $c_u \in N_{\widetilde{G}}(u) \cap V(G)$ and $c_v \in N_{\widetilde{G}}(v) \cap V(G)$ avoiding $\bigcup_{x \in E} Q(x)$. Finally, for each $i \in [N]$, the single slot $R_i^0 \cup R_i^1$ is assigned at most once, so at most one vertex of $R_i^0 \cup R_i^1$ is chosen; because $R_i^0$ and $R_i^1$ are disjoint, at least one of them is untouched, and we select it as $R_i$.
 \end{proof}
 
-Partition $E = E_{\mathrm{ext}} \sqcup E_{\mathrm{core}}$ by $x \in E_{\mathrm{ext}}$ if $|Q(x) \cap E| \ge D/2$ and $x \in E_{\mathrm{core}}$ if $|Q(x) \cap C| > D/2$.
+Having extracted the pools $\{Q(x) : x \in E\}$, we partition $E = E_{\mathrm{ext}} \sqcup E_{\mathrm{core}}$ by placing $x \in E_{\mathrm{ext}}$ if $|Q(x) \cap E| \ge D/2$, and $x \in E_{\mathrm{core}}$ if $|Q(x) \cap C| > D/2$. Vertices in $E_{\mathrm{ext}}$ have at least half of their pool in the bounded-treewidth exterior $G[E]$ and will be handled in Stage~1 of Theorem~\ref{thm:two-stage}, whereas vertices in $E_{\mathrm{core}}$ have more than half of their pool in $C$ and will be handled in Stage~2.
 
 \subsection{Bounded-treewidth shortcutting and two-stage matroid selection}\label{subsec:shortcut-two-stage}
 
-In a rooted tree $T$, $\topnode(S)$ denotes the vertex of a nonempty connected subtree $S \subseteq T$ closest to the root; intersecting connected subtrees satisfy
+Corollary~\ref{cor:core-clones} supplies $K$ core skeletons whose exterior traces are pairwise vertex-disjoint, but an individual path may visit many exterior pools $Q(x) \cap E$ many times. Lemma~\ref{lem:shortcutting} shortens any path that hits an exterior pool more than $L$ times. Because every bag of $(T_E, \{B_t\})$ has size at most $w - 1 < L$, shortcutting never leaves the tree-decomposition footprint of the original path, which in turn bounds the number of shortened paths passing through any exterior vertex by $D$.
+
+In a rooted tree $T$, let $\topnode(S)$ denote the unique vertex of a nonempty connected subtree $S \subseteq T$ closest to the root. Any two intersecting connected subtrees $S_1, S_2 \subseteq T$ satisfy
 \begin{equation}\label{eq:root-top}
-  V(S_1) \cap V(S_2) \ne \varnothing \quad\Longrightarrow\quad \topnode(S_1) \in V(S_2) \;\text{ or }\; \topnode(S_2) \in V(S_1).
+  V(S_1) \cap V(S_2) \ne \varnothing \quad\Longrightarrow\quad \topnode(S_1) \in V(S_2) \;\text{ or }\; \topnode(S_2) \in V(S_1),
 \end{equation}
+because the deeper of $\topnode(S_1)$ and $\topnode(S_2)$ lies on the path from any common vertex to the root and therefore belongs to both subtrees.
 
 \begin{lemma}[Bounded-Treewidth Path Shortcutting]\label{lem:shortcutting}
 Assume~\eqref{eq:param-chain}, with tree decomposition $(T_E, \{B_t\})$ of $G[E]$ ($|B_t| \le w - 1$), pairwise disjoint $D$-pools $Q(x) \subseteq N_G(x)$ ($x \in E$), and the $K(N - 1)$ paths $\mathcal{P}_{\mathrm{orig}}$ from Corollary~\ref{cor:core-clones}. Shorten each $P \in \mathcal{P}_{\mathrm{orig}}$ repeatedly while some $x \in E$ has $|V(P) \cap Q(x) \cap E| > L$: replace the subpath between the first and last vertices of $V(P) \cap Q(x) \cap E$ by $y_{\mathrm{first}} x y_{\mathrm{last}}$ and erase any cycle if $x \in V(P)$. Let $\mathcal{P}_{\mathrm{short}}$ be the resulting family of $K$ routed core skeletons, and put $T_P := \bigcup_{v \in V(P_{\mathrm{orig}}) \cap E} T_v \subseteq T_E$ and $A_P := \bigcup_{t \in V(T_P)} B_t \subseteq E$. Then:
@@ -92,12 +87,42 @@ Assume~\eqref{eq:param-chain}, with tree decomposition $(T_E, \{B_t\})$ of $G[E]
 \end{lemma}
 
 \begin{proof}
-\emph{(1) Termination.} Each shortcutting step replaces a subpath on at least $L + 1 \ge 4$ vertices (at least $L - 1 \ge 2$ internal vertices, since $L = 2w > 10^7$) by the $3$-vertex path $y_{\mathrm{first}} x y_{\mathrm{last}}$ (followed by loop erasure if $x \in V(P)$), strictly decreasing $|V(P)|$ while keeping both core endpoints and interior in $E$.
+We verify the three assertions in turn.
 
-\smallskip\noindent\emph{(2) Footprint invariant.} If $V(P_{\mathrm{orig}}) \cap E \ne \varnothing$, then $T_P$ is a connected subtree of $T_E$ and inductively $V(P) \cap E \subseteq A_P$. Suppose a step introduced $x \notin A_P$. Then $T_x$ is disjoint from $T_P$, so some edge $t_1 t_2 \in E(T_E)$ separates $T_x$ from $T_P$. Every $y \in N_G(x) \cap A_P$ has $T_y$ meeting both $T_x$ and $T_P$, hence containing both $t_1$ and $t_2$. This forces $N_G(x) \cap A_P \subseteq B_{t_1} \cap B_{t_2}$, giving $|V(P) \cap Q(x) \cap E| \le |B_{t_1}| \le w - 1 < L$ by~(I7), contradicting the trigger condition.
+\medskip
+\noindent\textbf{Proof of~(1).}
+From~\eqref{eq:param-chain}, we have $w = 2bm \ge 2$ and $L = 2w \ge 4$. Whenever a shortcutting step is triggered at $x \in E$ on a path $P$, the set $V(P) \cap Q(x) \cap E$ has size at least $L + 1 \ge 5$. Hence the subpath of $P$ between its first vertex $y_{\mathrm{first}}$ and its last vertex $y_{\mathrm{last}}$ in $V(P) \cap Q(x) \cap E$ contains at least $L + 1 \ge 5$ vertices. Replacing this subpath by the $3$-vertex path $y_{\mathrm{first}} x y_{\mathrm{last}}$ (valid since $Q(x) \subseteq N_G(x)$) and erasing any resulting cycle if $x$ already lay on $P$ reduces $|V(P)|$ by at least $L - 2 \ge 2$. Since both core endpoints of $P$ lie in $C$, they do not belong to $Q(x) \cap E$ and remain unchanged, while the only newly inserted vertex $x$ lies in $E$. Because $|V(P)|$ decreases at every step, the procedure terminates with a simple core-to-core path satisfying $|V(P) \cap Q(x) \cap E| \le L$ for all $x \in E$.
 
-\smallskip\noindent\emph{(3) Bounded exterior load.} Fix $x \in E$. At most one path of $\mathcal{P}_{\mathrm{orig}}$ contains $x$; let $Q_1, \dots, Q_p$ be the remaining paths of $\mathcal{P}_{\mathrm{short}}$ containing $x$ (each having triggered a shortcut at $x$). By~(2), every $Q_j$ satisfies $|A_{Q_j} \cap Q(x) \cap E| \ge L + 1$, so the set of pairs $(j, y) \in [p] \times (Q(x) \cap E)$ with $V(T_{Q_j}) \cap V(T_y) \ne \varnothing$ has cardinality $M \ge (L + 1)p$. Rooting $T_E$ arbitrarily and applying~\eqref{eq:root-top}: each $j \in [p]$ has at most $|B_{\topnode(T_{Q_j})}| \le w - 1$ choices of $y$ with $\topnode(T_{Q_j}) \in V(T_y)$, while each $y \in Q(x) \cap E$ has at most $w - 1$ indices $j$ with $\topnode(T_y) \in V(T_{Q_j})$ (by pairwise vertex-disjointness of original exterior traces). Hence $(L + 1)p \le (w - 1)(p + D)$, i.e., $(L + 2 - w)p \le (w - 1)D$; by~(I8), $p \le D - 1$, so at most $D$ paths of $\mathcal{P}_{\mathrm{short}}$ contain $x$.
+\medskip
+\noindent\textbf{Proof of~(2).}
+Fix $P_{\mathrm{orig}} \in \mathcal{P}_{\mathrm{orig}}$. If $V(P_{\mathrm{orig}}) \cap E = \varnothing$, then $P_{\mathrm{orig}}$ is a single edge between two cores; no shortcutting step can ever be triggered on $P_{\mathrm{orig}}$, so $V(P) \cap E = \varnothing = A_P$ holds trivially. Assume therefore that $V(P_{\mathrm{orig}}) \cap E \ne \varnothing$. Since $P_{\mathrm{orig}} - C$ is a connected subgraph of $G[E]$ and adjacent vertices share a bag of $(T_E, \{B_t\})$, the union $T_P = \bigcup_{v \in V(P_{\mathrm{orig}}) \cap E} T_v$ is a nonempty connected subtree of $T_E$.
+
+We prove by induction on the number of shortcutting steps that $V(P) \cap E \subseteq A_P$. Initially, every $v \in V(P_{\mathrm{orig}}) \cap E$ belongs to $B_t$ for each $t \in V(T_v) \subseteq V(T_P)$, so $V(P_{\mathrm{orig}}) \cap E \subseteq A_P$. For the inductive step, suppose $V(P) \cap E \subseteq A_P$ before a shortcut at $x \in E$, and suppose to the contrary that $x \notin A_P$. Then $x$ lies in no bag $B_t$ with $t \in V(T_P)$, so the connected subtrees $T_x$ and $T_P$ of $T_E$ are disjoint. Choose an edge $t_1 t_2 \in E(T_E)$ separating $T_x$ from $T_P$ in $T_E$.
+
+Now let $y \in N_G(x) \cap A_P$. Because $xy \in E(G[E])$, the subtree $T_y$ intersects $T_x$; because $y \in A_P$, the subtree $T_y$ also intersects $T_P$. Connectivity of $T_y$ forces $T_y$ to contain both $t_1$ and $t_2$, so $y \in B_{t_1} \cap B_{t_2}$. Thus $N_G(x) \cap A_P \subseteq B_{t_1} \cap B_{t_2}$. By the induction hypothesis and the inclusion $Q(x) \subseteq N_G(x)$, we obtain
+\[
+  |V(P) \cap Q(x) \cap E| \;\le\; |N_G(x) \cap A_P| \;\le\; |B_{t_1}| \;\le\; w - 1 \;<\; L
+\]
+by inequality~(I7) of Table~\ref{tab:inequalities}, contradicting the trigger condition $|V(P) \cap Q(x) \cap E| > L$. Hence $x \in A_P$, completing the induction.
+
+\medskip
+\noindent\textbf{Proof of~(3).}
+Fix $x \in E$. By Corollary~\ref{cor:core-clones}, the original exterior traces $\{V(P_{\mathrm{orig}}) \cap E : P_{\mathrm{orig}} \in \mathcal{P}_{\mathrm{orig}}\}$ are pairwise vertex-disjoint, so at most one path in $\mathcal{P}_{\mathrm{orig}}$ contains $x$. Let $Q_1, \dots, Q_p$ be all remaining paths of $\mathcal{P}_{\mathrm{short}}$ that contain $x$. For each $j \in [p]$, the vertex $x$ was introduced into $Q_j$ during a shortcutting step on some intermediate path $Q_j'$. At that step, $|V(Q_j') \cap Q(x) \cap E| \ge L + 1$, and part~(2) gives $V(Q_j') \cap E \subseteq A_{Q_j}$; in particular, $V((Q_j)_{\mathrm{orig}}) \cap E \ne \varnothing$, so $T_{Q_j}$ is a nonempty connected subtree of $T_E$ and $|A_{Q_j} \cap Q(x) \cap E| \ge L + 1$.
+
+Consider the set of incidences
+\[
+  \mathcal{M} \;:=\; \bigl\{(j, y) \in [p] \times (Q(x) \cap E) : V(T_{Q_j}) \cap V(T_y) \ne \varnothing\bigr\}.
+\]
+Whenever $y \in A_{Q_j} \cap Q(x) \cap E$, some node $t \in V(T_{Q_j})$ satisfies $y \in B_t$, so $t \in V(T_{Q_j}) \cap V(T_y)$. Consequently, $|\mathcal{M}| \ge (L + 1)p$.
+
+To obtain an upper bound on $|\mathcal{M}|$, root $T_E$ arbitrarily. By~\eqref{eq:root-top}, every pair $(j, y) \in \mathcal{M}$ satisfies either $\topnode(T_{Q_j}) \in V(T_y)$ or $\topnode(T_y) \in V(T_{Q_j})$. For each fixed $j \in [p]$, any $y \in Q(x) \cap E$ with $\topnode(T_{Q_j}) \in V(T_y)$ belongs to $B_{\topnode(T_{Q_j})}$, so there are at most $|B_{\topnode(T_{Q_j})}| \le w - 1$ such vertices $y$. Conversely, for each fixed $y \in Q(x) \cap E$, any $j \in [p]$ with $\topnode(T_y) \in V(T_{Q_j})$ has a vertex of $V((Q_j)_{\mathrm{orig}}) \cap E$ in the bag $B_{\topnode(T_y)}$; since the original exterior traces are pairwise disjoint, there are at most $|B_{\topnode(T_y)}| \le w - 1$ such indices $j$. Using $|Q(x) \cap E| \le |Q(x)| = D$ and summing over both alternatives gives
+\[
+  (L + 1)p \;\le\; |\mathcal{M}| \;\le\; (w - 1)p + (w - 1)D.
+\]
+Rearranging yields $(L + 2 - w)p \le (w - 1)D$, and inequality~(I8) of Table~\ref{tab:inequalities} forces $p \le D - 1$. Counting also the at most one path of $\mathcal{P}_{\mathrm{orig}}$ that already contained $x$, at most $D$ paths of $\mathcal{P}_{\mathrm{short}}$ contain $x$.
 \end{proof}
+
+We now turn the $K$ shortened skeletons $\mathcal{P}_{\mathrm{short}}$ into two globally vertex-disjoint routed core trees leaving at least two residual children in every pool $Q(x)$. The argument separates into two stages. In Stage~1, we orient incidences between shortened paths and exterior pools via~\eqref{eq:root-top} so that column sums stay bounded by $\Delta_1 = 2(w - 1)L + 2$, apply matroid rounding to extract $J$ skeletons avoiding all exterior pools in $E_{\mathrm{ext}}$ and keeping block loads small, and then apply Theorem~\ref{thm:block-routing} to recover $7$ globally vertex-disjoint routed core trees. In Stage~2, once any $q' \ge 5$ of these $7$ trees are kept (for instance, after discarding at most $2$ trees meeting external anchors in the Hamilton-connectedness proof), a second matroid rounding step protects all core pools $Q(x) \cap C$ ($x \in E_{\mathrm{core}}$) with column sums at most $2$.
 
 \begin{theorem}[Decoupled Two-Stage Selection and $7$-Tree Recovery]\label{thm:two-stage}
 Assume~\eqref{eq:param-chain}, with $N \ge 2$, $(T_E, \{B_t\})$ ($|B_t| \le w - 1$), nonempty reserves $R_i \subseteq P_i$ ($|R_i| \le B$), Hall pools $\{Q(x) : x \in E\}$ avoiding $\bigcup_i R_i$, $E = E_{\mathrm{ext}} \sqcup E_{\mathrm{core}}$, and $\mathcal{P}_{\mathrm{short}}$ from Lemma~\ref{lem:shortcutting}. Then:
@@ -108,38 +133,190 @@ Assume~\eqref{eq:param-chain}, with $N \ge 2$, $(T_E, \{B_t\})$ ($|B_t| \le w - 
 \end{theorem}
 
 \begin{proof}
-\emph{Stage 1(a): Root-top orientation of path--pool incidences.} Root $T_E$ arbitrarily. For each $x \in E_{\mathrm{ext}}$, the subtree $U_x := T_x \cup \bigcup_{y \in Q(x) \cap E} T_y \subseteq T_E$ is connected. At any node $t \in V(T_E)$, pairwise disjointness of $\{Q(x) \cap E\}$ ensures at most $2|B_t| \le 2(w - 1)$ vertices $x \in E_{\mathrm{ext}}$ satisfy $t \in V(U_x)$ (either $x \in B_t$ or some $y \in Q(x) \cap B_t$), and pairwise disjointness of original exterior traces ensures at most $|B_t| \le w - 1$ paths $P \in \mathcal{P}_{\mathrm{short}}$ satisfy $t \in V(T_P)$. Whenever $V(P) \cap Q(x) \cap E \ne \varnothing$, Lemma~\ref{lem:shortcutting}(2) yields $V(T_P) \cap V(U_x) \ne \varnothing$; orient $P \to x$ if $\topnode(T_P) \in V(U_x)$ and $x \to P$ otherwise ($\topnode(U_x) \in V(T_P)$ by~\eqref{eq:root-top}). Then every $P$ has out-degree at most $2(w - 1)$ and every $x \in E_{\mathrm{ext}}$ has out-degree at most $w - 1$.
+\setcounter{claim}{0}\stepcounter{claimblock}%
+Root the tree $T_E$ arbitrarily. For each $x \in E_{\mathrm{ext}}$, define
+\[
+  U_x \;:=\; T_x \cup \bigcup_{y \in Q(x) \cap E} T_y \;\subseteq\; T_E.
+\]
+We begin by orienting the incidences between paths in $\mathcal{P}_{\mathrm{short}}$ and vertices in $E_{\mathrm{ext}}$.
 
-\smallskip\noindent\emph{Stage 1(b): Matroid rounding to $J$ skeletons.} On $S_1 := \mathcal{P}_{\mathrm{short}}$ with $M(G_{S_1})^{\vee J}$ (Lemma~\ref{lem:k-forest-matroid}), $z \equiv J/K$, and blocks $\mathcal{B}_i := \{R_i\} \cup \{\{v\} : v \in P_i \setminus R_i\}$, form matrix $A_1$ with rows $r_x$ ($x \in E_{\mathrm{ext}}$, entry $|V(P) \cap Q(x) \cap E|$ if $P \to x$, else $0$) and $r_{B'}$ ($B' \in \mathcal{B}$, entry $|V(P) \cap B'|$). Every column sum is at most $\Delta_1 = 2(w - 1)L + 2$ (using Lemma~\ref{lem:shortcutting}(1) and two core endpoints per path), while fractional row sums are at most $\frac{J}{K} D^2$ on $r_x$ (Lemma~\ref{lem:shortcutting}(3)) and at most $\frac{J}{K} aB$ on $r_{B'}$ (Corollary~\ref{cor:core-clones}). Lemma~\ref{lem:matroid-rounding} produces a basis $Z_1$ ($J$ routed core skeletons) whose union $H := \bigcup_{P \in Z_1} P$ satisfies:
+\begin{claim}\label{cl:ta-orient}
+For every $x \in E_{\mathrm{ext}}$, the subgraph $U_x$ is a nonempty connected subtree of $T_E$. Moreover, one can orient every pair $(P, x) \in \mathcal{P}_{\mathrm{short}} \times E_{\mathrm{ext}}$ satisfying $V(P) \cap Q(x) \cap E \ne \varnothing$ so that every path $P \in \mathcal{P}_{\mathrm{short}}$ has out-degree at most $2(w - 1)$ and every vertex $x \in E_{\mathrm{ext}}$ has out-degree at most $w - 1$.
+\end{claim}
+
+\begin{claimproof}{cl:ta-orient}
+For each $x \in E_{\mathrm{ext}}$ and every $y \in Q(x) \cap E$, we have $xy \in E(G[E])$, so $T_y$ intersects the nonempty connected subtree $T_x$. Hence $U_x$ is a nonempty connected subtree of $T_E$.
+
+Fix any node $t \in V(T_E)$. If $t \in V(U_x)$ for some $x \in E_{\mathrm{ext}}$, then either $x \in B_t$ or there is a vertex $y \in Q(x) \cap B_t$. Because the sets $Q(x) \cap E$ ($x \in E_{\mathrm{ext}}$) are pairwise disjoint, each vertex of $B_t$ belongs to at most one such set, so at most $2|B_t| \le 2(w - 1)$ vertices $x \in E_{\mathrm{ext}}$ satisfy $t \in V(U_x)$. Similarly, if $t \in V(T_P)$ for a path $P \in \mathcal{P}_{\mathrm{short}}$, then $V(P_{\mathrm{orig}}) \cap E$ intersects $B_t$; because the original exterior traces are pairwise vertex-disjoint, at most $|B_t| \le w - 1$ paths $P \in \mathcal{P}_{\mathrm{short}}$ satisfy $t \in V(T_P)$.
+
+Now suppose $V(P) \cap Q(x) \cap E \ne \varnothing$, and pick $y \in V(P) \cap Q(x) \cap E$. By Lemma~\ref{lem:shortcutting}(2), $y \in A_P$, so $T_P$ is nonempty and intersects $T_y \subseteq U_x$. By~\eqref{eq:root-top}, either $\topnode(T_P) \in V(U_x)$ or $\topnode(U_x) \in V(T_P)$. Orient $P \to x$ if $\topnode(T_P) \in V(U_x)$, and orient $x \to P$ otherwise (in which case $\topnode(U_x) \in V(T_P)$). Applying the two node bounds at $t = \topnode(T_P)$ and $t = \topnode(U_x)$ gives the claimed out-degree bounds.
+\end{claimproof}
+
+For each $i \in [N]$, define the block partition $\mathcal{B}_i := \{R_i\} \cup \{\{v\} : v \in P_i \setminus R_i\}$ of $P_i$, and put $\mathcal{B} := \bigsqcup_{i=1}^N \mathcal{B}_i$. Next we round $\mathcal{P}_{\mathrm{short}}$ down to $J$ routed core skeletons.
+
+\begin{claim}\label{cl:ta-stage1-round}
+There exists a subfamily $Z_1 \subseteq \mathcal{P}_{\mathrm{short}}$ forming $J$ routed core skeletons whose union $H := \bigcup_{P \in Z_1} P$ satisfies:
 \begin{enumerate}[label=(\alph*)]
-  \item $|V(H) \cap Q(x) \cap E| \le \frac{J}{K} D^2 + 2\Delta_1 + (w - 1)L \le D/2 - 2$ for every $x \in E_{\mathrm{ext}}$ by~(I9) (accounting for the at most $w - 1$ paths oriented $x \to P$, each hitting $Q(x) \cap E$ in at most $L$ vertices);
-  \item exterior vertex loads in $Z_1$ are at most $D \le J / M_7$ by Lemma~\ref{lem:shortcutting}(3) and~(I10);
-  \item block loads satisfy $\sum_{P \in Z_1} |V(P) \cap B'| \le \frac{J}{K} aB + 2\Delta_1 \le J / M_7$ by~(I11).
+  \item $|V(H) \cap Q(x) \cap E| \le D/2 - 2$ for every $x \in E_{\mathrm{ext}}$;
+  \item every $v \in E$ belongs to at most $J / M_7$ paths of $Z_1$;
+  \item every block $B' \in \mathcal{B}$ satisfies $\sum_{P \in Z_1} |V(P) \cap B'| \le J / M_7$.
 \end{enumerate}
+\end{claim}
 
-\smallskip\noindent\emph{Stage 1(c): Seven-tree recovery via block routing.} Adjoining $C \setminus V(H)$ as isolated vertices to $H$ and assigning path weights $\tilde{y}_Q := \frac{M_7}{J} |\{P \in Z_1 : P = Q\}|$ gives unit exterior and block loads and partition crossings at least $M_7(r(\Pi) - 1)$ (hence at least $M_7$ on every nontrivial bipartition). Theorem~\ref{thm:block-routing} ($k = 7$) yields $T_1, \dots, T_7$ inside $H$ (necessarily avoiding isolated vertices), proving~(1).
+\begin{claimproof}{cl:ta-stage1-round}
+Set $S_1 := \mathcal{P}_{\mathrm{short}}$, viewed as a multiset of $K(N - 1)$ edges on $[N]$ forming $K$ spanning trees. By Lemma~\ref{lem:k-forest-matroid}, $M(G_{S_1})^{\vee J}$ is a matroid whose bases are unions of $J$ spanning trees on $[N]$, and the constant vector $z \equiv J / K$ belongs to its base polytope. Form a nonnegative matrix $A_1$ with columns indexed by $S_1$ and two sets of rows:
+\begin{itemize}
+  \item for each $x \in E_{\mathrm{ext}}$, a row $r_x$ with entry $|V(P) \cap Q(x) \cap E|$ if $P \to x$ in Claim~\ref{cl:ta-orient}, and $0$ otherwise;
+  \item for each block $B' \in \mathcal{B}$, a row $r_{B'}$ with entry $|V(P) \cap B'|$.
+\end{itemize}
 
-\smallskip\noindent\emph{Stage 2: Core-pool matroid rounding.} On the path union $S_2$ of any $q' \ge 5$ trees among $\{T_1, \dots, T_7\}$, apply Lemma~\ref{lem:matroid-rounding} to $M(G_{S_2})^{\vee 2}$ with $z \equiv 2/q'$ and rows $|V(P) \cap Q(x) \cap C|$ ($x \in E_{\mathrm{core}}$; column sums $\le 2$, fractional row sums $\le \frac{2}{q'} D$). By~(I12), the rounded trees $T_1^*, T_2^*$ hit each $Q(x) \cap C$ ($x \in E_{\mathrm{core}}$, size $> D/2$) in at most $\frac{2}{q'} D + 4 \le D/2 - 2$ vertices, leaving more than $2$ untouched children, while Stage~1(a) already leaves at least $2$ untouched children for every $x \in E_{\mathrm{ext}}$.
+For each column $P \in S_1$, Claim~\ref{cl:ta-orient} gives at most $2(w - 1)$ vertices $x \in E_{\mathrm{ext}}$ with $P \to x$, and Lemma~\ref{lem:shortcutting}(1) bounds each corresponding entry by $L$. Since the blocks of $\mathcal{B}$ partition $C$ and $P$ contains only two vertices of $C$ (its core endpoints), we have $\sum_{B' \in \mathcal{B}} |V(P) \cap B'| = 2$. Every column sum of $A_1$ is therefore at most $\Delta_1 = 2(w - 1)L + 2$.
+
+We now bound the fractional row sums $(A_1 z)_r$. For each $x \in E_{\mathrm{ext}}$, Lemma~\ref{lem:shortcutting}(3) ensures that every $y \in Q(x) \cap E$ belongs to at most $D$ paths of $S_1$, while $|Q(x) \cap E| \le |Q(x)| = D$; hence $(A_1 z)_{r_x} \le \frac{J}{K} D^2$. For each $B' \in \mathcal{B}$, shortcutting preserves core endpoints, so Corollary~\ref{cor:core-clones} ensures that every $v \in B'$ belongs to at most $a$ paths of $S_1$; since $|B'| \le B$, we have $(A_1 z)_{r_{B'}} \le \frac{J}{K} aB$.
+
+Applying Lemma~\ref{lem:matroid-rounding} yields a basis $Z_1$ of $M(G_{S_1})^{\vee J}$ (that is, $J$ routed core skeletons) satisfying $(A_1 \mathbf{1}_{Z_1})_r \le (A_1 z)_r + 2\Delta_1$ for every row $r$. For~(a), fix $x \in E_{\mathrm{ext}}$. Paths $P \in Z_1$ oriented $P \to x$ contribute at most $(A_1 \mathbf{1}_{Z_1})_{r_x} \le \frac{J}{K} D^2 + 2\Delta_1$ vertices to $V(H) \cap Q(x) \cap E$. By Claim~\ref{cl:ta-orient}, at most $w - 1$ paths of $Z_1$ are oriented $x \to P$, and by Lemma~\ref{lem:shortcutting}(1) each hits $Q(x) \cap E$ in at most $L$ vertices. Summing and applying inequality~(I9) of Table~\ref{tab:inequalities} gives
+\[
+  |V(H) \cap Q(x) \cap E| \;\le\; \frac{J}{K} D^2 + 2\Delta_1 + (w - 1)L \;\le\; \frac{D}{2} - 2.
+\]
+For~(b), Lemma~\ref{lem:shortcutting}(3) shows that every $v \in E$ belongs to at most $D$ paths of $S_1 \supseteq Z_1$, and inequality~(I10) gives $D \le J / M_7$. For~(c), for every $B' \in \mathcal{B}$, rounding and inequality~(I11) yield
+\[
+  \sum_{P \in Z_1} |V(P) \cap B'| \;=\; (A_1 \mathbf{1}_{Z_1})_{r_{B'}} \;\le\; \frac{J}{K} aB + 2\Delta_1 \;\le\; \frac{J}{M_7}.
+\]
+This proves Claim~\ref{cl:ta-stage1-round}.
+\end{claimproof}
+
+\begin{claim}\label{cl:ta-seven-trees}
+The subgraph $H$ contains $7$ globally vertex-disjoint routed core trees $T_1, \dots, T_7$ satisfying part~(1) of Theorem~\ref{thm:two-stage}.
+\end{claim}
+
+\begin{claimproof}{cl:ta-seven-trees}
+Form $H_0$ from $H$ by adjoining the vertices of $C \setminus V(H)$ as isolated vertices, so that $P_1, \dots, P_N$ are pairwise disjoint nonempty subsets of $V(H_0)$ with block partitions $\mathcal{B}_1, \dots, \mathcal{B}_N$. For each $Q \in \mathcal{P}(H_0)$, set $\tilde{y}_Q := \frac{M_7}{J} |\{P \in Z_1 : P = Q\}|$.
+
+Because $Z_1$ consists of $J$ routed core skeletons, every partition $\Pi$ of $[N]$ is crossed by at least $r(\Pi) - 1$ paths in each skeleton, so $\sum_{Q \in \mathcal{P}(\Pi)} \tilde{y}_Q \ge M_7(r(\Pi) - 1)$; in particular, every nontrivial bipartition of $[N]$ has crossing weight at least $M_7$. By Claim~\ref{cl:ta-stage1-round}(b), every $v \in V(H_0) \setminus C \subseteq E$ satisfies $\sum_{Q : v \in V(Q)} \tilde{y}_Q \le 1$. By Claim~\ref{cl:ta-stage1-round}(c), every block $B' \in \mathcal{B}$ satisfies $\sum_{v \in B'} \sum_{Q : v \in V(Q)} \tilde{y}_Q \le 1$.
+
+Applying Theorem~\ref{thm:block-routing} with $k = 7$ produces $7$ globally vertex-disjoint routed core trees $T_1, \dots, T_7$ in $H_0$ hitting every block $B' \in \mathcal{B}$ (and hence every reserve $R_i$) in at most one physical vertex. Because every path in these trees has length at least $1$, none uses an isolated vertex of $C \setminus V(H)$, so $T_1, \dots, T_7$ lie in $H$. Finally, since $V(T_1 \cup \dots \cup T_7) \subseteq V(H)$, Claim~\ref{cl:ta-stage1-round}(a) yields $|V(T_1 \cup \dots \cup T_7) \cap Q(x) \cap E| \le D/2 - 2$ for every $x \in E_{\mathrm{ext}}$.
+\end{claimproof}
+
+Claim~\ref{cl:ta-seven-trees} establishes part~(1). We finish with Stage~2 to establish part~(2).
+
+\begin{claim}\label{cl:ta-stage2}
+Any $q' \ge 5$ trees among $\{T_1, \dots, T_7\}$ contain two globally vertex-disjoint routed core trees $T_1^*, T_2^*$ satisfying part~(2) of Theorem~\ref{thm:two-stage}.
+\end{claim}
+
+\begin{claimproof}{cl:ta-stage2}
+Let $S_2$ be the set of $q'(N - 1)$ paths forming the chosen $q'$ trees. By Lemma~\ref{lem:k-forest-matroid}, $M(G_{S_2})^{\vee 2}$ is a matroid whose bases are pairs of routed core trees (automatically globally vertex-disjoint since they are subsets of $S_2$), and $z \equiv 2 / q'$ lies in its base polytope. Form the matrix $A_2$ with columns indexed by $S_2$ and one row $r_x$ for each $x \in E_{\mathrm{core}}$, with entry $|V(P) \cap Q(x) \cap C|$ in column $P$.
+
+Because the pools $Q(x)$ ($x \in E$) are pairwise disjoint and each $P \in S_2$ has only two vertices in $C$, every column sum of $A_2$ is at most $2$. Because the paths in $S_2$ are pairwise vertex-disjoint and $|Q(x) \cap C| \le |Q(x)| = D$, each fractional row sum satisfies $(A_2 z)_{r_x} \le \frac{2}{q'} D$. Applying Lemma~\ref{lem:matroid-rounding} gives two globally vertex-disjoint routed core trees $T_1^*, T_2^*$ such that, for every $x \in E_{\mathrm{core}}$,
+\[
+  \bigl|V(T_1^* \cup T_2^*) \cap Q(x) \cap C\bigr| \;\le\; \frac{2}{q'} D + 4 \;\le\; \frac{D}{2} - 2
+\]
+by inequality~(I12) of Table~\ref{tab:inequalities}. Since $|Q(x) \cap C| > D/2$ for every $x \in E_{\mathrm{core}}$, at least $2$ vertices of $Q(x) \cap C$ remain outside $V(T_1^* \cup T_2^*)$.
+
+For every $x \in E_{\mathrm{ext}}$, we have $|Q(x) \cap E| \ge D/2$ and $V(T_1^* \cup T_2^*) \subseteq V(T_1 \cup \dots \cup T_7)$, so Claim~\ref{cl:ta-seven-trees} implies $|V(T_1^* \cup T_2^*) \cap Q(x) \cap E| \le D/2 - 2$, again leaving at least $2$ vertices of $Q(x)$ outside $V(T_1^* \cup T_2^*)$. Finally, since $T_1^*, T_2^*$ are formed from paths of $T_1, \dots, T_7$, they hit each reserve $R_i$ in at most one vertex.
+\end{claimproof}
+
+This completes the proof of Theorem~\ref{thm:two-stage}.
 \end{proof}
 
 \subsection{Proof of Theorem~\ref{thm:tree-alpha} and induced-tree corollaries}\label{subsec:tree-alpha-proof}
 
-\begin{proof}[Proof of Theorem~\ref{thm:tree-alpha}]
-Fix~\eqref{eq:param-chain} for $b := \lceil \beta \rceil$; assume $G$ is non-complete with $\treealpha(G) \le b$. For~(1) ($\tau(G) \ge g(\beta)$), Lemma~\ref{lem:core-packing} yields cores $P_1, \dots, P_N$ ($N \ge 1$ by~(I2)), $(T_E, \{B_t\})$, and $\vec{D}_E$. If $N = 1, E = \varnothing$, then $\kappa(G) \ge m \ge b + 1 \ge \alpha(G) + 1$ by~(I1) and Lemma~\ref{lem:chvatal-erdos-hc} finishes. Else Lemma~\ref{lem:cds-reserves}(1) (by~(I1)) and Lemma~\ref{lem:hall-pools} (by~(I3)) supply pools $\{Q(x)\}$ and untouched reserves $R_i$; for $N \ge 2$, Corollary~\ref{cor:core-clones} ((I5)--(I6)), Lemma~\ref{lem:shortcutting}, and Theorem~\ref{thm:two-stage} ($q' = 7$) yield $T_1^*, T_2^*$ (else $\varnothing$) hitting each $R_i$ at most once (leaving $\ge 2b + 1$ connected dominating sets untouched) and leaving $|S(x)| \ge 2$; Theorem~\ref{thm:binary-assembly}(1) and Theorem~\ref{thm:flexible-absorption} give a Hamilton cycle.
+We now combine the lemmas above with Theorem~\ref{thm:binary-assembly} and Theorem~\ref{thm:flexible-absorption} to prove Theorem~\ref{thm:tree-alpha}.
 
-For~(2) ($\tau(G) \ge g(\beta) + 1$), fix $u \ne v$ and put $H := G - \{u, v\}$. By Proposition~\ref{prop:toughness-basic}(1) and~(I4), $|N_G(u) \cap V(H)|, |N_G(v) \cap V(H)| \ge \max\{2, 2B\}$. If $H$ is complete, a spanning $u$-$v$ path is immediate. Else $H$ is $g(\beta)$-tough with $\treealpha(H) \le b$; apply Lemmas~\ref{lem:core-packing}, \ref{lem:cds-reserves}(1), and the anchored form of Lemma~\ref{lem:hall-pools} to get $\{Q(x)\}, R_i$, and distinct $c_u, c_v$. For $N \ge 2$, delete the $\le 2$ trees of Theorem~\ref{thm:two-stage}(1) meeting $\{c_u, c_v\}$ and apply Theorem~\ref{thm:two-stage}(2) ($q' \ge 5$). Theorem~\ref{thm:binary-assembly}(2) and Theorem~\ref{thm:flexible-absorption} on $G + uv$ (then removing $uv$) yield a spanning $u$-$v$ path. Proposition~\ref{prop:toughness-basic}(2) and $\treealpha(G - R) \le \beta$ give the $+r/2$ extensions.
+\begin{proof}[Proof of Theorem~\ref{thm:tree-alpha}]
+Fix $\beta \ge 1$, put $b := \lceil \beta \rceil$, and adopt the parameter chain~\eqref{eq:param-chain} from Appendix~\ref{app:constants}. Complete graphs on at least $3$ vertices are both Hamiltonian and Hamilton-connected, so assume $G$ is non-complete with $|V(G)| \ge 3$ and $\treealpha(G) \le \beta$. Because $\treealpha(G)$ is an integer, we have $\treealpha(G) \le b$.
+
+\medskip
+\noindent\textbf{Part~(1): Hamiltonicity at $\tau(G) \ge g(\beta)$.}
+Choose a tree decomposition $(T, \{X_u\})$ of $G$ with $\alpha(G[X_u]) \le b$ for every $u \in V(T)$, and let $\mathcal{P} = \{P_1, \dots, P_N\}$ be an inclusion-maximal collection of pairwise disjoint bag-contained $m$-connected subsets of $G$. Put $C := \bigsqcup_{i=1}^N P_i$ and $E := V(G) \setminus C$. By~(I2), $2\tau(G) \ge 2g(\beta) > w > w - 1$, so Lemma~\ref{lem:core-packing} yields $N \ge 1$, core invariants $|P_i| > m$, $\delta(G[P_i]) \ge m$, and $\alpha(G[P_i]) \le b$, a tree decomposition $(T_E, \{B_t\})$ of $G[E]$ with $T_E := T$ and $|B_t| \le w - 1$, and an orientation $\vec{D}_E$ of $G[E]$ of maximum in-degree at most $w - 2 \le w - 1$ (with $G[E]$ being $w$-colorable).
+
+If $N = 1$ and $E = \varnothing$, then $G = G[P_1]$ is $m$-connected with $\alpha(G) \le b$. Inequality~(I1) gives $\kappa(G) \ge m \ge b + 1 \ge \alpha(G) + 1$, so Lemma~\ref{lem:chvatal-erdos-hc} yields a Hamilton cycle of $G$.
+
+Assume therefore that $N \ge 2$ or $E \ne \varnothing$. By~(I1), $m > B$, so Lemma~\ref{lem:cds-reserves}(1) provides in each core $P_i$ two disjoint candidate reserves $R_i^0, R_i^1$, each consisting of $2b + 2$ pairwise disjoint connected dominating sets of $G[P_i]$, with $|R_i^0 \cup R_i^1| \le B$. By~(I3), $\tau(G) \ge g(\beta) \ge w - 1 + Bw(D + 2)$, so Lemma~\ref{lem:hall-pools} produces pairwise disjoint $D$-element pools $Q(x) \subseteq N_{\vec{D}}^+(x)$ ($x \in E$) and final reserves $R_i \in \{R_i^0, R_i^1\}$ disjoint from $\bigcup_{x \in E} Q(x)$.
+
+If $N \ge 2$, then inequalities~(I5) and~(I6) give $\tau(G) \ge g(\beta) \ge \max\{m, 2M_K\}$. Hence Corollary~\ref{cor:core-clones} yields $K$ preliminary routed core skeletons $\mathcal{P}_{\mathrm{orig}}$, Lemma~\ref{lem:shortcutting} produces the shortened family $\mathcal{P}_{\mathrm{short}}$, and Theorem~\ref{thm:two-stage} (applied with $q' = 7$) yields two globally vertex-disjoint routed core trees $T_1^*, T_2^*$ hitting each $R_i$ at most once and leaving $S(x) := Q(x) \setminus V(T_1^* \cup T_2^*)$ of size at least $2$ for every $x \in E$. If $N = 1$ (so $E \ne \varnothing$), we put $T_1^* = T_2^* := \varnothing$, in which case $S(x) = Q(x)$ has size $D \ge 2$ and every $R_i$ is untouched.
+
+In either case, each $R_i$ avoids $\bigcup_{x \in E} Q(x)$ and meets $V(T_1^* \cup T_2^*)$ in at most one vertex, so at least $2b + 1 \ge 2b$ of the connected dominating sets in $R_i$ avoid $V(T_1^* \cup T_2^*) \cup \bigcup_{x \in E} S(x)$. Applying Theorem~\ref{thm:binary-assembly}(1) with $\widetilde{G} = G$ and $\mathcal{W}_{\mathrm{comp}} = \varnothing$ yields a nonempty prescribed path family $\mathcal{W}$ whose core quotient $M(\mathcal{W})$ is connected and even, with no intra-core edges and all endpoints inside $C \cap (V(T_1^* \cup T_2^*) \cup \bigcup_{x \in E} S(x))$. Theorem~\ref{thm:flexible-absorption} then yields a Hamilton cycle of $G$.
+
+\medskip
+\noindent\textbf{Part~(2): Hamilton-connectedness at $\tau(G) \ge g(\beta) + 1$.}
+Fix distinct vertices $u, v \in V(G)$ and put $H := G - \{u, v\}$. Since $G$ is non-complete, Proposition~\ref{prop:toughness-basic}(1) gives $\delta(G) \ge 2(g(\beta) + 1)$, so $u$ and $v$ each have at least $2(g(\beta) + 1) - 1$ neighbors in $V(H)$. By~(I4), this is at least $\max\{2, 2B\}$.
+
+If $H$ is complete, then $|V(H)| \ge |N_G(u) \cap V(H)| \ge 2$, and since $u$ and $v$ each have at least $2$ neighbors in $H$, we can pick distinct $x \in N_G(u) \cap V(H)$ and $y \in N_G(v) \cap V(H)$ and join them by a Hamilton path of the clique $H$, obtaining a spanning $u$-$v$ path of $G$.
+
+Assume now that $H$ is non-complete. By Proposition~\ref{prop:toughness-basic}(2), $H$ is $g(\beta)$-tough, and $\treealpha(H) \le \treealpha(G) \le b$. Applying Lemmas~\ref{lem:core-packing} and~\ref{lem:cds-reserves}(1) (using~(I1)--(I2)) and the anchored form of Lemma~\ref{lem:hall-pools} to $H \subseteq G$ (using~(I3) and the degree lower bound $2B$ for $u$ and $v$) yields $N \ge 1$ cores $P_1, \dots, P_N$, pools $\{Q(x) : x \in E\}$, final reserves $R_i \in \{R_i^0, R_i^1\}$, and distinct anchors $c_u \in N_G(u) \cap V(H)$ and $c_v \in N_G(v) \cap V(H)$ avoiding $\bigcup_{x \in E} Q(x)$ and $\bigcup_{i=1}^N R_i$.
+
+If $N \ge 2$, Corollary~\ref{cor:core-clones} (using~(I5)--(I6)), Lemma~\ref{lem:shortcutting}, and Theorem~\ref{thm:two-stage}(1) produce $7$ globally vertex-disjoint routed core trees $T_1, \dots, T_7$ in $H$. At most $2$ of these trees contain $c_u$ or $c_v$; discarding them leaves $q' \ge 5$ trees avoiding $\{c_u, c_v\}$, from which Theorem~\ref{thm:two-stage}(2) extracts two globally vertex-disjoint routed core trees $T_1^*, T_2^*$ avoiding $\{c_u, c_v\}$, hitting each $R_i$ at most once, and leaving $|S(x)| \ge 2$ for every $x \in E$. If $N = 1$, set $T_1^* = T_2^* := \varnothing$.
+
+Applying Theorem~\ref{thm:binary-assembly}(2) to $H = G - \{u, v\}$ and $G^+ := G + uv$ with anchors $c_u, c_v$ yields a nonempty prescribed path family $\mathcal{W}$ in $G^+$ with connected, even core quotient, no intra-core edges, a unique compulsory path $P_{uv}^*$ traversing $uv$, and all endpoints in $C \cap (V(T_1^* \cup T_2^*) \cup \bigcup_{x \in E} S(x) \cup \{c_u, c_v\})$. Because $c_u, c_v$ and $\bigcup_{x \in E} S(x)$ avoid $\bigcup_{i=1}^N R_i$ while $T_1^* \cup T_2^*$ hits each $R_i$ at most once, at least $2b + 1 \ge 2b$ connected dominating sets in every core avoid $V(\mathcal{W})$. Theorem~\ref{thm:flexible-absorption} produces a Hamilton cycle of $G^+$ containing $P_{uv}^*$, and deleting the edge $uv$ yields a spanning $u$-$v$ path of $G$.
+
+\medskip
+\noindent\textbf{Vertex-deletion extensions.}
+Let $r \ge 0$ be an integer, let $G$ satisfy $|V(G)| \ge r + 3$ and $\treealpha(G) \le \beta$, and let $R \subseteq V(G)$ have $|R| \le r$. Then $|V(G - R)| \ge 3$ and $\treealpha(G - R) \le \treealpha(G) \le \beta$. By Proposition~\ref{prop:toughness-basic}(2), toughness $g(\beta) + r/2$ (respectively, $g(\beta) + r/2 + 1$) in $G$ implies toughness $g(\beta)$ (respectively, $g(\beta) + 1$) in $G - R$, so parts~(1) and~(2) applied to $G - R$ yield $r$-Hamiltonicity and $r$-Hamilton-connectedness. This completes the proof.
 \end{proof}
 
+To derive Corollaries~\ref{cor:induced-tree} and~\ref{cor:counterexample-bounds}(1), we give a short self-contained pivot-peeling proof bounding $\treealpha(G)$ in terms of induced-tree order and in $(P_h, K_{1, d})$-free graphs.
+
 \begin{lemma}[Gy\'arf\'as pivot-peeling bounds for $\treealpha$]\label{lem:gyarfas-tree-alpha}
-Let $G$ be nonempty. (1)~If every induced tree has at most $t$ vertices ($t \ge 2$), then $\treealpha(G) \le \binom{t}{2}$ and $\tau(G) \ge \kappa(G)/(t - 1)$. (2)~If $G$ is $(P_h, K_{1, d})$-free ($h \ge 3, d \ge 2$), then $\treealpha(G) \le (d - 1)(h - 2)$~\cite[Theorem~1.5]{DallardEtAl2024IV} and $\tau(G) \ge \kappa(G)/(d - 1)$.
+Let $G$ be nonempty.
+\begin{enumerate}
+  \item If every induced tree has at most $t$ vertices ($t \ge 2$), then $\treealpha(G) \le \binom{t}{2}$ and $\tau(G) \ge \kappa(G)/(t - 1)$.
+  \item If $G$ is $(P_h, K_{1, d})$-free ($h \ge 3, d \ge 2$), then $\treealpha(G) \le (d - 1)(h - 2)$~\cite[Theorem~1.5]{DallardEtAl2024IV} and $\tau(G) \ge \kappa(G)/(d - 1)$.
+\end{enumerate}
 \end{lemma}
 
 \begin{proof}
-Since $K_{1, t}$ is a $(t + 1)$-tree, Proposition~\ref{prop:toughness-basic}(3) gives both toughness bounds. Assume $G$ is connected. Build a rooted tree $T$ with disjoint nonempty parts $Y_u \subseteq C_u$ and pivots $v_u$: at root $r$, pick $v_r \in V(G)$, $C_r := V(G), Y_r := N_G[v_r]$; for each component $C'$ of $G[C_u \setminus Y_u]$, pick $v' \in Y_u$ meeting $C'$ and attach child $u'$ with $C_{u'} := C', v_{u'} := v', Y_{u'} := N_G(v') \cap C'$. Along any root-to-$u$ path $u_1, \dots, u_\ell$, $(v_1, \dots, v_\ell)$ is an induced path extended by any $w \in Y_{u_\ell}$ ($\ell \ge 2$) to $P_{\ell + 1}$, so $\ell \le t - 1$ in~(1) and $\ell \le h - 2$ in~(2). Bags $X_u := \bigcup_{j=1}^\ell Y_{u_j}$ form a valid tree decomposition (vertices of $Y_w$ appear precisely in the subtree rooted at $w$, and incomparable parts lie in distinct components of $G[C_z \setminus Y_z]$ at their lowest common ancestor $z$). For any independent $I \subseteq X_u$ with $J_j := I \cap Y_{u_j}$: $|J_1| \le \min\{t - 1, d - 1\}$; for $2 \le j \le \ell$, $\{v_1, \dots, v_j\} \cup J_j$ induces a $(j + |J_j|)$-tree (so $|J_j| \le t - j$ in~(1)) and $\{v_j\} \cup J_j \cong K_{1, |J_j|}$ (so $|J_j| \le d - 1$ in~(2)). Summing gives $|I| \le \binom{t}{2}$ in~(1) and $|I| \le (d - 1)(h - 2)$ in~(2).
+\setcounter{claim}{0}\stepcounter{claimblock}%
+In~(1), the star $K_{1, t}$ is a tree on $t + 1$ vertices, so $G$ is $K_{1, t}$-free; hence Proposition~\ref{prop:toughness-basic}(3) gives both toughness bounds. For the bounds on $\treealpha(G)$, we may assume that $G$ is connected, since otherwise we may join tree decompositions of its connected components by arbitrary edges without changing the bags.
+
+We construct a rooted tree $T$ recursively, associating to each node $u \in V(T)$ a connected induced subgraph $G[C_u]$, a pivot vertex $v_u \in V(G)$, and a nonempty subset $Y_u \subseteq C_u$. At the root $r$, pick an arbitrary vertex $v_r \in V(G)$ and set $C_r := V(G)$ and $Y_r := N_G[v_r]$. Given a node $u \in V(T)$ with $C_u$ and $Y_u$ already defined, for each connected component $C'$ of $G[C_u \setminus Y_u]$, choose a vertex $v' \in Y_u$ having at least one neighbor in $C'$ (which exists because $G[C_u]$ is connected), and attach a child $u'$ of $u$ with $C_{u'} := C'$, $v_{u'} := v'$, and $Y_{u'} := N_G(v') \cap C'$. Because $|C_{u'}| < |C_u|$ at each step, this terminates with a finite rooted tree $T$ whose sets $\{Y_u : u \in V(T)\}$ partition $V(G)$.
+
+For each node $u \in V(T)$, let $r = u_1, u_2, \dots, u_\ell = u$ be the unique path in $T$ from $r$ to $u$, and define the bag $X_u := \bigcup_{j=1}^\ell Y_{u_j}$.
+
+\begin{claim}\label{cl:ta-gyarfas-td}
+The pair $(T, \{X_u\}_{u \in V(T)})$ is a tree decomposition of $G$.
+\end{claim}
+
+\begin{claimproof}{cl:ta-gyarfas-td}
+Every vertex $x \in V(G)$ belongs to a unique part $Y_w$, and therefore lies in $X_u$ if and only if $u$ belongs to the subtree of $T$ rooted at $w$; hence $\{u \in V(T) : x \in X_u\}$ is a nonempty connected subtree of $T$.
+
+Now let $xy \in E(G)$ with $x \in Y_a$ and $y \in Y_b$. Suppose to the contrary that $a$ and $b$ are incomparable in the rooted tree $T$, and let $z$ be their lowest common ancestor. Then $z$ has distinct children $a', b'$ that are ancestors of $a$ and $b$ (possibly equal to $a$ or $b$), so $x \in C_{a'}$ and $y \in C_{b'}$. By construction, $C_{a'}$ and $C_{b'}$ are distinct connected components of $G[C_z \setminus Y_z]$, so no edge joins them, contradicting $xy \in E(G)$. Thus one of $a, b$ is an ancestor of the other, say $a$ is an ancestor of $b$, and then $x, y \in X_b$.
+\end{claimproof}
+
+\begin{claim}\label{cl:ta-gyarfas-depth}
+For every node $u \in V(T)$ with root-to-$u$ path $r = u_1, \dots, u_\ell = u$, the vertices $(v_{u_1}, \dots, v_{u_\ell})$ form an induced path in $G$. Moreover, if $\ell \ge 2$ and $w \in Y_{u_\ell}$, then $(v_{u_1}, \dots, v_{u_\ell}, w)$ is an induced path on $\ell + 1$ vertices; consequently, $\ell \le t - 1$ in~(1) and $\ell \le h - 2$ in~(2).
+\end{claim}
+
+\begin{claimproof}{cl:ta-gyarfas-depth}
+Because $Y_{u_1} = N_G[v_{u_1}]$, the root pivot $v_{u_1}$ has no neighbor in $C_{u_1} \setminus Y_{u_1}$. Hence when $\ell \ge 2$, the pivot $v_{u_2} \in Y_{u_1}$ (which has a neighbor in $C_{u_2} \subseteq C_{u_1} \setminus Y_{u_1}$) cannot equal $v_{u_1}$ and therefore lies in $N_G(v_{u_1})$. For every $3 \le j \le \ell$, we have $v_{u_j} \in Y_{u_{j-1}} = N_G(v_{u_{j-1}}) \cap C_{u_{j-1}}$, so $v_{u_j}$ is adjacent to $v_{u_{j-1}}$. On the other hand, for every $1 \le i \le j - 2$, we have $v_{u_j} \in C_{u_{j-1}} \subseteq C_{u_i} \setminus Y_{u_i}$, which contains no neighbor of $v_{u_i}$ and does not contain $v_{u_i}$. Hence $(v_{u_1}, \dots, v_{u_\ell})$ is an induced path in $G$.
+
+By the same reasoning, if $\ell \ge 2$ and $w \in Y_{u_\ell} = N_G(v_{u_\ell}) \cap C_{u_\ell}$, then $w$ is adjacent to $v_{u_\ell}$, while $w \in C_{u_\ell} \subseteq C_{u_i} \setminus Y_{u_i}$ for every $1 \le i \le \ell - 1$, so $w$ is non-adjacent to $v_{u_1}, \dots, v_{u_{\ell-1}}$ and distinct from them. Thus $(v_{u_1}, \dots, v_{u_\ell}, w)$ is an induced copy of $P_{\ell + 1}$. Since $Y_{u_\ell}$ is nonempty, this forces $\ell + 1 \le t$ in~(1) and $\ell + 1 \le h - 1$ in~(2) whenever $\ell \ge 2$. Both inequalities $\ell \le t - 1$ and $\ell \le h - 2$ also hold when $\ell = 1$, because $t \ge 2$ and $h \ge 3$.
+\end{claimproof}
+
+\begin{claim}\label{cl:ta-gyarfas-alpha}
+For every node $u \in V(T)$, we have $\alpha(G[X_u]) \le \binom{t}{2}$ in~(1) and $\alpha(G[X_u]) \le (d - 1)(h - 2)$ in~(2).
+\end{claim}
+
+\begin{claimproof}{cl:ta-gyarfas-alpha}
+Let $r = u_1, \dots, u_\ell = u$ be the root-to-$u$ path in $T$, and let $I \subseteq X_u$ be an independent set. Put $J_j := I \cap Y_{u_j}$ for $1 \le j \le \ell$, so that $|I| = \sum_{j=1}^\ell |J_j|$.
+
+For $j = 1$, recall $Y_{u_1} = N_G[v_{u_1}]$. If $v_{u_1} \in J_1$, then independence of $J_1$ forces $|J_1| = 1 \le \min\{t - 1, d - 1\}$. Otherwise $J_1 \subseteq N_G(v_{u_1})$, so $\{v_{u_1}\} \cup J_1$ induces the star $K_{1, |J_1|}$, which is a tree on $|J_1| + 1$ vertices; hence $|J_1| \le t - 1$ in~(1) and $|J_1| \le d - 1$ in~(2).
+
+For each $2 \le j \le \ell$, every vertex of $J_j \subseteq Y_{u_j}$ is adjacent to $v_{u_j}$ and non-adjacent to $v_{u_1}, \dots, v_{u_{j-1}}$ (and distinct from them), just as in the proof of Claim~\ref{cl:ta-gyarfas-depth}. Because $J_j$ is independent, $\{v_{u_j}\} \cup J_j$ induces $K_{1, |J_j|}$ and $\{v_{u_1}, \dots, v_{u_j}\} \cup J_j$ induces a tree on $j + |J_j|$ vertices. Therefore $|J_j| \le t - j$ in~(1) and $|J_j| \le d - 1$ in~(2).
+
+Summing over $1 \le j \le \ell$ and applying Claim~\ref{cl:ta-gyarfas-depth}, we obtain
+\[
+  |I| \;\le\; \sum_{j=1}^{\ell} (t - j) \;\le\; \sum_{j=1}^{t - 1} (t - j) \;=\; \binom{t}{2}
+\]
+in~(1), and $|I| \le \ell(d - 1) \le (d - 1)(h - 2)$ in~(2).
+\end{claimproof}
+
+Claims~\ref{cl:ta-gyarfas-td} and~\ref{cl:ta-gyarfas-alpha} complete the proof of Lemma~\ref{lem:gyarfas-tree-alpha}.
 \end{proof}
 
 \begin{proof}[Proof of Corollary~\ref{cor:induced-tree} and Corollary~\ref{cor:counterexample-bounds}(1)]
-Lemma~\ref{lem:gyarfas-tree-alpha} plus Theorem~\ref{thm:tree-alpha} gives Corollary~\ref{cor:induced-tree}. By Remark~\ref{rem:constants}, $g(b) \le g(1) b^{16}$ for all integers $b \ge 1$; if a $T$-tough non-Hamiltonian graph $G$ ($|V(G)| \ge 3$) had $b := \treealpha(G) \le (T / g(1))^{1/16}$, then $\tau(G) \ge g(b)$ would force Hamiltonicity, and Lemma~\ref{lem:gyarfas-tree-alpha}(1) gives $\binom{t}{2} \ge \treealpha(G)$.
+Combining the bounds of Lemma~\ref{lem:gyarfas-tree-alpha} on $\treealpha(G)$ and $\tau(G)$ with Theorem~\ref{thm:tree-alpha} proves both parts of Corollary~\ref{cor:induced-tree}.
+
+For Corollary~\ref{cor:counterexample-bounds}(1), let $G$ be a $T$-tough non-Hamiltonian graph on at least $3$ vertices ($T > 0$), and put $b := \treealpha(G) \in \mathbb{Z}_{\ge 1}$. By Remark~\ref{rem:constants}, we have $g(b) \le g(1)\, b^{16}$. If $b \le (T / g(1))^{1/16}$, then $\tau(G) \ge T \ge g(1)\, b^{16} \ge g(b)$, so Theorem~\ref{thm:tree-alpha}(1) would force $G$ to be Hamiltonian, a contradiction. Hence $\treealpha(G) > (T / g(1))^{1/16}$. Finally, letting $t$ be the maximum order of an induced tree in $G$ (note that $t \ge 2$ since $G$ is connected on at least $3$ vertices), Lemma~\ref{lem:gyarfas-tree-alpha}(1) yields $\binom{t}{2} \ge \treealpha(G) > (T / g(1))^{1/16}$.
 \end{proof}
 
-High toughness alone does not bound $\treealpha$: the balanced complete $(T + 1)$-partite graph $K_{m_0, \dots, m_0}$ ($T \ge 1, m_0 \ge 2$) is Hamiltonian with $\tau = T$ and $\treealpha = m_0$ (if no bag contained a full part, orienting each tree edge $uv$ toward the unique side holding $V(G) \setminus (X_u \cap X_v)$ would yield a sink bag containing $V(G)$).
+We close this section by noting that high toughness alone does not bound $\treealpha(G)$. For integers $T \ge 1$ and $m_0 \ge 2$, the balanced complete $(T + 1)$-partite graph $G := K_{m_0, \dots, m_0}$ is Hamiltonian with $\tau(G) = T$ and $\treealpha(G) = m_0$. Indeed, placing $V(G)$ in a single bag gives $\treealpha(G) \le \alpha(G) = m_0$. Conversely, suppose to the contrary that $G$ admits a tree decomposition $(T_0, \{X_u\})$ in which no bag contains an entire part of $G$. Then for every edge $uv \in E(T_0)$, the intersection $X_u \cap X_v$ misses at least one vertex from every part, so $G - (X_u \cap X_v)$ is a connected complete $(T + 1)$-partite graph. Because $X_u \cap X_v$ separates the vertices appearing on the two sides of $T_0 - uv$, all vertices of $V(G) \setminus (X_u \cap X_v)$ must lie on a single side of $T_0 - uv$. Orienting each edge $uv \in E(T_0)$ toward that unique side produces an orientation of the tree $T_0$, which necessarily has a sink $w \in V(T_0)$. Every vertex of $G$ must then lie in $X_w$, contradicting our assumption. Thus some bag contains an entire part, giving $\treealpha(G) = m_0$.

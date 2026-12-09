@@ -1,0 +1,130 @@
+\section{Explicit Constants and Parameter Verification}\label{app:constants}
+
+This appendix collects the exact closed-form toughness thresholds for Theorems~\ref{thm:Ph-free}--\ref{thm:fork-free}, records their numerical evaluations alongside previously known bounds, and verifies the twelve parameter inequalities invoked in Section~\ref{sec:tree-alpha}.
+
+\subsection{Summary of explicit toughness thresholds}
+
+We list the explicit threshold functions for each of the four hereditary graph families treated in the paper.
+
+\medskip
+\noindent\textbf{Excluded induced paths and linear forests (Theorem~\ref{thm:Ph-free}).}
+For every integer $h \ge 4$, define
+\[
+  F(h) \;:=\; (6h + 2)(h - 2)^{1726}.
+\]
+For a nonempty linear forest $L = P_{h_1} \cup \cdots \cup P_{h_k}$, Theorem~\ref{thm:Ph-free} applies this bound with $h := \max\{4,\, |V(L)| + k - 1\}$.
+
+\medskip
+\noindent\textbf{Bounded tree-independence number (Theorem~\ref{thm:tree-alpha}).}
+For every real number $\beta \ge 1$, put $b := \lceil \beta \rceil$ and set
+\[
+  w \;:=\; 240{,}000\, b(2b - 1)(2b + 2)(4b + 5).
+\]
+Then the toughness threshold of Theorem~\ref{thm:tree-alpha} is
+\begin{equation}\label{eq:g-beta-closed}
+  g(\beta) \;:=\; 165{,}888{,}000\, w^4 + 72 \;=\; O\!\left(\lceil \beta \rceil^{16}\right).
+\end{equation}
+
+\medskip
+\noindent\textbf{Excluded induced stars, modulators, clique joins, and $(K_{1, d} \cup P_1)$-free graphs (Theorem~\ref{thm:stars-main}, Corollary~\ref{cor:star-connectivity}, and Lemma~\ref{lem:clique-join-starfree}).}
+For integers $b \ge 1$ and $h \ge 0$, define
+\begin{align*}
+  A_b &\;:=\; 2(2b - 1)(4b + 5), &
+  m_b^* &\;:=\; 1152 A_b, &
+  w_b^* &\;:=\; 2b\, m_b^*, \\
+  f(b, h) &\;:=\; (18 A_b + 1)(w_b^* + 2h + 2) + \frac{h}{2} \;=\; O(b^5 + b^2 h).
+\end{align*}
+For clique joins and $(K_{1, d} \cup P_1)$-free graphs, put $B_b := (b + 1) A_b = (2b - 1)(2b + 2)(4b + 5)$ and define, for integers $b \ge 1$ and $d \ge 2$,
+\begin{equation}\label{eq:theta-params}
+\begin{aligned}
+  m_b &\;:=\; 2304 B_b, &
+  w_b &\;:=\; 2b\, m_b, \\
+  \vartheta(b) &\;:=\; (14 B_b + 1) w_b \;=\; 4608\, b B_b (14 B_b + 1) \;=\; O(b^7), &
+  \Phi(d) &\;:=\; \vartheta(d^2 - 1) \;=\; O(d^{14}).
+\end{aligned}
+\end{equation}
+
+\medskip
+\noindent\textbf{Fork-free graphs and five-vertex forests (Theorem~\ref{thm:fork-free} and Corollary~\ref{cor:all-five-vertex-forests}).}
+Using $c := \vartheta(2)$ from~\eqref{eq:theta-params} and $f := F(36) = 218 \cdot 34^{1726}$, define
+\[
+  C_{\mathrm{fork}} \;:=\; 2(c + 1)(f + 1) - 1.
+\]
+Theorem~\ref{thm:fork-free} establishes Hamiltonicity of fork-free graphs at toughness $cf$ and Hamilton-connectedness at toughness $2(c + 1)(f + 1) = C_{\mathrm{fork}} + 1$; in particular, $C_{\mathrm{fork}}$ exceeds the thresholds of all ten five-vertex forests.
+
+Table~\ref{tab:constants} evaluates these expressions in the principal special cases and compares them with the best previously known upper and lower bounds.
+
+\begin{table}[ht]
+\centering
+\caption{Explicit numerical thresholds from Theorems~\ref{thm:Ph-free}--\ref{thm:fork-free} versus known prior or lower bounds.}\label{tab:constants}
+\small
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{5.8cm}>{\raggedright\arraybackslash}p{4.8cm}@{}}
+\toprule
+Graph class & Explicit threshold in this paper & Known prior / lower bound \\
+\midrule
+Chordal ($\treealpha = 1$) & $g(1) \approx 9.24 \times 10^{35}$ & $\tau \ge 10$~\cite{KabelaKaiser2017}; HC at $5$~\cite{Huang2026}; lower bound $7/4$~\cite{BauerBroersmaVeldman2000} \\
+Claw-free ($K_{1, 3}$-free) & $f(2, 0) = 504{,}993{,}530$ & $\tau \ge 3$ via~\cite{KaiserVrana2012,Ryjacek1997} \\
+$K_{1, 4}$-free & $f(3, 0) = 3{,}596{,}803{,}562$ & $52$-conn.\ for rank-$3$ line graphs~\cite{KaiserVrana2022} \\
+$(K_{1, 3} \cup P_1)$-free & $\Phi(3) = 51{,}506{,}800{,}680{,}960$ & No prior finite bound \\
+$P_5$-free & $F(5) = 32 \cdot 3^{1726}$ & No prior finite bound (open in~\cite{ShanTanyel2026}) \\
+Fork-free ($B_{3, 2}$-free) & $c = \vartheta(2) = 7{,}066{,}994{,}688$; $cf = 1{,}540{,}604{,}841{,}984 \cdot 34^{1726}$; $C_{\mathrm{fork}} = 3{,}081{,}209{,}684{,}404 \cdot 34^{1726} + 14{,}133{,}989{,}377$ & No prior finite bound \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{remark}[Numerical magnitude and power bound for $g$]\label{rem:constants}
+The closed-form expressions above are chosen for algebraic simplicity, generality across all four families, and polynomial dependence on the structural parameters, rather than for optimized leading constants. In particular, for claw-free graphs, Kaiser and Vr\'ana~\cite{KaiserVrana2012} proved that every $5$-connected line graph with minimum degree at least $6$ is Hamiltonian; combined with Ryj\'a\v{c}ek's closure~\cite{Ryjacek1997} and the inequality $\kappa(G) \ge 2\tau(G)$ from Proposition~\ref{prop:toughness-basic}(1), this already shows that every $3$-tough claw-free graph is Hamiltonian.
+
+We also record the elementary power bound used in the proof of Corollary~\ref{cor:counterexample-bounds}(1). Since $\treealpha(G)$ is an integer, $\lceil \beta \rceil$ in~\eqref{eq:g-beta-closed} may be replaced by $\beta$ whenever $\beta$ is integral. Writing $B(x) := (2x - 1)(2x + 2)(4x + 5)$, we have
+\[
+  36x^3 - B(x) \;=\; (x - 1)(20x^2 - 8x - 10) \;\ge\; 0 \qquad \text{for all } x \ge 1,
+\]
+because $20x^2 - 8x - 10 \ge 2$ whenever $x \ge 1$. Writing $w(b) := 240{,}000\, b\, B(b)$, we have $B(b) \le 36 b^3 = B(1)\, b^3$ for every integer $b \ge 1$, so $w(b) \le w(1)\, b^4$, and consequently
+\[
+  g(b) \;=\; 165{,}888{,}000\, w(b)^4 + 72 \;\le\; \bigl(165{,}888{,}000\, w(1)^4 + 72\bigr) b^{16} \;=\; g(1)\, b^{16}
+\]
+for all integers $b \ge 1$.
+\end{remark}
+
+\subsection{Parameter hierarchy for bounded tree-independence number}\label{subsec:tree-alpha-params}
+
+Fix a real number $\beta \ge 1$ and put $b := \lceil \beta \rceil \in \mathbb{Z}_{\ge 1}$. For Section~\ref{sec:tree-alpha}, we define the acyclic parameter chain
+\begin{equation}\label{eq:param-chain}
+\begin{aligned}
+  s &\;:=\; 4b + 4, &
+  B &\;:=\; (2b - 1)\frac{s(s + 1)}{2} \;=\; (2b - 1)(2b + 2)(4b + 5), \\
+  q &\;:=\; 7, \quad M_q := 288, &
+  m &\;:=\; 120{,}000\, B, \quad w := 2bm, \quad L := 2w, \quad D := 40\, w^2, \\
+  J &\;:=\; 360\, D, &
+  K &\;:=\; 4 J D \;=\; 2{,}304{,}000\, w^4, \quad M_K := 36(K + 1), \quad g(\beta) := 2 M_K.
+\end{aligned}
+\end{equation}
+Let us recall the role of each quantity in Section~\ref{sec:tree-alpha}. Each core $P_i$ is $m$-connected with $\alpha(G[P_i]) \le b$, from which Lemma~\ref{lem:cds-reserves}(1) extracts $s = 4b + 4$ disjoint connected dominating sets whose union has size at most $B$. By Lemma~\ref{lem:core-packing}, every restricted exterior bag $B_t$ has size at most $w - 1$. Lemma~\ref{lem:hall-pools} assigns every exterior vertex a pool $Q(x)$ of size $D$, and Lemma~\ref{lem:shortcutting} shortens any path visiting an exterior pool more than $L$ times. Corollary~\ref{cor:core-clones} supplies $K$ preliminary core skeletons with core-vertex multiplicity $a := \lceil 8M_K / m \rceil$. Stage~1 of Theorem~\ref{thm:two-stage} samples $J$ of these $K$ skeletons by matroid rounding (at rate $J/K$) and then applies Theorem~\ref{thm:block-routing} with $q = 7$ and cut multiplier $M_7 = 36(7 + 1) = 288$.
+
+Because $m$ depends only on $B$ and not on $K$, core cloning with multiplicity $a = \lceil 8M_K / m \rceil$ followed by Stage~1 sampling at rate $J/K$ cancels $K$ against $M_K = 36(K + 1)$ in the block-load bound~(I11), leaving only the fixed ratio $B/m = 1/120{,}000$. From~\eqref{eq:param-chain}, we have for all $b \ge 1$ that $B \ge 36$, $m \ge 4.32 \times 10^6$, $w \ge 8.64 \times 10^6$, $D > 10^{15}$, $K > 10^{34}$, $B \le w / 240{,}000$, and $g(\beta) = 72(K + 1) = 165{,}888{,}000\, w^4 + 72$, agreeing with~\eqref{eq:g-beta-closed}. Set also $\Delta_1 := 2(w - 1)L + 2 = 4w^2 - 4w + 2$.
+
+Table~\ref{tab:inequalities} collects the twelve inequalities (I1)--(I12) used in Section~\ref{sec:tree-alpha}. Specifically, (I1) ensures reserve extraction in Lemma~\ref{lem:cds-reserves}(1) and handles the single-core case $N = 1, E = \varnothing$ via Lemma~\ref{lem:chvatal-erdos-hc}; (I2) forces the core packing of Lemma~\ref{lem:core-packing} to be nonempty; (I3) provides the toughness required for Hall pool extraction in Lemma~\ref{lem:hall-pools}; (I4) guarantees at least $2B$ neighbors in $G - \{u, v\}$ for each endpoint in Theorem~\ref{thm:tree-alpha}(2); (I5) and~(I6) verify the toughness hypotheses of Corollary~\ref{cor:core-clones}; (I7) and~(I8) give the footprint invariant and exterior load bound in Lemma~\ref{lem:shortcutting}; (I9), (I10), and~(I11) control exterior-pool hits, exterior vertex loads, and core-block loads in Stage~1 of Theorem~\ref{thm:two-stage}; and~(I12) guarantees at least two residual children per core-pool vertex in Stage~2 of Theorem~\ref{thm:two-stage}.
+
+\begin{table}[ht]
+\centering
+\caption{Exact parameter inequalities for Section~\ref{sec:tree-alpha}, valid for all $b = \lceil \beta \rceil \ge 1$.}\label{tab:inequalities}
+\small
+\begin{tabular}{@{}c>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}p{7.1cm}@{}}
+\toprule
+Label & Where used & Inequality & Verification for all $b \ge 1$ \\
+\midrule
+(I1) & Lemma~\ref{lem:cds-reserves}(1), Thm.~\ref{thm:tree-alpha}(1) & $m > B$ and $m \ge b + 1$ & $m = 120{,}000\, B > B \ge 36b > b + 1$. \\[1.5pt]
+(I2) & Lemma~\ref{lem:core-packing}(4) & $2g(\beta) > w$ & $g(\beta) = 165{,}888{,}000\, w^4 + 72 > w$. \\[1.5pt]
+(I3) & Lemma~\ref{lem:hall-pools} & $g(\beta) \ge w - 1 + Bw(D + 2)$ & $B \le \frac{w}{240{,}000} \Rightarrow w - 1 + Bw(40w^2 + 2) < w^4 < g(\beta)$. \\[1.5pt]
+(I4) & Theorem~\ref{thm:tree-alpha}(2) & $2(g(\beta) + 1) - 1 \ge 2B$ & $g(\beta) > m > B$. \\[1.5pt]
+(I5) & Corollary~\ref{cor:core-clones} & $g(\beta) \ge m$ & $g(\beta) > w = 2bm \ge m$. \\[1.5pt]
+(I6) & Corollary~\ref{cor:core-clones} & $2M_K / g(\beta) \le 1$ & Exact equality $g(\beta) = 2M_K = 72(K + 1)$. \\[1.5pt]
+(I7) & Lemma~\ref{lem:shortcutting}(2) & $L > w - 1$ & $L = 2w > w - 1$. \\[1.5pt]
+(I8) & Lemma~\ref{lem:shortcutting}(3) & $(L + 2 - w)p \le (w - 1)D \Rightarrow p < D$ & $(w + 2)p \le (w - 1)D < (w + 2)D \Rightarrow p \le D - 1$. \\[1.5pt]
+(I9) & Thm.~\ref{thm:two-stage} Stage~1 & $\frac{J}{K}D^2 + 2\Delta_1 + (w - 1)L \le \frac{D}{2} - 2$ & $\frac{D}{4} + 5(w - 1)(2w) + 4 = \frac{D}{2} - (10w - 4) \le \frac{D}{2} - 2$. \\[1.5pt]
+(I10) & Thm.~\ref{thm:two-stage} Stage~1 & $D \cdot M_7 \le J$ & $288\, D \le 360\, D = J$. \\[1.5pt]
+(I11) & Thm.~\ref{thm:two-stage} Stage~1 & $\frac{J}{K}aB + 2\Delta_1 \le \frac{J}{M_7}$ & Using $a < \frac{3(K+1)}{1250B} + 1$ and $\Delta_1 < \frac{D}{10}$, multiply by $\frac{288}{J}$: $\frac{432}{625}(1 + \frac{1}{K}) + \frac{288B}{K} + \frac{576\Delta_1}{J} < \frac{3}{4} + \frac{4}{25} < 1$. \\[1.5pt]
+(I12) & Thm.~\ref{thm:two-stage} Stage~2 & $\frac{2}{q'}D + 4 \le \frac{D}{2} - 2$ ($q' \ge 5$) & $\frac{2}{5}D + 4 \le \frac{D}{2} - 2 \iff D \ge 60$. \\
+\bottomrule
+\end{tabular}
+\end{table}
