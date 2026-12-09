@@ -13,6 +13,7 @@ A full-repository scan confirms zero escape hatches (no \texttt{sorry}, \texttt{
 \begin{quote}\small\ttfamily\noindent
 [propext, Classical.choice, Quot.sound]
 \end{quote}
+Clean-checkout GitHub Actions CI run~\href{https://github.com/davidtorcivia/bounded-tree-alpha-toughness/actions/runs/48394180464}{\texttt{48394180464}} on commit~\href{https://github.com/davidtorcivia/bounded-tree-alpha-toughness/commit/9d9cc62a89e805a48085bdf16248a976617fb50a}{\texttt{9d9cc62}} (whose Lean~4 source tree is identical to the release tree) passes the escape-hatch scan across all $20$ files, \texttt{lake build}, \texttt{\#print axioms} checks on $29$ exported theorems, \texttt{lake env leanchecker --fresh}, and \texttt{tectonic} PDF compilation.
 
 \subsection*{Core definitions and explicit external hypotheses}
 

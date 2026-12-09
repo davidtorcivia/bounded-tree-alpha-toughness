@@ -14,13 +14,13 @@ We develop a unified core-routing, rounding, cyclic binary assembly, absorption,
 
 ### Short Verification Routes
 
-Readers wishing to verify a single main theorem end to end without reading the entire 43-page manuscript have two self-contained paths of roughly 13–14 pages each (depending externally only on Hall, Farkas, and DeVos–McDonald–Pivotto):
+Readers wishing to verify a single main theorem end to end without reading the entire 44-page manuscript have two self-contained paths of roughly 13–14 pages each (depending externally only on Hall, Farkas, and DeVos–McDonald–Pivotto):
 - **Excluded stars & Kaiser–Vrána Conjecture 1.4** (Theorem 1.4(1) & Corollary 5.2): §2, §3 through §3.1, and §5 through §5.1.
 - **$P_h$-free graphs & all linear forests** (Theorem 1.1): §2, Lemma 3.1 & §3.2 (clique-core absorption), and §4.
 
 ## Lean 4 Formalization Status
 
-The main Hamiltonicity theorems across all four families—together with Hamilton-connectedness for the star/modulator, Kaiser–Vrána, $P_h$-free, linear-forest-free, fork-free, and all ten five-vertex forest theorems—are formally verified in **Lean 4 (`leanprover/lean4:v4.33.1` + Mathlib)** across **20 Lean files (54,945 lines; 4,102 declarations)**—19 library files (51,092 lines) plus standalone `SubcubicTConnectors.lean` (3,853 lines)—with **zero `sorry`, zero `admit`, zero custom `axiom`s, zero compiler/kernel escape hatches, zero warnings, and full `leanchecker --fresh` kernel replay** (see the exact scope note below for parts that remain paper-only):
+The main Hamiltonicity theorems across all four families—together with Hamilton-connectedness for the star/modulator, Kaiser–Vrána, $P_h$-free, linear-forest-free, fork-free, and all ten five-vertex forest theorems—are formally verified in **Lean 4 (`leanprover/lean4:v4.33.1` + Mathlib)** across **20 Lean files (54,945 lines; 4,102 declarations)**—19 library files (51,092 lines) plus standalone `SubcubicTConnectors.lean` (3,853 lines)—with **zero `sorry`, zero `admit`, zero custom `axiom`s, zero compiler/kernel escape hatches, zero warnings, and full `leanchecker --fresh` kernel replay** (verified in clean-checkout GitHub Actions CI run [`48394180464`](https://github.com/davidtorcivia/bounded-tree-alpha-toughness/actions/runs/48394180464) on commit [`9d9cc62`](https://github.com/davidtorcivia/bounded-tree-alpha-toughness/commit/9d9cc62a89e805a48085bdf16248a976617fb50a); see the exact scope note below for parts that remain paper-only):
 
 | Theorem | Module | Explicit External Hypotheses | Axioms |
 |---|---|---|---|
@@ -42,7 +42,7 @@ The main Hamiltonicity theorems across all four families—together with Hamilto
 
 ## Repository Layout
 
-- `paper/main.tex` & `paper/main.pdf` — Self-contained 43-page unified monograph and compiled PDF (`sec_routing`, `sec_absorption`, `sec_paths`, `sec_stars_joins`, `sec_fork_free`, `sec_tree_alpha`, `sec_formalization`, `app_external`, `app_limits`, `references.bib`).
+- `paper/main.tex` & `paper/main.pdf` — Self-contained 44-page unified monograph and compiled PDF (`sec_routing`, `sec_absorption`, `sec_paths`, `sec_stars_joins`, `sec_fork_free`, `sec_tree_alpha`, `sec_formalization`, `app_external`, `app_limits`, `references.bib`).
 - `BoundedTreeAlphaToughness/` — Complete Lean 4 formalization (19 library files + standalone `SubcubicTConnectors.lean`).
 - `.github/workflows/ci.yml` — Clean-checkout CI verifying escape-hatch freedom across all 20 files, `lake build`, `#print axioms` on 29 top-level theorems, `lake env leanchecker --fresh`, and `tectonic` PDF compilation.
 - `.zenodo.json`, `CITATION.cff`, `LICENSE` — Zenodo archival release metadata, citation file, and licensing (CC BY 4.0 for manuscript and documentation; MIT for Lean 4 formalization code).
