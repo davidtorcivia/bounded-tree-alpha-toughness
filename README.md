@@ -1,6 +1,10 @@
 # Hamiltonian Cycles in Tough Graphs of Bounded Tree-Independence Number
 
-**Author:** David Torcivia
+**Author:** David Torcivia *(with full AI assistance from Gemini, Codex, and Claude)*
+
+## Acknowledgments
+
+This proof, paper, and Lean 4 formalization were developed by David Torcivia with extensive AI assistance from Gemini, Codex, and Claude across proof discovery, simplification, referee auditing, writing, and formal verification.
 
 ## Main Result
 
