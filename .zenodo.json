@@ -1,0 +1,29 @@
+{
+  "title": "Core Routing, Absorption, and Hamilton Cycles in Tough Graphs",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "publication_date": "2026-12-09",
+  "creators": [
+    {
+      "name": "Torcivia, David"
+    }
+  ],
+  "description": "<p>We develop a unified core-routing, rounding, cyclic binary assembly, absorption, and modular path-cover compression framework showing that Chvátal's toughness conjecture—with Hamilton-connectedness and +r/2 r-deletion extensions—holds within four hereditary graph families, covering all ten five-vertex forbidden induced forests: (1) P_h-free graphs (h ≥ 4) and all linear-forest-free graphs at explicit threshold F(h) = (6h + 2)(h - 2)^1726; (2) graphs of bounded tree-independence number tree-alpha(G) ≤ beta at explicit polynomial threshold g(beta) = O(ceil(beta)^16), yielding polynomial connectivity bounds for bounded induced-tree order and (P_h, K_{1,d})-free graphs; (3) K_{1,b+1}-free graphs with an h-vertex modulator at toughness O(b^5 + b^2 h) (proving Kaiser–Vrána Conjecture 1.4 for line graphs of rank-r hypergraphs and forcing Omega(T^{2/5}) disjoint induced Omega(T^{1/5})-stars in T-tough non-Hamiltonian graphs) together with (K_{1,d} U P_1)-free graphs; and (4) fork-free graphs via prime fork-free structure theorems and modular path-cover compression, completing all ten five-vertex forests. We also prove exact complete multipartite and sharp dense-core absorption criteria.</p><p>Includes the 43-page compiled monograph (paper/main.pdf), complete LaTeX sources, independent referee audit reports, and a 20-file, 54,945-line Lean 4 (v4.33.1 + Mathlib) formalization verified with leanchecker --fresh and standard axioms [propext, Classical.choice, Quot.sound], taking DeVos–McDonald–Pivotto (TConnectorPacker) and the Lozin–Milanič / Dyer–Jerrum–Müller–Vušković prime fork-free theorem (DJMVPrimeForkFree) strictly as explicit Prop hypotheses.</p>",
+  "access_right": "open",
+  "license": "cc-by-4.0",
+  "language": "eng",
+  "keywords": [
+    "Chvatal toughness conjecture",
+    "Hamilton cycles",
+    "Hamilton-connectedness",
+    "tree-independence number",
+    "forbidden induced subgraphs",
+    "P_h-free graphs",
+    "fork-free graphs",
+    "star-free graphs",
+    "hypergraph line graphs",
+    "Lean 4",
+    "formal verification"
+  ],
+  "notes": "This research, manuscript, and Lean 4 formalization were developed by David Torcivia with full AI assistance from Gemini, Codex, and Claude. The manuscript and documentation (paper/, audit/, README.md) are licensed under CC BY 4.0; the Lean 4 formalization source code (BoundedTreeAlphaToughness/, BoundedTreeAlphaToughness.lean, lakefile.toml) is licensed under MIT."
+}

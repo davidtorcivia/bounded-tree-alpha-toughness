@@ -1,0 +1,41 @@
+cff-version: 1.2.0
+title: "Core Routing, Absorption, and Hamilton Cycles in Tough Graphs"
+message: "If you use this monograph or Lean 4 formalization, please cite it using the metadata below."
+type: software
+authors:
+  - family-names: Torcivia
+    given-names: David
+date-released: 2026-12-09
+version: "1.0.0"
+repository-code: "https://github.com/davidtorcivia/bounded-tree-alpha-toughness"
+license:
+  - CC-BY-4.0
+  - MIT
+keywords:
+  - "Chvatal's toughness conjecture"
+  - "Hamilton cycles"
+  - "Hamilton-connectedness"
+  - "tree-independence number"
+  - "forbidden induced subgraphs"
+  - "P_h-free graphs"
+  - "fork-free graphs"
+  - "star-free graphs"
+  - "Lean 4"
+  - "formal verification"
+abstract: >-
+  A unified core-routing, rounding, cyclic binary assembly, absorption, and
+  modular path-cover compression framework establishing Chvatal's toughness
+  conjecture—with Hamilton-connectedness and r-deletion extensions—across
+  P_h-free and linear-forest-free graphs, bounded tree-independence number
+  graphs, excluded induced stars (with modulators or an isolated vertex),
+  and fork-free graphs, resolving all ten five-vertex forbidden induced
+  forests, accompanied by a 20-file, 54,945-line Lean 4 formalization.
+preferred-citation:
+  type: article
+  title: "Core Routing, Absorption, and Hamilton Cycles in Tough Graphs"
+  authors:
+    - family-names: Torcivia
+      given-names: David
+  year: 2026
+  month: 12
+  url: "https://github.com/davidtorcivia/bounded-tree-alpha-toughness"
