@@ -110,9 +110,7 @@ There is an explicit polynomial threshold $g(\beta) = O(\lceil \beta \rceil^{16}
 Moreover, for every integer $r \ge 0$ and $|V(G)| \ge r + 3$, toughness $g(\beta) + r/2$ and $g(\beta) + r/2 + 1$ suffice for $r$-Hamiltonicity and $r$-Hamilton-connectedness, respectively.
 \end{theorem}
 
-\begin{remark*}[No bounded-treewidth corollary]
-Every non-complete graph of treewidth at most $k$ is $k$-degenerate, so $\tau(G) \le k/2 < g(k + 1)$. Bounded treewidth therefore yields no nontrivial corollary of Theorem~\ref{thm:tree-alpha}; it enters only internally in Section~\ref{sec:tree-alpha} on the exterior $G[E]$ remaining after packing bag-contained cores.
-\end{remark*}
+Because every non-complete graph of treewidth at most $k$ is $k$-degenerate and therefore satisfies $\tau(G) \le k/2 < g(k + 1)$, Theorem~\ref{thm:tree-alpha} yields no nontrivial bounded-treewidth corollary; bounded treewidth enters only internally on the residual exterior in Section~\ref{sec:tree-alpha}.
 
 Combining Theorem~\ref{thm:tree-alpha} with a self-contained Gy\'arf\'as pivot-peeling proof (Lemma~\ref{lem:gyarfas-tree-alpha}) of the bounds $\treealpha(G) \le (d - 1)(h - 2)$ for $(P_h, K_{1, d})$-free graphs~\cite[Theorem~1.5]{DallardEtAl2024IV} and $\treealpha(G) \le \binom{t}{2}$ for graphs of maximum induced-tree order at most $t$ yields polynomial connectivity thresholds extending the theorem of Chv\'atal and Erd\H{o}s~\cite{ChvatalErdos1972}.
 
@@ -157,26 +155,29 @@ There is an explicit constant $C_{\mathrm{fork}}$, given in Appendix~\ref{app:co
 For every five-vertex forest $F$ and every integer $r \ge 0$, every $(C_{\mathrm{fork}} + r/2)$-tough $F$-free graph on at least $r + 3$ vertices is $r$-Hamiltonian, and every $(C_{\mathrm{fork}} + r/2 + 1)$-tough such graph is $r$-Hamilton-connected.
 \end{corollary}
 
-Table~\ref{tab:five-vertex-forests} lists all ten five-vertex forests: $P_5$, $K_{1, 4}$, $K_{1, 3} \cup P_1$, and $B_{3, 2}$ had no prior finite toughness bound, while the six previously solved small linear-forest cases are also covered by Theorem~\ref{thm:Ph-free}.
+Table~\ref{tab:five-vertex-forests} summarizes our explicit thresholds alongside the best prior bounds for chordal graphs, claw-free graphs, and all ten five-vertex forests; in particular, $P_5$, $K_{1, 4}$, $K_{1, 3} \cup P_1$, and $B_{3, 2}$ had no prior finite toughness bound.
 
 \begin{table}[ht]
 \centering
-\caption{The ten five-vertex induced forests: best prior toughness bounds versus the thresholds of this paper ($c = \vartheta(2)$ and $f = F(36)$ as in Theorem~\ref{thm:fork-free}; ``Covered'' indicates a non-competitive bound from Theorem~\ref{thm:Ph-free}).}\label{tab:five-vertex-forests}
+\caption{Thresholds of this paper versus best prior bounds for chordal graphs, claw-free graphs, and all ten five-vertex induced forests (closed-form expressions and full numerical values are collected in Appendix~\ref{app:constants}; ``Covered'' indicates a non-competitive bound from a broader theorem).}\label{tab:five-vertex-forests}
 \small
 \begin{tabular}{@{}l>{\raggedright\arraybackslash}p{5.5cm}ll@{}}
 \toprule
-Forest $H$ & Best prior toughness & Threshold here & Status / source \\
+Graph class & Best prior toughness / connectivity & Threshold here & Status / source \\
 \midrule
-$P_5$ & No prior finite bound (open in~\cite{ShanTanyel2026}) & $F(5) = 32 \cdot 3^{1726}$ & \textbf{New} (Thm.~\ref{thm:Ph-free}) \\
-$P_4 \cup P_1$ & $7$~\cite{LuWuZhou2026} ($23$ in~\cite{Shan2026P4P1}) & $F(6) = 38 \cdot 4^{1726}$ & Covered (Thm.~\ref{thm:Ph-free}) \\
-$P_3 \cup P_2$ & $15$~\cite{Shan2021} & $F(6) = 38 \cdot 4^{1726}$ & Covered (Thm.~\ref{thm:Ph-free}) \\
-$P_3 \cup 2P_1$ & $7$~\cite{GaoShan2022} & $F(7) = 44 \cdot 5^{1726}$ & Covered (Thm.~\ref{thm:Ph-free}) \\
-$2P_2 \cup P_1$ & $11$~\cite{ShanTanyel2026} & $F(7) = 44 \cdot 5^{1726}$ & Covered (Thm.~\ref{thm:Ph-free}) \\
-$P_2 \cup 3P_1$ & $> 4/3$~\cite{OtaSanka2024} (sharp; Petersen graph; cf.~\cite{XuLiZhou2024,Sanka2026}) & $F(8) = 50 \cdot 6^{1726}$ & Covered (Thm.~\ref{thm:Ph-free}) \\
-$5P_1$ & $> 4/3$~\cite{BigalkeJung1979} (sharp; Petersen graph; $2$ via~\cite{ChvatalErdos1972}) & $F(9) = 56 \cdot 7^{1726}$ & Covered (Thm.~\ref{thm:Ph-free}) \\
-$K_{1, 4}$ & No prior finite bound & $f(3, 0)$ & \textbf{New} (Thm.~\ref{thm:stars-main}(1)) \\
-$K_{1, 3} \cup P_1$ & No prior finite bound & $\Phi(3)$ & \textbf{New} (Thm.~\ref{thm:stars-main}(2)) \\
-Fork $B_{3, 2}$ & No prior finite bound & $cf$ (HC: $C_{\mathrm{fork}} + 1$) & \textbf{New} (Thm.~\ref{thm:fork-free}) \\
+Chordal ($\treealpha = 1$) & $\tau \ge 10$~\cite{KabelaKaiser2017}; HC at $5$~\cite{Huang2026}; lower bound $7/4$~\cite{BauerBroersmaVeldman2000} & $g(1) \approx 9.24 \times 10^{35}$ & Covered (Thm.~\ref{thm:tree-alpha}) \\
+Claw-free ($K_{1, 3}$-free) & $\tau \ge 3$ via~\cite{KaiserVrana2012,Ryjacek1997} & $f(2, 0) \approx 5.05 \times 10^8$ & Covered (Thm.~\ref{thm:stars-main}(1)) \\
+\midrule
+$P_5$-free & No prior finite bound (open in~\cite{ShanTanyel2026}) & $F(5) = 32 \cdot 3^{1726}$ & \textbf{New} (Thm.~\ref{thm:Ph-free}) \\
+$(P_4 \cup P_1)$-free & $7$~\cite{LuWuZhou2026} ($23$ in~\cite{Shan2026P4P1}) & $F(6) = 38 \cdot 4^{1726}$ & Covered (Thm.~\ref{thm:Ph-free}) \\
+$(P_3 \cup P_2)$-free & $15$~\cite{Shan2021} & $F(6) = 38 \cdot 4^{1726}$ & Covered (Thm.~\ref{thm:Ph-free}) \\
+$(P_3 \cup 2P_1)$-free & $7$~\cite{GaoShan2022} & $F(7) = 44 \cdot 5^{1726}$ & Covered (Thm.~\ref{thm:Ph-free}) \\
+$(2P_2 \cup P_1)$-free & $11$~\cite{ShanTanyel2026} & $F(7) = 44 \cdot 5^{1726}$ & Covered (Thm.~\ref{thm:Ph-free}) \\
+$(P_2 \cup 3P_1)$-free & $> 4/3$~\cite{OtaSanka2024} (sharp; Petersen graph; cf.~\cite{XuLiZhou2024,Sanka2026}) & $F(8) = 50 \cdot 6^{1726}$ & Covered (Thm.~\ref{thm:Ph-free}) \\
+$5P_1$-free & $> 4/3$~\cite{BigalkeJung1979} (sharp; Petersen graph; $2$ via~\cite{ChvatalErdos1972}) & $F(9) = 56 \cdot 7^{1726}$ & Covered (Thm.~\ref{thm:Ph-free}) \\
+$K_{1, 4}$-free & $52$-conn.\ for rank-$3$ line graphs~\cite{KaiserVrana2022}; no general bound & $f(3, 0) \approx 3.60 \times 10^9$ & \textbf{New} (Thm.~\ref{thm:stars-main}(1)) \\
+$(K_{1, 3} \cup P_1)$-free & No prior finite bound & $\Phi(3) \approx 5.15 \times 10^{13}$ & \textbf{New} (Thm.~\ref{thm:stars-main}(2)) \\
+Fork-free ($B_{3, 2}$-free) & No prior finite bound & $cf$ (HC: $C_{\mathrm{fork}} + 1$) & \textbf{New} (Thm.~\ref{thm:fork-free}) \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -192,13 +193,13 @@ Let $P_1, \dots, P_N$ ($N \ge 1$) be pairwise disjoint cores in a graph $G$ of o
     2|A_{i, j}| - e_{i, j} \;\le\; n_i - p_i \qquad \text{for all } i \text{ and } j.
   \end{equation}
   When $N = 1$, condition~\eqref{eq:multipartite-criterion} is both necessary and sufficient. Moreover,~\eqref{eq:multipartite-criterion} holds for every valid $\mathcal{W}$ whenever each $G[P_i]$ is a $2$-tough complete multipartite graph, for instance a clique of order at least $3$, with no reserve vertices and no bound on the independence number; this $2$-toughness threshold is sharp.
-  \item \emph{(Dense cores)} Every core satisfies $\delta(G[P_i]) \ge \lceil (n_i + p_i) / 2 \rceil$, which holds automatically whenever $\delta(G[P_i]) \ge \lceil 3n_i / 4 \rceil$. This minimum-degree threshold is sharp to within $1$ even in arbitrarily tough $P_4$-free graphs.
+  \item \emph{(Dense cores, Appendix~\ref{app:additional})} Every core satisfies $\delta(G[P_i]) \ge \lceil (n_i + p_i) / 2 \rceil$, which holds automatically whenever $\delta(G[P_i]) \ge \lceil 3n_i / 4 \rceil$. This minimum-degree threshold is sharp to within $1$ even in arbitrarily tough $P_4$-free graphs.
 \end{enumerate}
 \end{theorem}
 
-In Section~\ref{subsec:multipartite-absorption}, combining Corollary~\ref{cor:uniform-multipartite} with cyclic binary covers also yields a linear single-core theorem (Theorem~\ref{thm:linear-single-core}): when a single $2$-tough complete multipartite core of order at least $3$ leaves a $q$-colorable exterior, toughness $\max\{2, 2q - 1\} + r$ extends any matching of $r$ vertex pairs, not necessarily edges of $G$, to a Hamilton cycle.
+In Appendix~\ref{app:additional}, combining Corollary~\ref{cor:uniform-multipartite} with cyclic binary covers also yields a linear single-core theorem (Theorem~\ref{thm:linear-single-core}): when a single $2$-tough complete multipartite core of order at least $3$ leaves a $q$-colorable exterior, toughness $\max\{2, 2q - 1\} + r$ extends any matching of $r$ vertex pairs, not necessarily edges of $G$, to a Hamilton cycle.
 
-The explicit closed-form formulas for $g(\beta)$, $f(b, h)$, $\vartheta(b)$, $\Phi(d)$, and $C_{\mathrm{fork}}$, together with parameter verifications and numerical comparisons against known bounds, are collected in Appendix~\ref{app:constants}.
+The explicit closed-form formulas for $g(\beta)$, $f(b, h)$, $\vartheta(b)$, $\Phi(d)$, and $C_{\mathrm{fork}}$, together with the parameter verification for Section~\ref{sec:tree-alpha}, are collected in Appendix~\ref{app:constants}.
 
 \subsection{External inputs, reading guide, and organization}
 
@@ -220,10 +221,7 @@ A reader wishing to verify a single main theorem end to end without reading the 
 \end{itemize}
 
 \medskip\noindent\textbf{Organization.}
-Section~\ref{sec:overview} gives an informal overview of the proof strategy and explains how each of the four graph families fits into it. Section~\ref{sec:routing} establishes the preliminaries and the shared core-routing, rounding, and cyclic binary assembly results (Theorems~\ref{thm:fractional-packing}, \ref{thm:block-routing}, and~\ref{thm:binary-assembly}; Corollary~\ref{cor:core-clones}; Lemmas~\ref{lem:matroid-rounding} and~\ref{lem:k-forest-matroid}). Section~\ref{sec:absorption} proves sequential core absorption and the three local absorption interfaces, establishing Theorems~\ref{thm:absorption-main} and~\ref{thm:linear-single-core}. Section~\ref{sec:paths} proves the mixed-pool criterion (Theorem~\ref{thm:mixed-pools}) and Theorem~\ref{thm:Ph-free}. Section~\ref{sec:stars-joins} proves Theorem~\ref{thm:stars-main}, Corollary~\ref{cor:star-connectivity}, and Corollary~\ref{cor:counterexample-bounds}(2). Section~\ref{sec:fork-free} proves Theorem~\ref{thm:fork-free}, Corollary~\ref{cor:all-five-vertex-forests}, and the conditional larger-broom transfer (Proposition~\ref{prop:conditional-broom}). Section~\ref{sec:tree-alpha} proves Theorem~\ref{thm:tree-alpha}, Corollary~\ref{cor:induced-tree}, and Corollary~\ref{cor:counterexample-bounds}(1). Section~\ref{sec:formalization} summarizes the Lean~4 formalization and acknowledgments. Appendix~\ref{app:external} reproduces the external structural inputs verbatim, Appendix~\ref{app:constants} collects the explicit threshold formulas, parameter verifications, and numerical comparisons, and Appendix~\ref{app:limits} records routing-limit constructions and open problems.
-
-\medskip\noindent\textbf{Conventions and notation.}
-All graphs considered in this paper are finite and simple, except for specified auxiliary multigraphs and digraphs. For a graph $G$, we denote by $V(G)$ and $E(G)$ its vertex set and edge set, and we write $N_G(v)$ for the open neighborhood of $v \in V(G)$, $N_G[v] = N_G(v) \cup \{v\}$ for its closed neighborhood, and $d_G(v) = |N_G(v)|$ for its degree. We denote by $\delta(G)$, $\Delta(G)$, $\alpha(G)$, $\omega(G)$, $\chi(G)$, $\kappa(G)$, and $c(G)$ the minimum degree, maximum degree, independence number, clique number, chromatic number, vertex-connectivity, and number of components of $G$, respectively. For $S \subseteq V(G)$, $G[S]$ is the subgraph induced by $S$, $G - S = G[V(G) \setminus S]$, $G - v = G - \{v\}$, and $N_G(S) = (\bigcup_{u \in S} N_G(u)) \setminus S$. Two disjoint subsets $A, B \subseteq V(G)$ are \emph{complete} (respectively, \emph{anticomplete}) if every (respectively, no) pair between $A$ and $B$ is an edge; $A \vee B$ denotes the complete join of graphs $A$ and $B$. For a positive integer $N$, we write $[N] = \{1, \dots, N\}$.
+Section~\ref{sec:overview} gives an informal overview of the proof strategy and explains how each of the four graph families fits into it. Section~\ref{sec:routing} collects our graph-theoretic conventions and global notation (Section~\ref{subsec:prelims} and Table~\ref{tab:notation}) and proves the shared core-routing, rounding, and cyclic binary assembly results (Theorems~\ref{thm:fractional-packing}, \ref{thm:block-routing}, and~\ref{thm:binary-assembly}; Corollary~\ref{cor:core-clones}; Lemmas~\ref{lem:matroid-rounding} and~\ref{lem:k-forest-matroid}). Section~\ref{sec:absorption} proves sequential core absorption, bounded-independence CDS absorption, and exact complete multipartite absorption (Theorem~\ref{thm:absorption-main}(1)). Section~\ref{sec:paths} proves the mixed-pool criterion (Theorem~\ref{thm:mixed-pools}) and Theorem~\ref{thm:Ph-free}. Section~\ref{sec:stars-joins} proves Theorem~\ref{thm:stars-main}, Corollary~\ref{cor:star-connectivity}, and Corollary~\ref{cor:counterexample-bounds}(2). Section~\ref{sec:fork-free} proves Theorem~\ref{thm:fork-free}, Corollary~\ref{cor:all-five-vertex-forests}, and the conditional larger-broom transfer (Proposition~\ref{prop:conditional-broom}). Section~\ref{sec:tree-alpha} proves Theorem~\ref{thm:tree-alpha}, Corollary~\ref{cor:induced-tree}, and Corollary~\ref{cor:counterexample-bounds}(1). Section~\ref{sec:formalization} summarizes the Lean~4 formalization and acknowledgments. Appendix~\ref{app:external} reproduces the external structural inputs verbatim, Appendix~\ref{app:constants} collects the explicit threshold formulas and parameter verifications, Appendix~\ref{app:additional} contains the supplementary absorption results (Theorem~\ref{thm:absorption-main}(2) and Theorem~\ref{thm:linear-single-core}) and structural remarks outside the main proofs, and Appendix~\ref{app:limits} summarizes routing-limit witnesses and open problems.
 
 \input{sec_overview}
 \input{sec_routing}
@@ -237,6 +235,7 @@ All graphs considered in this paper are finite and simple, except for specified 
 \appendix
 \input{app_external}
 \input{app_constants}
+\input{app_additional}
 \input{app_limits}
 
 \bibliographystyle{plain}

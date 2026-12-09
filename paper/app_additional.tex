@@ -1,0 +1,146 @@
+\clearpage
+\section{Additional Absorption Results and Structural Remarks}\label{app:additional}
+
+This appendix collects supplementary results that are not invoked in the proofs of Theorems~\ref{thm:Ph-free}, \ref{thm:tree-alpha}, \ref{thm:stars-main}, and~\ref{thm:fork-free}: a linear single-core matching-extension theorem (Section~\ref{subsec:linear-single-core}), Dirac--Ore density core absorption and its sharpness (Section~\ref{subsec:density-absorption}), and two structural remarks on the star and multi-isolate reductions (Section~\ref{subsec:star-remarks}).
+
+\subsection{Linear single-core absorption and matching extension}\label{subsec:linear-single-core}
+
+For a single $2$-tough complete multipartite core, combining Corollary~\ref{cor:uniform-multipartite} with Lemma~\ref{lem:cyclic-binary-covers} gives a linear toughness threshold in $\chi(G[E])$ that extends arbitrary prescribed matchings.
+
+\begin{lemma}[Chromatic exterior pools avoiding a forbidden set]\label{lem:linear-single-core-pools}
+Let $q \ge 1$ and $r \ge 0$ be integers, put $T_q := \max\{2, 2q - 1\}$ and $t := T_q + r$, let $G$ be a non-complete $t$-tough graph, let $E \subseteq V(G)$ satisfy $\chi(G[E]) \le q$, and let $R \subseteq V(G)$ satisfy $|R| \le 2r$. Then there exist pairwise disjoint $2$-element sets $Q(x) \subseteq N_G(x) \setminus R$ ($x \in E$).
+\end{lemma}
+
+\begin{proof}
+Write $\Gamma_G(X) := \bigcup_{x \in X} N_G(x)$ for $X \subseteq V(G)$. Form the auxiliary bipartite graph joining two copies of each $x \in E$ to all vertices of $N_G(x) \setminus R$. By Hall's marriage theorem~\cite{Hall1935}, the desired pairwise disjoint $2$-element sets $Q(x) \subseteq N_G(x) \setminus R$ exist if and only if $|\Gamma_G(X) \setminus R| \ge 2|X|$ for every nonempty $X \subseteq E$. Since $|R| \le 2r$, it suffices to show that $|\Gamma_G(X)| \ge 2|X| + 2r$ for every nonempty $X \subseteq E$.
+
+Fix a nonempty subset $X \subseteq E$. Let $Z$ be the set of isolated vertices of $G[X]$, set $z := |Z|$, and let $I \subseteq X$ be a maximum independent set of $G[X]$, with $a := |I| \ge 1$. Clearly $Z \subseteq I$. Because $\chi(G[X \setminus Z]) \le \chi(G[E]) \le q$, there is an independent set $I' \subseteq X \setminus Z$ with $q|I'| \ge |X| - z$. Since every vertex of $Z$ is isolated in $G[X]$, the union $Z \cup I'$ is independent in $G[X]$, so $a \ge z + |I'|$ and hence
+\[
+  qa \;\ge\; |X| + (q - 1)z.
+\]
+
+We consider two cases according to the value of $a$. If $a = 1$, then $G[X]$ is a clique of order $|X| = \chi(G[X]) \le q$. Picking any vertex $x \in X$, Proposition~\ref{prop:toughness-basic}(1) (as $G$ is non-complete) gives
+\[
+  |\Gamma_G(X)| \;\ge\; d_G(x) \;\ge\; 2t \;=\; 2T_q + 2r \;\ge\; 2q + 2r \;\ge\; 2|X| + 2r,
+\]
+using $2T_q = 2\max\{2, 2q - 1\} \ge 2q$ for all $q \ge 1$.
+
+Assume now that $a \ge 2$. Deleting $\Gamma_G(I)$ leaves the $a$ vertices of $I$ as isolated components in $G - \Gamma_G(I)$, so $c(G - \Gamma_G(I)) \ge a \ge 2$, and the $t$-toughness of $G$ yields $|\Gamma_G(I)| \ge ta$. If $q = 1$, then $G[X]$ is edgeless, so $X = I$ and $t = 2 + r$, giving $|\Gamma_G(X)| \ge (2 + r)|X| \ge 2|X| + 2r$. If $q \ge 2$, then $T_q = 2q - 1$ and $t + 1 = 2q + r$. Every vertex of $I \setminus Z$ has a neighbor in $X$ and therefore lies in $\Gamma_G(X)$, whereas $I \cap \Gamma_G(I) = \varnothing$ because $I$ is independent. Thus $\Gamma_G(I)$ and $I \setminus Z$ are disjoint subsets of $\Gamma_G(X)$, so
+\begin{align*}
+  |\Gamma_G(X)| \;\ge\; |\Gamma_G(I)| + |I \setminus Z|
+  &\;\ge\; ta + (a - z) \;=\; (t + 1)a - z \\
+  &\;=\; 2(qa) + ra - z \;\ge\; 2|X| + (2q - 3)z + ra \;\ge\; 2|X| + 2r,
+\end{align*}
+using $2q - 3 \ge 1$ and $ra \ge 2r$. This verifies Hall's condition and completes the proof.
+\end{proof}
+
+\begin{theorem}[Linear single-core absorption and matching extension]\label{thm:linear-single-core}
+Let $q \ge 1$ and put $T_q := \max\{2, 2q - 1\}$. Suppose $V(G) = C \sqcup E$, where $G[C]$ contains a spanning complete multipartite graph $P$ of order $|C| \ge 3$ with every part of size at most $|C|/3$ (in particular, a $2$-tough complete multipartite graph or clique of order at least $3$), and $\chi(G[E]) \le q$. Then:
+\begin{enumerate}
+  \item if $\tau(G) \ge T_q$, then $G$ is Hamiltonian;
+  \item if $\tau(G) \ge T_q + 1$, then $G$ is Hamilton-connected;
+  \item for every $r \ge 0$, if $\tau(G) \ge T_q + r$, then for every matching $M$ of $r$ pairwise disjoint vertex pairs in $V(G)$ (not necessarily edges of $G$), $G + M$ contains a Hamilton cycle passing through every edge of $M$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Observe first that parts~(1) and~(2) follow from part~(3): setting $r = 0$ with $M = \varnothing$ gives~(1), while setting $r = 1$ with $M = \{uv\}$ for any distinct $u, v \in V(G)$ produces a Hamilton cycle of $G + uv$ containing $uv$, whose deletion leaves a Hamilton $u$-$v$ path in $G$, giving~(2). It therefore suffices to prove~(3).
+
+Suppose first that $G$ is complete. Since $|V(G)| \ge |C| \ge 3$, group $V(G)$ into $q_0 := |V(G)| - r$ units consisting of the $r$ matched pairs in $M$ and the $|V(G)| - 2r$ remaining singletons. Because $2r \le |V(G)|$ and $|V(G)| \ge 3$, we have $q_0 \ge \lceil |V(G)| / 2 \rceil \ge 2$, and if $q_0 = 2$ then $r = |V(G)| - 2 \ge 1$, so at least one unit is an edge of $M$. Linking these $q_0$ units cyclically using edges of the complete graph $G$ yields a simple Hamilton cycle of $G + M$ passing through every edge of $M$.
+
+Assume now that $G$ is non-complete, and set $R := V(M)$, so $|R| = 2r$. By Lemma~\ref{lem:linear-single-core-pools}, there exist pairwise disjoint $2$-element sets $Q(x) \subseteq N_G(x) \setminus R$ for all $x \in E$. Form a loopless digraph $\mathcal{D}$ on $E \sqcup C$ by directing arcs from each $x \in E$ to the two vertices of $Q(x)$. Every $x \in E$ has out-degree $2$, every $c \in C$ has out-degree $0$, every vertex has in-degree at most $1$ (since the sets $Q(x)$ are pairwise disjoint), and every vertex of $R$ has in-degree $0$ (since $Q(x) \cap R = \varnothing$).
+
+By Lemma~\ref{lem:cyclic-binary-covers}(2), the vertices of $R$ lie in pairwise vertex-disjoint rooted binary tree components $T_v$ ($v \in R$) of $\mathcal{D}$. Give each $T_v$ an open cover $(\mathcal{C}_v, A_v)$ where $A_v$ runs from $v$ to a core leaf $a_v \in C$ (taking $A_v = (v)$ when $v \in R \cap C$), and give every remaining weak component of $\mathcal{D}$ a closed cover via Lemma~\ref{lem:cyclic-binary-covers}(1), denoting the union of these closed covers by $\mathcal{C}_{\mathrm{rem}}$. For each pair $e = uv \in M$, join $A_u$ and $A_v$ across $uv$ to form the simple path $P_e := a_u A_u^{\mathrm{rev}} u - v A_v a_v$ in $G + M$. Because $T_u$ and $T_v$ are disjoint, $P_e$ has length at least $1$, distinct endpoints $a_u, a_v \in C$, and all internal vertices in $E$. Setting
+\[
+  \mathcal{W} \;:=\; \{P_e : e \in M\} \cup \mathcal{C}_{\mathrm{rem}} \cup \bigcup_{v \in R} \mathcal{C}_v
+\]
+gives a (possibly empty) prescribed path family on $C$ in $G + M$ containing every edge of $M$ and covering $E$ as internal vertices. Applying Corollary~\ref{cor:uniform-multipartite} to the spanning complete multipartite subgraph $P \subseteq G[C]$ and $\mathcal{W}$ yields a Hamilton cycle of $P \cup \bigcup_{W \in \mathcal{W}} W \subseteq G + M$ passing through every edge of $M$.
+\end{proof}
+
+\subsection{Dirac--Ore density core absorption and domination obstructions}\label{subsec:density-absorption}
+
+This subsection proves Theorem~\ref{thm:absorption-main}(2), replacing complete multipartite structure by a Dirac--Ore minimum-degree bound inside each core, and verifies its sharpness by one unit.
+
+\begin{lemma}[Closure preserving a prescribed matching]\label{lem:matching-closure}
+Let $H$ be a simple graph on $n \ge 3$ vertices, let $M \subseteq E(H)$ be a (possibly empty) matching of size $p$, and let $xy \notin E(H)$. If $d_H(x) + d_H(y) \ge n + p$, then $H + xy$ has a Hamilton cycle containing $M$ if and only if $H$ does.
+\end{lemma}
+
+\begin{proof}
+The backward implication is trivial since $H \subseteq H + xy$. For the forward implication, suppose $H + xy$ contains a Hamilton cycle $C^*$ passing through every edge of $M$. If $xy \notin E(C^*)$, then $C^*$ already lies in $H$. Assume therefore that $xy \in E(C^*)$, and note that $xy \notin M$ because $M \subseteq E(H)$ and $xy \notin E(H)$.
+
+Deleting $xy$ from $C^*$ yields a Hamilton path $(v_1, v_2, \dots, v_n)$ in $H$ with $v_1 = x$ and $v_n = y$ containing every edge of $M$. Define the index sets
+\[
+  A \;:=\; \{i \in [n - 1] : x v_{i+1} \in E(H)\}
+  \qquad\text{and}\qquad
+  B \;:=\; \{i \in [n - 1] : y v_i \in E(H)\}.
+\]
+Then $|A| = d_H(x)$ and $|B| = d_H(y)$, because all neighbors of $x$ lie in $\{v_2, \dots, v_n\}$ and all neighbors of $y$ lie in $\{v_1, \dots, v_{n-1}\}$. Since $A, B \subseteq [n - 1]$, we obtain
+\[
+  |A \cap B| \;=\; |A| + |B| - |A \cup B| \;\ge\; d_H(x) + d_H(y) - (n - 1) \;\ge\; (n + p) - (n - 1) \;=\; p + 1.
+\]
+Because $|M| = p$, there exists an index $i \in A \cap B$ such that the edge $v_i v_{i+1}$ does not belong to $M$. Moreover, $i \ne 1$ (since $1 \in B$ would mean $y v_1 = yx \in E(H)$) and $i \ne n - 1$ (since $n - 1 \in A$ would mean $x v_n = xy \in E(H)$), so $1 < i < n - 1$. Replacing the edge $v_i v_{i+1}$ by the two edges $x v_{i+1}$ and $y v_i$ produces the Hamilton cycle
+\[
+  v_1 v_2 \cdots v_i v_n v_{n-1} \cdots v_{i+1} v_1
+\]
+in $H$ containing every edge of $M$.
+\end{proof}
+
+\begin{lemma}[Local density absorption]\label{lem:local-density-absorption}
+Let $P$ be a simple graph on $n \ge 3$ vertices, and let $Q_1, \dots, Q_p$ ($p \ge 0$) be pairwise vertex-disjoint positive-length simple paths with distinct endpoints in $V(P)$ and internal vertices outside $V(P)$. If $\delta(P) \ge \lceil (n + p) / 2 \rceil$, then $P \cup \bigcup_{j=1}^p Q_j$ has a Hamilton cycle containing every $Q_j$ intact.
+\end{lemma}
+
+\begin{proof}
+For each $j \in [p]$, let $u_j, v_j \in V(P)$ be the two distinct endpoints of $Q_j$, and set $M := \{u_j v_j : 1 \le j \le p\}$. Since the paths $Q_1, \dots, Q_p$ are pairwise vertex-disjoint, $M$ is a matching of size $p$ on $V(P)$. Let $H := P + M$ be the simple graph on $V(P)$ obtained by adding to $P$ any edges of $M$ not already present in $P$.
+
+Every vertex $x \in V(P)$ satisfies $d_H(x) \ge d_P(x) \ge \delta(P) \ge \lceil (n + p) / 2 \rceil$, so every non-edge $xy$ of $H$ (and of any supergraph $H' \supseteq H$ on $V(P)$) satisfies $d_{H'}(x) + d_{H'}(y) \ge n + p$. Adding the missing edges of $H$ one by one produces the complete graph $K_n$ on $V(P)$. Since $n \ge 3$, arranging the $p$ edges of $M$ and the $n - 2p$ remaining singletons in cyclic order and joining consecutive units yields a Hamilton cycle of $K_n$ passing through every edge of $M$ (note that if $n - p = 2$, then $p = n - 2 \ge 1$, so no parallel edge arises). Applying Lemma~\ref{lem:matching-closure} repeatedly in reverse order of the added edges shows that $H$ itself has a Hamilton cycle $C^*$ containing every edge of $M$. Finally, replacing each edge $u_j v_j \in M$ in $C^*$ by the path $Q_j$ yields a simple Hamilton cycle of $P \cup \bigcup_{j=1}^p Q_j$ preserving every $Q_j$ intact.
+\end{proof}
+
+\begin{theorem}[Sequential dense-core absorption]\label{thm:density-absorption}
+Let $P_1, \dots, P_N$ ($N \ge 1$) be pairwise disjoint cores of orders $n_i \ge 3$, and let $\mathcal{W}$ be a prescribed path family whose core quotient $M(\mathcal{W})$ is connected and even (allowing $\mathcal{W} = \varnothing$ when $N = 1, E = \varnothing$). Writing $2p_i$ for the port count in $P_i$, if $\delta(G[P_i]) \ge \lceil (n_i + p_i) / 2 \rceil$ for all $i \in [N]$, then $G$ has a Hamilton cycle preserving every path of $\mathcal{W}$ intact and adding edges only inside $\bigcup_{i=1}^N G[P_i]$.
+\end{theorem}
+
+\begin{proof}
+By Lemma~\ref{lem:local-density-absorption}, every core $P_i$ satisfies the single-core absorption hypothesis of Lemma~\ref{lem:seq-core-absorption} for its port count $2p_i$. Applying Lemma~\ref{lem:seq-core-absorption} therefore yields the desired Hamilton cycle.
+\end{proof}
+
+\begin{corollary}[Uniform $3/4$-density absorption]\label{cor:3-4-density}
+In Theorem~\ref{thm:density-absorption}, $\delta(G[P_i]) \ge \lceil 3n_i / 4 \rceil$ for every $i \in [N]$ suffices regardless of the port placement.
+\end{corollary}
+
+\begin{proof}
+Because the $2p_i$ ports in $P_i$ are pairwise distinct, we have $2p_i \le n_i$, and hence $p_i \le n_i / 2$. Therefore $\lceil (n_i + p_i) / 2 \rceil \le \lceil 3n_i / 4 \rceil$, so Theorem~\ref{thm:density-absorption} applies regardless of where the ports lie.
+\end{proof}
+
+Although connected $P_5$-free graphs admit a dominating clique or induced $P_3$~\cite{BacsoTuza1990} (and connected $P_h$-free graphs admit a dominating $P_{h-2}$-free or $P_{h-2}$ subgraph~\cite{CambySchaudt2016}), a dominating clique inside an arbitrarily tough $P_4$-free host still cannot absorb arbitrary exterior path families once $\delta(P)$ drops by even one unit below Theorem~\ref{thm:density-absorption}.
+
+\begin{proposition}[Sharpness of density absorption and domination obstruction]\label{prop:domination-obstruction}
+For all integers $p \ge 1$ and $N \ge p$, there is a Hamiltonian $P_4$-free graph $G$ of toughness $(N + 2p)/(p + 1)$, containing an induced core $P$ with a dominating clique, and a prescribed exterior path family $\mathcal{W}$ satisfying all structural hypotheses of Theorem~\ref{thm:density-absorption}, such that no Hamilton cycle of $G$ contains $\mathcal{W}$ intact, with $|P| = 3p + 1$, $\alpha(P) = p + 1$, and $\kappa(P) = \delta(P) = 2p = \lceil (|P| + p) / 2 \rceil - 1$.
+\end{proposition}
+
+\begin{proof}
+Let $B := K_{2p}$ be a clique of size $2p$, let $A := I_{p+1}$ be an independent set of size $p + 1$, and set $P := B \vee A = K_{2p} \vee I_{p+1}$, so $|P| = 3p + 1$ and $\alpha(P) = p + 1$. Set $E := K_N$ and form the host graph $G := P \vee E = (B \cup E) \vee A = K_{N + 2p} \vee I_{p+1}$. Both $P$ and $G$ are complete joins of a clique and an independent set, so both are $P_4$-free, $B$ is a dominating clique of $P$, and $G$ is Hamiltonian by Theorem~\ref{thm:exact-multipartite} (with $p = 0$) since $p + 1 \le |V(G)| / 2$.
+
+Every separating set $S \subseteq V(G)$ must contain $K_{N + 2p}$ together with some $r \in \{0, \dots, p - 1\}$ vertices of $A$, giving ratio $(N + 2p + r) / (p + 1 - r)$, which is minimized at $r = 0$. Hence $\tau(G) = (N + 2p)/(p + 1)$. The same calculation on $P$ gives $\kappa(P) = \delta(P) = 2p = \lceil (|P| + p) / 2 \rceil - 1$.
+
+Partition $E = K_N$ into $p$ nonempty vertex-disjoint paths $L_1, \dots, L_p$ and $B$ into $p$ disjoint pairs $\{x_1, y_1\}, \dots, \{x_p, y_p\}$. Joining each pair $\{x_j, y_j\}$ to the endpoints of $L_j$ yields a prescribed path family $\mathcal{W} = \{W_1, \dots, W_p\}$ for the single core $P$ with port set $B$ and connected even quotient $M(\mathcal{W})$. If $G$ had a Hamilton cycle $C^*$ containing $\mathcal{W}$ intact, then every vertex of $E$ would have no remaining edge incidences and each vertex of $B$ would have at most one remaining incidence, providing at most $2p$ free incidences on $B$. However, the independent set $A = I_{p+1}$ requires $2(p + 1) = 2p + 2$ incidences into $B$ in $C^*$, a contradiction.
+\end{proof}
+
+\subsection{Structural remarks on excluded stars and multi-isolate reductions}\label{subsec:star-remarks}
+
+\begin{remark}[Structural limitations and separator obstructions]\label{rem:star-obstructions}
+Three facts delimit Corollary~\ref{cor:counterexample-bounds}(2) relative to Conjecture~\ref{conj:chvatal}:
+\begin{enumerate}[label=(\roman*)]
+  \item Alon~\cite{Alon1995} constructed graphs of simultaneously arbitrarily high toughness and arbitrarily high girth. In girth at least $4$, every open neighborhood is an independent set, so every $m$-connected subgraph has independence number at least $m$; hence the bounded-independence core packing of Theorem~\ref{thm:stars-main}(1) can be empty without an excluded star or modulator.
+  \item In a maximum-edge $T$-tough non-Hamiltonian graph $G$, adding an edge $xy$ between any two leaves $x, y$ of an induced star (with center $v$) guaranteed by Corollary~\ref{cor:counterexample-bounds}(2) produces a Hamilton cycle traversing $xy$. Replacing the edge $xy$ by the path $y - v - x$ yields a spanning closed walk that repeats only the single vertex $v$.
+  \item For integers $T, k \ge 2$ and $n > T^2$, the graph $I_{Tk} \vee (k K_n)$ attains $\tau = T$ uniquely at the cutset $S = I_{Tk}$, since any separating set omitting a vertex of $I_{Tk}$ must contain all $k$ cliques $k K_n$ and therefore gives ratio at least $kn / (Tk) = n/T > T$, while enlarging $I_{Tk}$ raises the ratio. Although each clique $K_n$ is Hamilton-connected, every Hamilton cycle must shatter the $k$ cliques into $Tk$ paths to alternate with $S$. Thus endpoint flexibility inside components cannot glue across a tight separator without budgeting separator vertices.
+\end{enumerate}
+\end{remark}
+
+\begin{remark}[Multi-isolate obstruction witnesses]\label{rem:multi-isolate-witnesses}
+Lemma~\ref{lem:star-isolate-cocomponent} does not extend to $K_{1, d} \cup r P_1$ ($r \ge 2$) or $K_{1, d} \cup P_h$ ($h \ge 2$), even at arbitrarily high toughness. Two co-connected families illustrate this:
+\begin{enumerate}[label=(\roman*)]
+  \item The crown graph $H_a := K_{a, a} - M_{\mathrm{perf}}$ ($a \ge d + 1$) is co-connected with $\alpha(H_a) = a$. Every induced $K_{1, d}$ in $H_a$ has its center on one side and all $d$ leaves on the other, leaving only the center's matched non-neighbor anticomplete to it; thus $H_a$ is both $(K_{1, d} \cup 2P_1)$-free and $(K_{1, d} \cup P_h)$-free for all $h \ge 2$.
+  \item The graph $J_n := (P_n \vee I_n) - M_{\mathrm{perf}}$ ($d \ge 3$, $n \ge 4$) is co-connected and contains both $P_n$ and arbitrarily large stars. Because $\Delta(P_n) \le 2$ and each vertex of $I_n$ has only one non-neighbor in $P_n$, no induced $K_{1, d}$ ($d \ge 3$) can mix leaves across $V(P_n)$ and $I_n$. Hence every induced $K_{1, d}$ has all leaves on one side, leaving at most one vertex (the center's matched non-neighbor) anticomplete to it, so $J_n$ is $(K_{1, d} \cup 2P_1)$-free.
+\end{enumerate}
+For either family, taking the complete join with $K_M$ preserves the excluded induced forest while raising the toughness to at least $M / (2a)$ or $M / (2n)$, respectively.
+\end{remark}

@@ -1,6 +1,6 @@
 \section{Explicit Constants and Parameter Verification}\label{app:constants}
 
-This appendix collects the exact closed-form toughness thresholds for Theorems~\ref{thm:Ph-free}--\ref{thm:fork-free}, records their numerical evaluations alongside previously known bounds, and verifies the twelve parameter inequalities invoked in Section~\ref{sec:tree-alpha}.
+This appendix collects the exact closed-form toughness thresholds for Theorems~\ref{thm:Ph-free}--\ref{thm:fork-free}, records their exact integer evaluations in the principal special cases (summarized alongside prior bounds in Table~\ref{tab:five-vertex-forests}), and verifies the twelve parameter inequalities invoked in Section~\ref{sec:tree-alpha}.
 
 \subsection{Summary of explicit toughness thresholds}
 
@@ -52,25 +52,16 @@ Using $c := \vartheta(2)$ from~\eqref{eq:theta-params} and $f := F(36) = 218 \cd
 \]
 Theorem~\ref{thm:fork-free} establishes Hamiltonicity of fork-free graphs at toughness $cf$ and Hamilton-connectedness at toughness $2(c + 1)(f + 1) = C_{\mathrm{fork}} + 1$; in particular, $C_{\mathrm{fork}}$ exceeds the thresholds of all ten five-vertex forests.
 
-Table~\ref{tab:constants} evaluates these expressions in the principal special cases and compares them with the best previously known upper and lower bounds.
-
-\begin{table}[ht]
-\centering
-\caption{Explicit numerical thresholds from Theorems~\ref{thm:Ph-free}--\ref{thm:fork-free} versus known prior or lower bounds.}\label{tab:constants}
-\small
-\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{5.8cm}>{\raggedright\arraybackslash}p{4.8cm}@{}}
-\toprule
-Graph class & Explicit threshold in this paper & Known prior / lower bound \\
-\midrule
-Chordal ($\treealpha = 1$) & $g(1) \approx 9.24 \times 10^{35}$ & $\tau \ge 10$~\cite{KabelaKaiser2017}; HC at $5$~\cite{Huang2026}; lower bound $7/4$~\cite{BauerBroersmaVeldman2000} \\
-Claw-free ($K_{1, 3}$-free) & $f(2, 0) = 504{,}993{,}530$ & $\tau \ge 3$ via~\cite{KaiserVrana2012,Ryjacek1997} \\
-$K_{1, 4}$-free & $f(3, 0) = 3{,}596{,}803{,}562$ & $52$-conn.\ for rank-$3$ line graphs~\cite{KaiserVrana2022} \\
-$(K_{1, 3} \cup P_1)$-free & $\Phi(3) = 51{,}506{,}800{,}680{,}960$ & No prior finite bound \\
-$P_5$-free & $F(5) = 32 \cdot 3^{1726}$ & No prior finite bound (open in~\cite{ShanTanyel2026}) \\
-Fork-free ($B_{3, 2}$-free) & $c = \vartheta(2) = 7{,}066{,}994{,}688$; $cf = 1{,}540{,}604{,}841{,}984 \cdot 34^{1726}$; $C_{\mathrm{fork}} = 3{,}081{,}209{,}684{,}404 \cdot 34^{1726} + 14{,}133{,}989{,}377$ & No prior finite bound \\
-\bottomrule
-\end{tabular}
-\end{table}
+Evaluating these formulas in the main special cases listed in Table~\ref{tab:five-vertex-forests} gives
+\begin{align*}
+  g(1) &\;\approx\; 9.24 \times 10^{35}, &
+  f(2, 0) &\;=\; 504{,}993{,}530, &
+  f(3, 0) &\;=\; 3{,}596{,}803{,}562, \\
+  \Phi(3) &\;=\; 51{,}506{,}800{,}680{,}960, &
+  c = \vartheta(2) &\;=\; 7{,}066{,}994{,}688, &
+  F(5) &\;=\; 32 \cdot 3^{1726},
+\end{align*}
+together with $cf = 1{,}540{,}604{,}841{,}984 \cdot 34^{1726}$ and $C_{\mathrm{fork}} = 3{,}081{,}209{,}684{,}404 \cdot 34^{1726} + 14{,}133{,}989{,}377$.
 
 \begin{remark}[Numerical magnitude and power bound for $g$]\label{rem:constants}
 The closed-form expressions above are chosen for algebraic simplicity, generality across all four families, and polynomial dependence on the structural parameters, rather than for optimized leading constants. In particular, for claw-free graphs, Kaiser and Vr\'ana~\cite{KaiserVrana2012} proved that every $5$-connected line graph with minimum degree at least $6$ is Hamiltonian; combined with Ryj\'a\v{c}ek's closure~\cite{Ryjacek1997} and the inequality $\kappa(G) \ge 2\tau(G)$ from Proposition~\ref{prop:toughness-basic}(1), this already shows that every $3$-tough claw-free graph is Hamiltonian.

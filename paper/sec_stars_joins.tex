@@ -170,15 +170,6 @@ since $4b^2 - 12b + 10 = 4(b - 3/2)^2 + 1 > 0$. Consequently, $18A_b + 1 \le 361
 Now assume $T \ge 36{,}000{,}000$ and put $b := \lfloor (T / 36{,}000{,}000)^{1/5} \rfloor \ge 1$. Then $18{,}000{,}000\, b^5 \le T/2$. Since $T \le \tau(G) < 18{,}000{,}000\, b^5 + 3000\, b^3 \nu_{b+1}(G)$, it follows that $3000\, b^3 \nu_{b+1}(G) > T/2$, and therefore $\nu_{b+1}(G) > T / (6000\, b^3) = \Omega(T^{2/5})$. This completes the proof.
 \end{proof}
 
-\begin{remark}[Structural limitations and separator obstructions]\label{rem:star-obstructions}
-Three facts delimit Corollary~\ref{cor:counterexample-bounds}(2) relative to Conjecture~\ref{conj:chvatal}:
-\begin{enumerate}[label=(\roman*)]
-  \item Alon~\cite{Alon1995} constructed graphs of simultaneously arbitrarily high toughness and arbitrarily high girth. In girth at least $4$, every open neighborhood is an independent set, so every $m$-connected subgraph has independence number at least $m$; hence the bounded-independence core packing of Theorem~\ref{thm:stars-main}(1) can be empty without an excluded star or modulator.
-  \item In a maximum-edge $T$-tough non-Hamiltonian graph $G$, adding an edge $xy$ between any two leaves $x, y$ of an induced star (with center $v$) guaranteed by Corollary~\ref{cor:counterexample-bounds}(2) produces a Hamilton cycle traversing $xy$. Replacing the edge $xy$ by the path $y - v - x$ yields a spanning closed walk that repeats only the single vertex $v$.
-  \item For integers $T, k \ge 2$ and $n > T^2$, the graph $I_{Tk} \vee (k K_n)$ attains $\tau = T$ uniquely at the cutset $S = I_{Tk}$, since any separating set omitting a vertex of $I_{Tk}$ must contain all $k$ cliques $k K_n$ and therefore gives ratio at least $kn / (Tk) = n/T > T$, while enlarging $I_{Tk}$ raises the ratio. Although each clique $K_n$ is Hamilton-connected, every Hamilton cycle must shatter the $k$ cliques into $Tk$ paths to alternate with $S$. Thus endpoint flexibility inside components cannot glue across a tight separator without budgeting separator vertices.
-\end{enumerate}
-\end{remark}
-
 \subsection{Clique joins, complete-join transfer, and \texorpdfstring{$(K_{1, d} \cup P_1)$}{(K(1,d) + P1)}-free graphs}\label{subsec:star-isolate}
 
 We now extend the excluded-star threshold to $(K_{1, d} \cup P_1)$-free graphs, proving Theorem~\ref{thm:stars-main}(2). The key structural fact (Lemma~\ref{lem:star-isolate-cocomponent}) is that every co-connected $(K_{1, d} \cup P_1)$-free graph either is $K_{1, d}$-free or has independence number at most $d^2 - 1$, so every $(K_{1, d} \cup P_1)$-free graph decomposes as a complete join of $K_{1, d^2}$-free graphs. We therefore first prove a clique-join extension of the star-free theorem (Lemma~\ref{lem:clique-join-starfree}) and then transfer Hamiltonicity and Hamilton-connectedness from clique joins to arbitrary complete joins (Lemma~\ref{lem:complete-join-transfer}).
@@ -328,12 +319,3 @@ For the second assertion, decompose any $(K_{1, d} \cup P_1)$-free graph $G$ as 
 \begin{proof}[Proof of Theorem~\ref{thm:stars-main}(2)]
 By heredity and Proposition~\ref{prop:toughness-basic}(2), it suffices to prove the theorem for $r = 0$ on $|V(G)| \ge 3$ vertices. Let $G$ be a $(K_{1, d} \cup P_1)$-free graph ($d \ge 2$). By Lemma~\ref{lem:star-isolate-cocomponent}, $G$ is a complete join $G = A_1 \vee \dots \vee A_s$ of $K_{1, d^2}$-free graphs. Put $b := d^2 - 1 \ge 3$, so $\Phi(d) = \vartheta(b) > 1$. Lemma~\ref{lem:clique-join-starfree} guarantees that every $\Phi(d)$-tough (resp., $(\Phi(d) + 1)$-tough) clique join $A \vee K_k$ with $A$ $K_{1, d^2}$-free on at least $3$ vertices is Hamiltonian (resp., Hamilton-connected). Applying Lemma~\ref{lem:complete-join-transfer} to the class of $K_{1, d^2}$-free graphs at $t = \Phi(d)$ and $t = \Phi(d) + 1$ completes the proof.
 \end{proof}
-
-\begin{remark}[Multi-isolate obstruction witnesses]\label{rem:multi-isolate-witnesses}
-Lemma~\ref{lem:star-isolate-cocomponent} does not extend to $K_{1, d} \cup r P_1$ ($r \ge 2$) or $K_{1, d} \cup P_h$ ($h \ge 2$), even at arbitrarily high toughness. Two co-connected families illustrate this:
-\begin{enumerate}[label=(\roman*)]
-  \item The crown graph $H_a := K_{a, a} - M_{\mathrm{perf}}$ ($a \ge d + 1$) is co-connected with $\alpha(H_a) = a$. Every induced $K_{1, d}$ in $H_a$ has its center on one side and all $d$ leaves on the other, leaving only the center's matched non-neighbor anticomplete to it; thus $H_a$ is both $(K_{1, d} \cup 2P_1)$-free and $(K_{1, d} \cup P_h)$-free for all $h \ge 2$.
-  \item The graph $J_n := (P_n \vee I_n) - M_{\mathrm{perf}}$ ($d \ge 3$, $n \ge 4$) is co-connected and contains both $P_n$ and arbitrarily large stars. Because $\Delta(P_n) \le 2$ and each vertex of $I_n$ has only one non-neighbor in $P_n$, no induced $K_{1, d}$ ($d \ge 3$) can mix leaves across $V(P_n)$ and $I_n$. Hence every induced $K_{1, d}$ has all leaves on one side, leaving at most one vertex (the center's matched non-neighbor) anticomplete to it, so $J_n$ is $(K_{1, d} \cup 2P_1)$-free.
-\end{enumerate}
-For either family, taking the complete join with $K_M$ preserves the excluded induced forest while raising the toughness to at least $M / (2a)$ or $M / (2n)$, respectively.
-\end{remark}
