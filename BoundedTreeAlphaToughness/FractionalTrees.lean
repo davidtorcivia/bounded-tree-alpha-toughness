@@ -1026,7 +1026,7 @@ variable {V : Type u} [Fintype V] [DecidableEq V]
 
 /-- A simple core-to-core path in `G`: endpoints lie in distinct cores `P startCore` and
 `P endCore`, and all internal vertices lie outside `C = ⋃ i, P i`. -/
-structure CorePath (G : SimpleGraph V) {N : ℕ} (P : Fin N → Finset V) where
+structure FracCorePath (G : SimpleGraph V) {N : ℕ} (P : Fin N → Finset V) where
   startCore : Fin N
   endCore : Fin N
   cores_ne : startCore ≠ endCore
@@ -1038,27 +1038,27 @@ structure CorePath (G : SimpleGraph V) {N : ℕ} (P : Fin N → Finset V) where
   interior_disjoint : ∀ v ∈ path.1.support, v ∈ Finset.univ.biUnion P →
     v = startVert ∨ v = endVert
 
-/-- The finite set of vertices visited by a `CorePath`. -/
-def CorePath.verts {G : SimpleGraph V} {N : ℕ} {P : Fin N → Finset V}
-    (p : CorePath G P) : Finset V :=
+/-- The finite set of vertices visited by a `FracCorePath`. -/
+def FracCorePath.verts {G : SimpleGraph V} {N : ℕ} {P : Fin N → Finset V}
+    (p : FracCorePath G P) : Finset V :=
   p.path.1.support.toFinset
 
 omit [Fintype V] in
-lemma CorePath.mem_verts_iff {G : SimpleGraph V} {N : ℕ} {P : Fin N → Finset V}
-    (p : CorePath G P) (v : V) :
+lemma FracCorePath.mem_verts_iff {G : SimpleGraph V} {N : ℕ} {P : Fin N → Finset V}
+    (p : FracCorePath G P) (v : V) :
     v ∈ p.verts ↔ v ∈ p.path.1.support := by
-  simp [CorePath.verts]
+  simp [FracCorePath.verts]
 
-noncomputable instance CorePath.instFintype (G : SimpleGraph V) {N : ℕ} (P : Fin N → Finset V) :
-    Fintype (CorePath G P) := by
+noncomputable instance FracCorePath.instFintype (G : SimpleGraph V) {N : ℕ} (P : Fin N → Finset V) :
+    Fintype (FracCorePath G P) := by
   classical
-  let f : CorePath G P → Σ (_ : Fin N) (_ : Fin N) (u : V) (v : V), G.Path u v :=
+  let f : FracCorePath G P → Σ (_ : Fin N) (_ : Fin N) (u : V) (v : V), G.Path u v :=
     fun p => ⟨p.startCore, p.endCore, p.startVert, p.endVert, p.path⟩
   have hf : Function.Injective f := by
     rintro ⟨a₁, b₁, _, u₁, v₁, _, _, p₁, _⟩ ⟨a₂, b₂, _, u₂, v₂, _, _, p₂, _⟩ h
     cases h
     rfl
-  have : Finite (CorePath G P) := Finite.of_injective f hf
+  have : Finite (FracCorePath G P) := Finite.of_injective f hf
   exact Fintype.ofFinite _
 
 /-- Every `τ`-tough graph with `τ > 0` on a nonempty vertex set is connected. -/
@@ -1314,7 +1314,7 @@ lemma sum_sub_Ico {M : ℕ} (f : Fin (M + 1) → ℝ) :
 
 omit [Fintype V] in
 /-- **Dual Decomposition Lemma (Referee Stress-Point 2):**
-Given dual weights `α ≥ 0, μ ≥ 0` dominating every elementary `CorePath`, the doubled-core
+Given dual weights `α ≥ 0, μ ≥ 0` dominating every elementary `FracCorePath`, the doubled-core
 weight `μ̃` (equal to `2 * μ` on `C` and `μ` on `E`) satisfies
 `∑_{π : π.part a ≠ π.part b} α π ≤ walkWeight μ̃ p - μ u - μ v`
 for EVERY simple path `p` between `u ∈ P a` and `v ∈ P b` (even passing through intermediate cores). -/
@@ -1325,7 +1325,7 @@ lemma dual_le_innerWeight {G : SimpleGraph V} {N : ℕ}
     (hα_nonneg : ∀ π, 0 ≤ α π)
     (μ : V → ℝ)
     (hμ_nonneg : ∀ v, 0 ≤ μ v)
-    (hdual : ∀ p : CorePath G P,
+    (hdual : ∀ p : FracCorePath G P,
       ∑ π ∈ Finset.univ.filter (fun π : Finpartition (Finset.univ : Finset (Fin N)) =>
         π.part p.startCore ≠ π.part p.endCore), α π ≤
       ∑ v ∈ p.verts, μ v) :
@@ -1421,7 +1421,7 @@ lemma dual_le_innerWeight {G : SimpleGraph V} {N : ℕ}
           intro heq
           subst heq
           exact Finset.disjoint_left.mp (hP_disj a b hab) hu hv
-        let cp : CorePath G P :=
+        let cp : FracCorePath G P :=
           { startCore := a
             endCore := b
             cores_ne := hab
@@ -1736,7 +1736,7 @@ lemma kruskal_ball_growing_slice
 /-- **Theorem 1.42(2) — Universal Fractional Core-Tree Packing of Arbitrary-Length Paths.**
 In any `τ`-tough graph `G` with pairwise disjoint cores `P : Fin N → Finset V` (`N ≥ 1`,
 `|P i| ≥ m ≥ 1`, `m ≤ τ`), for every `k : ℕ`, there exists a nonnegative fractional assignment
-`y : CorePath G P → ℝ` such that:
+`y : FracCorePath G P → ℝ` such that:
 1. Every partition `π` of `Fin N` has crossing weight at least `k * (π.parts.card - 1)`;
 2. Every core vertex `v ∈ ⋃ i, P i` has total load at most `8k / m`;
 3. Every exterior vertex `v ∉ ⋃ i, P i` has total load at most `4k / τ`. -/
@@ -1748,17 +1748,17 @@ theorem exists_fractional_core_tree_packing
     (hP_disj : ∀ i j : Fin N, i ≠ j → Disjoint (P i) (P j))
     (hP_card : ∀ i : Fin N, m ≤ (P i).card)
     (k : ℕ) :
-    ∃ y : CorePath G P → ℝ,
+    ∃ y : FracCorePath G P → ℝ,
       (∀ p, 0 ≤ y p) ∧
       (∀ π : Finpartition (Finset.univ : Finset (Fin N)),
         (k : ℝ) * ((π.parts.card : ℝ) - 1) ≤
-          ∑ p ∈ Finset.univ.filter (fun p : CorePath G P =>
+          ∑ p ∈ Finset.univ.filter (fun p : FracCorePath G P =>
             π.part p.startCore ≠ π.part p.endCore), y p) ∧
       (∀ v ∈ Finset.univ.biUnion P,
-        ∑ p ∈ Finset.univ.filter (fun p : CorePath G P => v ∈ p.verts), y p ≤
+        ∑ p ∈ Finset.univ.filter (fun p : FracCorePath G P => v ∈ p.verts), y p ≤
           (8 * (k : ℝ)) / (m : ℝ)) ∧
       (∀ v ∈ (Finset.univ : Finset V) \ Finset.univ.biUnion P,
-        ∑ p ∈ Finset.univ.filter (fun p : CorePath G P => v ∈ p.verts), y p ≤
+        ∑ p ∈ Finset.univ.filter (fun p : FracCorePath G P => v ∈ p.verts), y p ≤
           (4 * (k : ℝ)) / τ) := by
   classical
   let C : Finset V := Finset.univ.biUnion P
@@ -1772,20 +1772,20 @@ theorem exists_fractional_core_tree_packing
     exact ⟨v0⟩
   have hconn : G.Connected := connected_of_isTough hτ hτ_pos hV_nonempty
   -- Set up the LP matrices for `farkas_nonneg`.
-  let A : Finpartition (Finset.univ : Finset (Fin N)) → CorePath G P → ℝ :=
+  let A : Finpartition (Finset.univ : Finset (Fin N)) → FracCorePath G P → ℝ :=
     fun π p => if π.part p.startCore ≠ π.part p.endCore then 1 else 0
   let c_rhs : Finpartition (Finset.univ : Finset (Fin N)) → ℝ :=
     fun π => (k : ℝ) * ((π.parts.card : ℝ) - 1)
-  let B : V → CorePath G P → ℝ :=
+  let B : V → FracCorePath G P → ℝ :=
     fun v p => if v ∈ p.verts then 1 else 0
   let u_cap : V → ℝ :=
     fun v => if v ∈ C then (8 * (k : ℝ)) / (m : ℝ) else (4 * (k : ℝ)) / τ
   -- Apply Farkas' lemma (`farkas_nonneg`).
   suffices hlp :
-      ∃ y : CorePath G P → ℝ,
+      ∃ y : FracCorePath G P → ℝ,
         (∀ p, 0 ≤ y p) ∧
-        (∀ π, c_rhs π ≤ ∑ p : CorePath G P, A π p * y p) ∧
-        (∀ v, ∑ p : CorePath G P, B v p * y p ≤ u_cap v) by
+        (∀ π, c_rhs π ≤ ∑ p : FracCorePath G P, A π p * y p) ∧
+        (∀ v, ∑ p : FracCorePath G P, B v p * y p ≤ u_cap v) by
     obtain ⟨y, hy0, hyA, hyB⟩ := hlp
     refine ⟨y, hy0, fun π => ?_, fun v hvC => ?_, fun v hvE => ?_⟩
     · have h := hyA π
@@ -1798,8 +1798,8 @@ theorem exists_fractional_core_tree_packing
       simpa [B, u_cap, hvNotC, Finset.sum_filter] using h
   rw [farkas_nonneg A c_rhs B u_cap]
   intro α μ hα_nonneg hμ_nonneg hdom_raw
-  -- Rewrite dual feasibility on each `CorePath`.
-  have hdual : ∀ p : CorePath G P,
+  -- Rewrite dual feasibility on each `FracCorePath`.
+  have hdual : ∀ p : FracCorePath G P,
       ∑ π ∈ Finset.univ.filter (fun π : Finpartition (Finset.univ : Finset (Fin N)) =>
         π.part p.startCore ≠ π.part p.endCore), α π ≤
       ∑ v ∈ p.verts, μ v := by

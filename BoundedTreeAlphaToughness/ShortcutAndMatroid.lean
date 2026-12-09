@@ -1408,7 +1408,7 @@ end RankMatroid
 /-- Every nonempty compact set `P ⊆ (α → ℝ)` contains an extreme point `x ∈ P` (no nonzero
 direction `d` has both `x + d ∈ P` and `x - d ∈ P`), obtained by lexicographic coordinate
 maximization. -/
-lemma exists_extreme_point_of_compact {α : Type*} [Fintype α]
+private lemma exists_extreme_point_of_compact {α : Type*} [Fintype α]
     {P : Set (α → ℝ)} (hPne : P.Nonempty) (hPcomp : IsCompact P) :
     ∃ x ∈ P, ∀ d : α → ℝ, (x + d) ∈ P → (x - d) ∈ P → d = 0 := by
   let e : Fin (Fintype.card α) ≃ α := (Fintype.equivFin α).symm
@@ -3055,7 +3055,7 @@ lemma numComponents_le_of_le {H₁ H₂ : SimpleGraph W} (h : H₁ ≤ H₂) :
   exact Fintype.card_le_of_surjective f hsurj
 
 omit [DecidableEq W] in
-lemma numComponents_eq_one_of_connected {H : SimpleGraph W} (hH : H.Connected) :
+private lemma numComponents_eq_one_of_connected {H : SimpleGraph W} (hH : H.Connected) :
     numComponents H = 1 := by
   unfold numComponents
   have hne : Nonempty H.ConnectedComponent := by
