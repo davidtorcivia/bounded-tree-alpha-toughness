@@ -1,0 +1,40 @@
+\section{Verbatim Statements of External Structural Inputs}\label{app:external}
+
+For ease of verification, this appendix records verbatim statements and definitions of the external graph-theoretic inputs invoked in the paper beyond Hall's marriage theorem~\cite{Hall1935} and Farkas's lemma.
+
+\subsection{DeVos--McDonald--Pivotto \texorpdfstring{$T$}{T}-connector packing}\label{subsec:app-dmp}
+
+In DeVos, McDonald, and Pivotto~\cite{DeVosMcDonaldPivotto2016} (\emph{J. Combin. Theory Ser. B} 119 (2016), 178--213; \texttt{arXiv:1307.7621}), following West and Wu~\cite{WestWu2012}, a $T$-connector in a graph (or multigraph) $G$ with terminal set $T \subseteq V(G)$ is defined as follows:
+\begin{quote}
+\emph{``a $T$-connector is a subgraph of $G$ which may be turned into a connected subgraph with vertex set $T$ by splitting pairs of edges.''}
+\end{quote}
+Splitting a pair of incident edges $ux, uy$ at a nonterminal $u \notin T$ replaces them by the edge $xy$ (or deletes $u$ once isolated); consequently, every nonterminal $u \notin T$ has even degree in every $T$-connector. Their packing theorem is stated as:
+
+\begin{theorem*}[DeVos--McDonald--Pivotto~{\cite[Theorem~1.6]{DeVosMcDonaldPivotto2016}}]
+``Let $G$ be a graph and let $T \subseteq V(G)$. If every edge-cut in $G$ separating $T$ has size $\ge 6k + 6$ then $G$ contains $k$ pairwise edge-disjoint $T$-connectors.''
+\end{theorem*}
+
+In Theorem~\ref{thm:block-routing}, this theorem is applied exclusively to a finite simple graph $F \subseteq G^+$ whose terminal set $Z$ is independent and whose nonterminals $u \in U = V(F) \setminus Z$ satisfy $d_F(u) \le 3$. Under this subcubic nonterminal condition, every $Z$-connector $H_j \subseteq F$ satisfies $d_{H_j}(u) \in \{0, 2\}$ for all $u \in U$, so the active nonterminal sets of $H_1, \dots, H_k$ are pairwise disjoint and suppressing degree-$2$ nonterminals (after discarding $Z$-disjoint components) produces a connected graph on $Z$. As noted in Section~\ref{subsec:subcubic-rounding}, West and Wu's conjectured $3k$ threshold~\cite{WestWu2012} is not invoked because it was disproved in general by \v{C}ada, Kabela, Kaiser, and Vr\'ana~\cite{CadaKabelaKaiserVrana2023}, and the subcubic $3k$ special case formalized in \texttt{SubcubicTConnectors.lean} requires $V \setminus Z$ to be independent, which fails in $G^+$ when $H_0[E]$ has edges.
+
+\subsection{Prime fork-free structure theorems (Lozin--Milani\v{c} and DJMV)}\label{subsec:app-djmv}
+
+In both Lozin and Milani\v{c}~\cite{LozinMilanic2008} (\emph{J. Discrete Algorithms} 6(4) (2008), 595--604) and Dyer, Jerrum, M\"uller, and Vu\v{s}kovi\'c~\cite{DyerJerrumMullerVuskovic2021} (\emph{SIAM J. Discrete Math.} 35(2) (2021), 1503--1524; \texttt{arXiv:1909.03414}), a graph is called \emph{prime} if it contains no proper nontrivial module (matching Section~\ref{subsec:prime-fork-free}), and ``subgraph'' denotes an induced subgraph. Neither of the two statements below assumes odd-hole-freeness (which enters~\cite{DyerJerrumMullerVuskovic2021} only in later sections for counting independent sets):
+
+\begin{theorem*}[Lozin--Milani\v{c}~{\cite[Theorem~3]{LozinMilanic2008}}; cf.~{\cite[Lemma~4]{DyerJerrumMullerVuskovic2021}}]
+``If a prime fork-free graph contains a claw, then it contains one of the graphs $H_1, \dots, H_5$.''
+\end{theorem*}
+In~\cite{DyerJerrumMullerVuskovic2021} (\texttt{arXiv:1909.03414}), this result is restated as Lemma~4 with $H_1, \dots, H_5$ depicted in Figure~10; each $H_i$ is prime, contains an induced claw, and has order at most $7$.
+
+\begin{theorem*}[Dyer--Jerrum--M\"uller--Vu\v{s}kovi\'c~{\cite[Theorem~4]{DyerJerrumMullerVuskovic2021}} (\texttt{arXiv:1909.03414})]
+``Let $G$ be a fork-free graph and $v$ a vertex of $G$. If $G$ is prime and $M$ is a prime subgraph of $G \setminus N[v]$, then $M$ is claw-free.''
+\end{theorem*}
+
+This input is used strictly inside Theorem~\ref{thm:prime-fork-dichotomy} (Section~\ref{sec:fork-free}) to obtain Theorem~\ref{thm:fork-free} and Corollary~\ref{cor:all-five-vertex-forests}.
+
+\subsection{Kaiser--Vr\'ana hypergraph line-graph conjecture}\label{subsec:app-kv}
+
+In Kaiser and Vr\'ana~\cite{KaiserVrana2022} (\emph{Discrete Math.} 345(11) (2022), 113028; \texttt{arXiv:2201.13115}), Conjecture~1.4 states:
+\begin{quote}
+\emph{``For any integer $r \ge 2$, there is an integer $\varphi(r)$ such that every $\varphi(r)$-connected line graph of a rank-$r$ hypergraph is Hamiltonian.''}
+\end{quote}
+In their subsequent discussion, Kaiser and Vr\'ana suggest $\varphi(r) = 2r$ as a sharper threshold, which remains open. Corollary~\ref{cor:star-connectivity} proves Conjecture~1.4 as stated with $\varphi(r) := r f(r, 0) = O(r^6)$.

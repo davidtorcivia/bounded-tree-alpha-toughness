@@ -1,0 +1,412 @@
+\section{Universal Core Routing, Rounding, and Cyclic Binary Assembly}\label{sec:routing}
+
+This section builds the shared routing, rounding, and assembly machinery; core vertex sets $P_1, \dots, P_N$ require no internal connectivity or density hypotheses here (absorption is treated in Section~\ref{sec:absorption}).
+
+\subsection{Preliminaries, toughness, and bounded-independence splitting}\label{subsec:prelims}
+
+For a finite simple graph $G$, we write $V(G)$, $E(G)$, $N_G(v)$, $N_G[v] := N_G(v) \cup \{v\}$, $d_G(v) := |N_G(v)|$, $\delta(G)$, $\Delta(G)$, $\alpha(G)$, $\omega(G)$, $\chi(G)$, $\kappa(G)$, and $c(G)$ for the usual invariants; for $U \subseteq V(G)$, $G[U]$, $G - U := G[V(G) \setminus U]$, and $N_G(U) := (\bigcup_{u \in U} N_G(u)) \setminus U$. Disjoint subsets $A, B$ are \emph{anticomplete} (resp., \emph{complete}) if no (resp., every) edge joins $A$ to $B$; $A \vee B$ denotes the complete join, $K_n, I_a, P_h, C_r, K_{1, d}$ denote standard graphs, and $[N] := \{1, \dots, N\}$. A graph $H$ is \emph{$m$-connected} ($m \ge 1$) if $|V(H)| > m$ and $H - S$ is connected whenever $|S| < m$ (hence $\delta(H) \ge m$).
+
+A \emph{tree decomposition} $(T, \{X_u\}_{u \in V(T)})$ of $G$ covers $V(G)$ and $E(G)$ in bags with $T_v := \{u : v \in X_u\}$ a nonempty connected subtree of $T$ for each $v \in V(G)$; minimizing $\max_u(|X_u| - 1)$ and $\max_u \alpha(G[X_u])$ yields $\tw(G)$~\cite{RobertsonSeymour1986,Diestel2025} ($\tw(\varnothing) := -1$) and $\treealpha(G)$~\cite{Yolov2018,DallardMilanicStorgel2024II}, with $\treealpha(G - S) \le \treealpha(G)$. Table~\ref{tab:notation} summarizes global notation used across the paper.
+
+\begin{table}[ht]
+\centering
+\caption{Global notation used across the manuscript.}\label{tab:notation}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Symbol & Meaning \\
+\midrule
+$\tau(G),\, \kappa(G),\, c(G)$ & Toughness, vertex-connectivity, and component count of $G$ \\
+$\alpha(G),\, \omega(G),\, \chi(G)$ & Independence number, clique number, and chromatic number \\
+$\tw(G),\, \treealpha(G)$ & Treewidth and tree-independence number \\
+$\pc(M)$ & Path cover number (minimum number of vertex-disjoint paths covering $M$) \\
+$P_1, \dots, P_N;\; C, E$ & Disjoint cores, $C := \bigsqcup_{i=1}^N P_i$, exterior $E := V \setminus C$ \\
+$\mathcal{P}(G),\, \mathcal{P}(\Pi)$ & Core-to-core paths (interiors in $E$); paths crossing $\Pi$ \\
+$M_k$ & Block-routing cut multiplier $M_k := 36(k + 1)$ ($k$ trees) \\
+$Q(x),\, S(x)$ & Pairwise disjoint neighbor pools ($x \in E$) and residual pools \\
+$\mathcal{W},\, M(\mathcal{W})$ & Prescribed path family covering $E$ and core quotient on $[N]$ \\
+$F(h), g(\beta), f(b, h), \vartheta(b), \Phi(d)$ & Explicit toughness thresholds (Section~\ref{sec:intro}, Table~\ref{tab:constants}) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proposition}[Basic properties of toughness]\label{prop:toughness-basic}
+Let $G$ be a graph.
+\begin{enumerate}
+  \item If $G$ is non-complete, then $\delta(G) \ge \kappa(G) \ge 2\tau(G)$; in particular, $\tau(G) > 0$ implies $G$ is connected.
+  \item For $t \ge 0$, $r \ge 0$, and $R \subseteq V(G)$ with $|R| \le r$, $t$-toughness of $G$ implies $\max\{0, t - r/2\}$-toughness of $G - R$.
+  \item If $G$ is $K_{1, d}$-free ($d \ge 2$), then $\tau(G) \ge \kappa(G)/(d - 1)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For~(1), if $G$ is disconnected then $\tau = \kappa = 0$; else a minimum cut $S$ satisfies $\delta \ge \kappa = |S| \ge \tau\, c(G - S) \ge 2\tau$. For~(2), if $G - R$ is non-complete and $c((G - R) - S) \ge 2$, then $c(G - (S \cup R)) = c((G - R) - S) \ge 2$ gives $|S| + r \ge |S \cup R| \ge t\, c((G - R) - S)$, so $|S|/c((G - R) - S) \ge t - r/2$. For~(3), assuming $G$ is connected non-complete and $c(G - S) \ge 2$, each component has at least $\kappa(G)$ neighbors in $S$ while each $s \in S$ meets at most $d - 1$ components (else $s$ centers an induced $K_{1, d}$), so double counting yields $\kappa(G)\, c(G - S) \le (d - 1)|S|$.
+\end{proof}
+
+\begin{lemma}[Bounded-independence splitting without $m$-connected subgraphs]\label{lem:bounded-alpha-splitting}
+If $b, m \ge 1$ and $H$ has $\alpha(H) \le b$ with no $m$-connected induced subgraph, then $|V(H)| \le (2b - 1)m - (b - 1) \le 2bm - 1$.
+\end{lemma}
+
+\begin{proof}
+If $V(H) \ne \varnothing$, maintain a separator $S$ and a family $\mathcal{A}$ of pairwise disjoint, pairwise anticomplete nonempty subsets partitioning $V(H) \setminus S$, starting from $S := \varnothing, \mathcal{A} := \{V(H)\}$. While some $A \in \mathcal{A}$ has $|A| > m$, since $H[A]$ is not $m$-connected, pick $Z \subseteq A$ with $|Z| \le m - 1$ disconnecting $H[A \setminus Z]$, add $Z$ to $S$, and replace $A$ by the components of $H[A \setminus Z]$. Each split raises $|\mathcal{A}|$, while picking one vertex per part shows $|\mathcal{A}| \le \alpha(H) \le b$. Thus at most $b - 1$ splits occur and final parts have size $\le m$, giving $|V(H)| \le (b - 1)(m - 1) + bm = (2b - 1)m - (b - 1) \le 2bm - 1$.
+\end{proof}
+
+\begin{lemma}[Degeneracy and acyclic orientation from bounded bags]\label{lem:tw-degeneracy}
+If $H$ admits a tree decomposition $(T, \{B_u\})$ with $|B_u| \le w$ ($w \ge 1$), then $\tw(H) \le w - 1$, $H$ is $(w - 1)$-degenerate and $w$-colorable, and $H$ has an acyclic orientation $\vec{D}_H$ of maximum in-degree at most $w - 1$.
+\end{lemma}
+
+\begin{proof}
+For any nonempty induced $H' \subseteq H$, take a restricted tree decomposition $(T', \{Y_u\})$ with $|Y_u| \le w$ minimizing $|V(T')|$. If $|V(T')| = 1$, $\Delta(H') \le w - 1$; else a leaf $u$ with neighbor $u'$ satisfies $Y_u \not\subseteq Y_{u'}$, giving $v \in Y_u \setminus Y_{u'}$ with $T'_v = \{u\}$ and $N_{H'}(v) \subseteq Y_u \setminus \{v\}$ of size $\le w - 1$. Reverse minimum-degree deletion order yields greedy $w$-coloring and the orientation.
+\end{proof}
+
+\begin{lemma}[Hamilton-connectedness via Chv\'atal--Erd\H{o}s~{\cite{ChvatalErdos1972}}]\label{lem:chvatal-erdos-hc}
+Every nonempty graph $H$ with $\kappa(H) \ge \alpha(H) + 1$ is Hamilton-connected (hence Hamiltonian when $|V(H)| \ge 3$).
+\end{lemma}
+
+\begin{proof}
+Put $s := \alpha(H) \ge 1$, so $\kappa(H) \ge s + 1 \ge 2$. Let $P = (x_0 = u, \dots, x_r = v)$ be a longest $u$-$v$ path. If $V(H) \setminus V(P) \ne \varnothing$, let $K$ be a component of $H - V(P)$; then $A := N_H(K) \subseteq V(P)$ contains no consecutive $x_i, x_{i+1}$ (else splicing a path in $K$ lengthens $P$). Since $r \ge 1$, $V(P) \setminus A \ne \varnothing$, so $|A| \ge \kappa(H) \ge s + 1$. Set $A' := A \setminus \{v\}$ ($|A'| \ge s$), $S := \{x_{i+1} : x_i \in A'\}$, and pick $w \in V(K)$. Then $S \cap A = \varnothing$ (so $w$ is anticomplete to $S$), and $S$ is independent: an edge $x_{i+1} x_{j+1}$ ($i < j$) with a path $Q$ in $K$ between neighbors $y_1, y_2$ of $x_i, x_j$ would give the longer $u$-$v$ path $x_0 \cdots x_i y_1 Q y_2 x_j \cdots x_{i+1} x_{j+1} \cdots x_r$. Thus $S \cup \{w\}$ is independent of size $\ge s + 1$, contradiction. Closing a spanning path between endpoints of an edge handles $|V(H)| \ge 3$.
+\end{proof}
+
+\subsection{Universal fractional core-path packing}\label{subsec:fractional-packing}
+
+Given pairwise disjoint nonempty $P_1, \dots, P_N \subseteq V(G)$ ($N \ge 1$), set $C := \bigsqcup_{i=1}^N P_i$ and $E := V(G) \setminus C$. A \emph{core-to-core path} is a simple path $P$ with endpoints in distinct cores $P_a, P_b$ and internal vertices in $E$ (length-$1$ edges permitted); write $\mathcal{P}(G)$ (or $\mathcal{P}$) for all such paths. For a partition $\Pi$ of $[N]$ into $r(\Pi) := |\Pi|$ nonempty parts, write $a \sim_\Pi b$ if $a, b$ share a part, and let $\mathcal{P}(\Pi) \subseteq \mathcal{P}$ be the paths joining different parts.
+
+\begin{theorem}[Universal Fractional Core-Path Packing]\label{thm:fractional-packing}
+Let $G$ be $\tau$-tough ($\tau > 0$), let $P_1, \dots, P_N \subseteq V(G)$ ($N \ge 1$) be disjoint with $|P_i| \ge m > 0$, $C := \bigsqcup_i P_i$, $E := V(G) \setminus C$. There exists $y : \mathcal{P} \to \mathbb{R}_{\ge 0}$ such that:
+\begin{enumerate}
+  \item $\sum_{P \in \mathcal{P}(\Pi)} y_P \ge r(\Pi) - 1$ for every partition $\Pi$ of $[N]$;
+  \item $\sum_{P : v \in V(P)} y_P \le 4\bigl(\frac{1}{m} + \frac{1}{\tau}\bigr)$ for every $v \in C$ (at most $\frac{8}{m}$ when $\tau \ge m$);
+  \item $\sum_{P : v \in V(P)} y_P \le \frac{2}{\tau}$ for every $v \in E$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+If $N = 1$, take $y \equiv 0$; assume $N \ge 2$. Set $c(v) := 4(\frac{1}{m} + \frac{1}{\tau})$ on $C$ and $c(v) := \frac{2}{\tau}$ on $E$.
+
+\smallskip\noindent\emph{Step 1: Farkas dual and auxiliary metric.}
+By Farkas's lemma, it suffices to show $\sum_{v \in V(G)} c(v)\mu(v) \ge \sum_\Pi \lambda_\Pi(r(\Pi) - 1)$ whenever $\lambda_\Pi \ge 0$ and $\mu : V(G) \to \mathbb{R}_{\ge 0}$ satisfy
+\begin{equation}\label{eq:farkas-dual-cond}
+  \sum_{v \in V(P)} \mu(v) \;\ge\; \sum_{\Pi : P \in \mathcal{P}(\Pi)} \lambda_\Pi \qquad (\forall P \in \mathcal{P}).
+\end{equation}
+Define $\tilde{\mu}(v) := 2\mu(v)$ on $C$ and $\tilde{\mu}(v) := \mu(v)$ on $E$. Since $G$ is connected, let $d_a(v)$ be the minimum of $\sum_{w \in V(W)} \tilde{\mu}(w)$ over simple paths $W$ from $P_a$ to $v$, and set $d(a, b) := \min_{v \in P_b} d_a(v)$ ($a \ne b$), $d(a, a) := 0$. Then $d_a(v) \le d_a(u) + \tilde{\mu}(v)$ for $uv \in E(G)$, and $d(a, b) \le d_a(u) + d_b(v)$ whenever $u = v$ or $uv \in E(G)$. Splitting a minimum-cost $P_a$-$P_b$ path at its vertices in $C$ charges each $E$-vertex once and each $C$-vertex at most twice, so~\eqref{eq:farkas-dual-cond} gives
+\begin{equation}\label{eq:metric-dom}
+  d(a, b) \;\ge\; \sum_{\Pi : a \not\sim_\Pi b} \lambda_\Pi \qquad (a \ne b).
+\end{equation}
+
+\smallskip\noindent\emph{Step 2: Kruskal integral representation.}
+Let $T^*$ be a minimum spanning tree~\cite{Kruskal1956,Edmonds1971} of $(K_N, d)$ of weight $\MST(d)$. For $t > 0$, put $H(t) := ([N], \{ab : d(a, b) \le 2t\})$ and $c(t) := c(H(t))$. Since $T^*$ crosses every $\Pi$ at least $r(\Pi) - 1$ times and Kruskal's algorithm gives $|\{e \in E(T^*) : d(e) > 2t\}| = c(t) - 1$, integrating~\eqref{eq:metric-dom} yields
+\begin{equation}\label{eq:kruskal-int}
+  \sum_\Pi \lambda_\Pi\bigl(r(\Pi) - 1\bigr) \;\le\; \MST(d) \;=\; 2 \int_0^\infty \bigl(c(t) - 1\bigr)\,dt.
+\end{equation}
+
+\smallskip\noindent\emph{Step 3: Ball growing and toughness charge.}
+Put $d^*(v) := \min_{a \in [N]} d_a(v)$, let $\mathcal{K}_1, \dots, \mathcal{K}_{c(t)}$ be the components of $H(t)$, and define $B_j(t) := \{v : \min_{a \in \mathcal{K}_j} d_a(v) < t\}$ and $S(t) := \{v : d^*(v) - \tilde{\mu}(v) < t \le d^*(v)\}$. The balls $B_j(t)$ are pairwise disjoint and pairwise anticomplete (an adjacency or overlap gives $d(a, b) < 2t$ between distinct components of $H(t)$), disjoint from $S(t)$, and satisfy $N_G(B_j(t)) \subseteq S(t)$ (an edge $uv$ from $B_j(t)$ outside $B_j(t)$ has $t \le d^*(v) < t + \tilde{\mu}(v)$).
+
+Count nonempty and empty balls as $r_{\mathrm{live}}(t) + r_{\mathrm{empty}}(t) = c(t)$. If $B_j(t) = \varnothing$ and $a \in \mathcal{K}_j$, then every $v \in P_a$ has $d^*(v) \ge t$ (else $d_b(v) < t$ forces $d(a, b) < t < 2t$, putting $b \in \mathcal{K}_j$ and $v \in B_j(t)$) and $d^*(v) \le d_a(v) \le \tilde{\mu}(v)$, so $P_a \subseteq S(t) \cap C$; core disjointness and $|P_a| \ge m$ give $|S(t) \cap C| / m \ge r_{\mathrm{empty}}(t)$. If $r_{\mathrm{live}}(t) \ge 2$, the nonempty balls lie in distinct components of $G - S(t)$, so $\tau$-toughness gives $|S(t)| / \tau \ge r_{\mathrm{live}}(t)$. Combining $r_{\mathrm{live}}(t) \ge 2$ and $\le 1$ yields
+\[
+  \left(\frac{1}{m} + \frac{1}{\tau}\right)|S(t) \cap C| + \frac{1}{\tau}|S(t) \cap E| \;\ge\; c(t) - 1.
+\]
+Since $v \in S(t)$ holds on an interval $(d^*(v) - \tilde{\mu}(v), d^*(v)] \cap (0, \infty)$ of length at most $\tilde{\mu}(v)$, integrating and applying~\eqref{eq:kruskal-int} gives $\sum_\Pi \lambda_\Pi(r(\Pi) - 1) \le 2(\frac{1}{m} + \frac{1}{\tau})\sum_{v \in C} \tilde{\mu}(v) + \frac{2}{\tau}\sum_{v \in E} \tilde{\mu}(v) = \sum_{v \in V(G)} c(v)\mu(v)$.
+\end{proof}
+
+\subsection{Subcubic terminal-cut laminar rounding and integral routing}\label{subsec:subcubic-rounding}
+
+Write $\delta_J(S)$ for edges of $J \subseteq E^+$ crossing $S$, and call $S$ \emph{$Z$-separating} if $S \cap Z \ne \varnothing$ and $Z \setminus S \ne \varnothing$. The next lemma adapts iterative laminar rounding~\cite{LauNaorSalavatipourSingh2009} to subcubic nonterminals.
+
+\begin{lemma}[Subcubic Terminal-Cut Laminar Rounding]\label{lem:subcubic-rounding}
+Let $G^+ = (Z \sqcup U, E^+)$ be a simple graph ($|Z| \ge 2$), $R \in \mathbb{Z}_{\ge 1}$, and suppose $x \in [0, 1]^{E^+}$ satisfies $x(\delta_{E^+}(S)) \ge R$ for every $Z$-separating $S$ and $x(\delta_{E^+}(v)) \le 1/3$ for every $v \in U$. Then some spanning $F \subseteq G^+$ satisfies $|\delta_F(S)| \ge R$ for every $Z$-separating $S$ and $d_F(v) \le 3$ for every $v \in U$.
+\end{lemma}
+
+\begin{proof}
+Fix $z_0 \in Z$ and call $S \subseteq V(G^+) \setminus \{z_0\}$ with $S \cap Z \ne \varnothing$ a \emph{$Z$-cut}.
+
+\smallskip\noindent\emph{Step 1: Iterative rounding invariants.}
+Maintain disjoint $F_{\mathrm{fix}}, J \subseteq E^+$ and active nonterminals $U_{\mathrm{act}} \subseteq U$ (initially $\varnothing, E^+, U$) preserving:
+\begin{enumerate}[label=(R\arabic*)]
+  \item $d_{F_{\mathrm{fix}}}(v) = 0$ on $U_{\mathrm{act}}$;
+  \item $d_{F_{\mathrm{fix}} \cup J}(v) \le 3$ on $U \setminus U_{\mathrm{act}}$;
+  \item putting $R_S := R - |\delta_{F_{\mathrm{fix}}}(S)|$, the polytope
+  \[
+    \mathcal{Q} := \bigl\{x \in [0, 1]^J : x(\delta_J(S)) \ge R_S \text{ whenever } R_S > 0,\; x(\delta_J(v)) \le 1/3 \;\forall v \in U_{\mathrm{act}}\bigr\}
+  \]
+  is nonempty.
+\end{enumerate}
+When $J = \varnothing$, $F := (V(G^+), F_{\mathrm{fix}})$ satisfies the conclusion. While $J \ne \varnothing$, take an extreme point $x \in \mathcal{Q}$ and apply the first applicable rule:
+\begin{enumerate}[label=(\alph*)]
+  \item if $x_e = 0$, delete $e$ from $J$;
+  \item if $d_J(v) \le 3$ for some $v \in U_{\mathrm{act}}$, remove $v$ from $U_{\mathrm{act}}$;
+  \item if $x_e \ge 1/3$, move $e$ from $J$ to $F_{\mathrm{fix}}$ (neither endpoint can lie in $U_{\mathrm{act}}$, since rule~(b) failed and $d_J(v) \ge 4$ with strictly positive weights forces $x(\delta_J(v)) > 1/3$).
+\end{enumerate}
+Each rule decreases $|J| + |U_{\mathrm{act}}|$ and preserves (R1)--(R3).
+
+\smallskip\noindent\emph{Step 2: Uncrossing and laminar basis.}
+Suppose for contradiction that $J \ne \varnothing$ and rules~(a)--(c) all fail, so $0 < x_e < 1/3$ for all $e \in J$ and $d_J(v) \ge 4$ for all $v \in U_{\mathrm{act}}$. Put $\mathcal{T} := \{S \text{ a $Z$-cut} : R_S > 0,\, x(\delta_J(S)) = R_S\}$ and $U_{\mathrm{tight}} := \{v \in U_{\mathrm{act}} : x(\delta_J(v)) = 1/3\}$. Any crossing pair $A, B \in \mathcal{T}$ uncrosses via submodularity ($C_1 := A \cap B, C_2 := A \cup B$ when $(A \cap B) \cap Z \ne \varnothing$) or posimodularity ($C_1 := A \setminus B, C_2 := B \setminus A$ otherwise), yielding $\chi_{\delta_J(A)} + \chi_{\delta_J(B)} = \chi_{\delta_J(C_1)} + \chi_{\delta_J(C_2)}$ (since $x_e > 0$ rules out cross-edges between the uncrossed sides) with each $C_i \in \mathcal{T}$ or $\chi_{\delta_J(C_i)} = 0$.
+
+By standard uncrossing (choosing $B \in \mathcal{T}$ outside the linear span crossing the fewest members of $\mathcal{L}$), a maximum-cardinality linearly independent laminar subfamily $\mathcal{L} \subseteq \mathcal{T}$ spans $\{\chi_{\delta_J(S)} : S \in \mathcal{T}\}$. Extend $\{\chi_{\delta_J(S)} : S \in \mathcal{L}\}$ to a basis of $\mathbb{R}^J$ using singletons $W \subseteq U_{\mathrm{tight}}$. Because every $S \in \mathcal{L}$ meets $Z$ while $W \subseteq U$, the family $\mathcal{F} := \mathcal{L} \sqcup \{\{v\} : v \in W\}$ is laminar of size $|\mathcal{F}| = |J| \ge 1$.
+
+\smallskip\noindent\emph{Step 3: Token counting contradiction.}
+Assign $1$ token to each endpoint of every edge $e \in J$ ($2|J|$ tokens in total), and deposit each endpoint's token at the inclusion-minimal member of $\mathcal{F}$ containing that endpoint. We prove by bottom-up induction on the inclusion forest of $\mathcal{F}$ that every $X \in \mathcal{F}$ receives at least $4$ tokens (direct deposits plus surpluses passed up from its children), allowing $X$ to retain $2$ tokens and pass at least $2$ upward:
+\begin{itemize}
+  \item \emph{Leaf $\{v\}$ ($v \in W$):} receives $d_J(v) \ge 4$ tokens directly.
+  \item \emph{Leaf $X \in \mathcal{L}$:} satisfies $x(\delta_J(X)) = R_X \ge 1$ with $x_e < 1/3$, so $|\delta_J(X)| \ge 4$.
+  \item \emph{$X \in \mathcal{L}$ with $c \ge 2$ children:} receives at least $2c \ge 4$ tokens from its children.
+  \item \emph{$X \in \mathcal{L}$ with a unique child $Y$:} receives $2$ tokens from $Y$ plus $|A| + |B|$ directly, where $A := \delta_J(X) \setminus \delta_J(Y)$ and $B := \delta_J(Y) \setminus \delta_J(X)$. If $Y \in \mathcal{L}$, linear independence rules out $|A| + |B| = 0$, while $x(A) - x(B) = R_X - R_Y \in \mathbb{Z}$ with $0 < x_e < 1/3$ rules out $|A| + |B| = 1$, giving $|A| + |B| \ge 2$. If $Y = \{v\} \in W$, then $x(A) \ge x(A) - x(B) = R_X - 1/3 \ge 2/3$ with $x_e < 1/3$ forces $|A| \ge 3$.
+\end{itemize}
+Because $\mathcal{F} \ne \varnothing$ has at least one root, total tokens are at least $2|\mathcal{F}| + 2 = 2|J| + 2 > 2|J|$, a contradiction.
+\end{proof}
+
+Following West and Wu~\cite{WestWu2012} and DeVos, McDonald, and Pivotto~\cite{DeVosMcDonaldPivotto2016} (reproduced in full in Appendix~\ref{app:external}), for a graph (or multigraph) $G$ and terminal set $T \subseteq V(G)$, \emph{``a $T$-connector is a subgraph of $G$ which may be turned into a connected subgraph with vertex set $T$ by splitting pairs of edges''} (at nonterminals; in particular, every nonterminal $u \notin T$ has even degree in every $T$-connector).
+
+\begin{theorem*}[DeVos--McDonald--Pivotto~{\cite[Theorem~1.6]{DeVosMcDonaldPivotto2016}}]
+``Let $G$ be a graph and let $T \subseteq V(G)$. If every edge-cut in $G$ separating $T$ has size $\ge 6k + 6$ then $G$ contains $k$ pairwise edge-disjoint $T$-connectors.''
+\end{theorem*}
+
+Although~\cite[Theorem~1.6]{DeVosMcDonaldPivotto2016} applies to multigraphs as well, our auxiliary graph $G^+$ in Theorem~\ref{thm:block-routing} below is a finite simple graph whose terminal set $Z$ is an independent set. We do not invoke West and Wu's conjectured $3k$ threshold~\cite{WestWu2012} directly: it was disproved in general by \v{C}ada, Kabela, Kaiser, and Vr\'ana~\cite{CadaKabelaKaiserVrana2023}, and the subcubic $3k$ bound proved in \texttt{SubcubicTConnectors.lean} (Section~\ref{sec:formalization}) requires the nonterminal set $V \setminus Z$ to be independent, which fails in $G^+$ because exterior vertices in $E$ may be adjacent to one another.
+
+A \emph{routed core tree} for disjoint $P_1, \dots, P_N$ is a family of $N - 1$ pairwise vertex-disjoint core-to-core paths contracting to a spanning tree on $[N]$; several are \emph{globally vertex-disjoint} if all their physical paths are pairwise vertex-disjoint. A \emph{routed core skeleton} relaxes vertex-disjointness of the physical paths, requiring only that the $N - 1$ core-to-core paths contract to a spanning tree on $[N]$.
+
+\begin{theorem}[Block-Constrained Integral Core-Tree Routing]\label{thm:block-routing}
+Let $H_0$ be a simple graph with disjoint nonempty $P_1, \dots, P_N$ ($N \ge 2$), $C := \bigsqcup_i P_i$, $E := V(H_0) \setminus C$, block partitions $\mathcal{B}_i$ of $P_i$, $\mathcal{B} := \bigsqcup_i \mathcal{B}_i$, $k \ge 1$, and $M_k := 36(k + 1)$. Suppose $\tilde{y} : \mathcal{P}(H_0) \to \mathbb{R}_{\ge 0}$ satisfies:
+\begin{enumerate}
+  \item $\sum_{P \in \mathcal{P}(\{A, [N] \setminus A\})} \tilde{y}_P \ge M_k$ for every nontrivial bipartition $\{A, [N] \setminus A\}$ of $[N]$ (in particular, this follows whenever $\sum_{P \in \mathcal{P}(\Pi)} \tilde{y}_P \ge M_k(r(\Pi) - 1)$ for every partition $\Pi$ of $[N]$);
+  \item $\sum_{P : v \in V(P)} \tilde{y}_P \le 1$ for every $v \in E$;
+  \item $\sum_{v \in B} \sum_{P : v \in V(P)} \tilde{y}_P \le 1$ for every $B \in \mathcal{B}$.
+\end{enumerate}
+Then $H_0$ contains $k$ globally vertex-disjoint routed core trees hitting each $B \in \mathcal{B}$ in at most one physical vertex.
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1: Auxiliary graph $G^+$ and fractional flow.}
+Form the finite simple graph $G^+ = (Z \sqcup U, E^+)$ with independent terminal set $Z := \{z_1, \dots, z_N\}$ and nonterminals $U := E \sqcup \{u_B : B \in \mathcal{B}\}$, placing edges $z_i u_B$ ($B \in \mathcal{B}_i$), $E(H_0[E])$, $x u_B$ whenever $H_0$ joins $x \in E$ to $B$, and $u_B u_{B'}$ ($B \in \mathcal{B}_a, B' \in \mathcal{B}_b, a \ne b$) whenever $H_0$ joins $B$ to $B'$ (Figure~\ref{fig:aux-trimming}, left). Extending each $P \in \mathcal{P}(H_0)$ between $B_a \subseteq P_a$ and $B_b \subseteq P_b$ to a $z_a$-$z_b$ path $\widehat{P}$ via $z_a u_{B_a}$ and $u_{B_b} z_b$, define $x_e := \frac{1}{6} \sum_{P : e \in E(\widehat{P})} \tilde{y}_P$. Every $u \in U$ has degree $0$ or $2$ in $\widehat{P}$, so~(2)--(3) give $x(\delta_{E^+}(u)) \le 1/3$ (hence $x_e \le 1/3 \le 1$ since $Z$ is independent). For every $Z$-separating $S \subseteq V(G^+)$, let $A := \{i \in [N] : z_i \in S\}$; every $P \in \mathcal{P}(\{A, [N] \setminus A\})$ has $\widehat{P}$ crossing $\delta_{E^+}(S)$ at least once, so~(1) yields $x(\delta_{E^+}(S)) \ge M_k / 6 = 6k + 6$.
+
+\smallskip\noindent\emph{Step 2: Subcubic rounding and $Z$-connector extraction.}
+Lemma~\ref{lem:subcubic-rounding} yields a spanning subgraph $F \subseteq G^+$ with $|\delta_F(S)| \ge 6k + 6$ on every $Z$-separating $S$ and $d_F(u) \le 3$ for every $u \in U$. By DeVos--McDonald--Pivotto~\cite[Theorem~1.6]{DeVosMcDonaldPivotto2016}, $F$ contains $k$ pairwise edge-disjoint $Z$-connectors $H_1, \dots, H_k \subseteq F$. Because every $u \in U$ has even degree $d_{H_j}(u) \in \{0, 2\}$ and $\sum_{j=1}^k d_{H_j}(u) \le d_F(u) \le 3$, each $u \in U$ has degree $2$ in at most one $H_j$, so the active nonterminal sets of $H_1, \dots, H_k$ are pairwise disjoint. Discarding $Z$-disjoint components of $H_j$ and suppressing degree-$2$ nonterminals turns $H_j$ into a connected graph on $Z$; taking a spanning tree $T'_j$ on $Z$ represents its $N - 1$ edges by globally nonterminal-disjoint simple $Z$-paths $\{Q_e : e \in E(T'_j)\}$.
+
+\smallskip\noindent\emph{Step 3: Sequential fundamental-cut trimming.}
+Fix $j \in [k]$ and trim the $N - 1$ edges of $T'_j$ one by one (Figure~\ref{fig:aux-trimming}, right). For an untrimmed edge $e = z_a z_b$ of the current spanning tree $T$ with fundamental cut $(A_e, B_e)$ of $Z$ and representing path $Q$, delete the endpoints $z_a, z_b$ from $Q$ and split $Q - \{z_a, z_b\}$ at all block-vertices $u_B$, labelling each $u_B$ ($B \in \mathcal{B}_i$) by $z_i$. Because the first label lies in $A_e$ and the last in $B_e$, some consecutive segment $P$ runs between $u_{B_{a'}}$ ($z_{a'} \in A_e$) and $u_{B_{b'}}$ ($z_{b'} \in B_e$) with all internal vertices strictly in $E$. Replacing $e$ by $z_{a'} z_{b'}$ in $T$ and $Q$ by $P$ preserves a spanning tree on $Z$ and global nonterminal disjointness. After trimming all $k$ trees, every used block-vertex $u_B$ appears as a single degree-$1$ endpoint across all $k$ trees; lifting each used $u_B$ to a physical vertex of $B$ incident with its unique path edge yields the $k$ globally vertex-disjoint routed core trees.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[
+  >=Stealth,
+  term/.style={rectangle, draw=darkblue, fill=darkblue!18, thick, minimum size=5.5mm, inner sep=1pt, font=\scriptsize},
+  blk/.style={circle, draw=black, fill=white, minimum size=5.5mm, inner sep=1pt, font=\scriptsize},
+  ext/.style={circle, draw=black!75, fill=black!10, minimum size=5.5mm, inner sep=1pt, font=\scriptsize},
+  conn/.style={draw=darkblue, line width=1.25pt},
+  muted/.style={draw=black!40, thin}
+]
+  % Left panel: G^+
+  \begin{scope}[xshift=0cm]
+    \node[font=\footnotesize\bfseries] at (2.1, 2.55) {Auxiliary graph $G^+ = (Z \sqcup U, E^+)$};
+    \node[term] (z1) at (0.5, 1.85) {$z_1$};
+    \node[term] (z2) at (2.1, 1.85) {$z_2$};
+    \node[term] (z3) at (3.7, 1.85) {$z_3$};
+
+    \node[blk] (b1) at (0.3, 0.75) {$u_{B_1}$};
+    \node[blk] (b2) at (1.5, 0.75) {$u_{B_2}$};
+    \node[blk] (b3) at (2.7, 0.75) {$u_{B_3}$};
+    \node[blk] (b4) at (3.9, 0.75) {$u_{B_4}$};
+
+    \node[ext] (e1) at (0.9, -0.35) {$x_1$};
+    \node[ext] (e2) at (2.1, -0.35) {$x_2$};
+    \node[ext] (e3) at (3.3, -0.35) {$x_3$};
+
+    \draw[dashed, rounded corners=4pt, draw=black!45] (-0.25, -1.02) rectangle (4.45, 1.22);
+    \node[font=\scriptsize, anchor=east] at (4.35, -0.82) {$U$ ($d_F \le 3$)};
+
+    % Background edges (in F \setminus H_j, keeping d_F <= 3 on U)
+    \draw[muted] (z1) -- (b2) (b1) -- (b3) (e2) -- (e3);
+    % Active Z-connector H_j (d_{H_j}(u) = 2 for all u in U)
+    \draw[conn] (z1) -- (b1) -- (e1) -- (e2) -- (b2) -- (z2);
+    \draw[conn] (z2) -- (b3) -- (e3) -- (b4) -- (z3);
+    \node[font=\scriptsize, darkblue] at (2.1, -1.32) {bold: connector $H_j$ ($d_{H_j}(u) \in \{0, 2\}$ on $U$)};
+  \end{scope}
+
+  % Right panel: Fundamental-cut trimming
+  \begin{scope}[xshift=6.6cm]
+    \node[font=\footnotesize\bfseries] at (3.5, 2.55) {Fundamental-cut trimming on $(A_e, B_e)$};
+    \draw[dashed, thick, black!50] (3.5, 0.90) -- (3.5, 2.15);
+    \draw[dashed, thick, black!50] (3.5, -0.95) -- (3.5, 0.20);
+    \node[font=\scriptsize, anchor=east] at (3.35, 2.05) {$A_e \subseteq Z$};
+    \node[font=\scriptsize, anchor=west] at (3.65, 2.05) {$B_e \subseteq Z$};
+
+    \node[term] (za) at (0.4, 1.40) {$z_a$};
+    \node[blk] (uba) at (1.15, 0.55) {$u_{B_a}$};
+    \node[ext] (x0) at (1.95, 0.55) {$x$};
+    \node[blk] (ubap) at (2.80, 0.55) {$u_{B_{a'}}$};
+    \node[ext] (x1) at (3.50, 0.55) {$y$};
+    \node[blk] (ubbp) at (4.20, 0.55) {$u_{B_{b'}}$};
+    \node[ext] (x2) at (5.05, 0.55) {$w$};
+    \node[blk] (ubb) at (5.85, 0.55) {$u_{B_b}$};
+    \node[term] (zb) at (6.60, 1.40) {$z_b$};
+
+    \node[term] (zap) at (2.80, 1.40) {$z_{a'}$};
+    \node[term] (zbp) at (4.20, 1.40) {$z_{b'}$};
+
+    % Old trimmed-away ends
+    \draw[muted, densely dashed] (za) -- (uba) -- (x0) -- (ubap);
+    \draw[muted, densely dashed] (ubbp) -- (x2) -- (ubb) -- (zb);
+    % Kept crossing segment P
+    \draw[conn] (ubap) -- (x1) -- (ubbp);
+    \draw[conn, dotted] (zap) -- (ubap) (zbp) -- (ubbp);
+    \draw[->, conn] (2.80, -0.02) -- node[below=2pt, font=\scriptsize, darkblue, fill=white, inner sep=1.5pt] {kept segment $P$ (interior in $E$)} (4.20, -0.02);
+    \node[font=\scriptsize] at (3.5, -1.32) {replaces $e = z_a z_b$ by $z_{a'} z_{b'}$ across $(A_e, B_e)$};
+  \end{scope}
+\end{tikzpicture}
+\caption{Theorem~\ref{thm:block-routing}: the auxiliary simple graph $G^+$ with subcubic nonterminals $U$ (left), and fundamental-cut trimming extracting a core-to-core crossing segment $P$ from a suppressed $Z$-path $Q$ (right).}\label{fig:aux-trimming}
+\end{figure}
+
+\begin{corollary}[Core-Clone Preliminary $K$-Skeletons]\label{cor:core-clones}
+Let $G$ be $\tau$-tough with disjoint $P_1, \dots, P_N$ ($N \ge 2$, $|P_i| \ge m > 0$), $C := \bigsqcup_i P_i$, $E := V(G) \setminus C$, $K \ge 1$, $M_K := 36(K + 1)$, $\tau \ge \max\{m, 2M_K\}$, and $a := \lceil 8M_K / m \rceil$. Then $G$ contains $K$ routed core skeletons whose indexed family $\mathcal{P}_{\mathrm{orig}}$ of $K(N - 1)$ paths has pairwise vertex-disjoint exterior traces $\{V(P) \cap E\}$ and uses every physical core vertex $v \in C$ in at most $a$ paths.
+\end{corollary}
+
+\begin{proof}
+Scale Theorem~\ref{thm:fractional-packing} by $M_K$: exterior loads are $\le 2M_K/\tau \le 1$ and core loads are $\le 8M_K/m \le a$. Replace each $v \in P_i$ by $a$ independent clones inheriting its edges outside $P_i$, split $\tilde{y}_P$ equally across its $a^2$ cloned copies, apply Theorem~\ref{thm:block-routing} ($k = K$, singleton clone blocks), and project back to $G$.
+\end{proof}
+
+\subsection{Additive matroid basis rounding and \texorpdfstring{$k$}{k}-fold graphic matroid union}\label{subsec:matroid-rounding}
+
+The next lemma is an additive $+2\Delta$ basis-rounding variant in the iterative-rounding framework of Kir\'aly, Lau, and Singh~\cite{KiralyLauSingh2012}.
+
+\begin{lemma}[Additive Matroid Basis Rounding]\label{lem:matroid-rounding}
+Let $M = (S, \mathcal{I})$ be a finite matroid, let $A \in \mathbb{R}_{\ge 0}^{R \times S}$ have every column sum at most $\Delta \ge 0$, and let $u \in \mathbb{R}^R$. If $z \in \mathbb{R}_{\ge 0}^S$ satisfies $z(X) \le \rk_M(X)$ ($\forall X \subseteq S$), $z(S) = \rk_M(S)$, and $Az \le u$, then some basis $Z \in \mathcal{B}(M)$ satisfies $(A\mathbf{1}_Z)_r \le u_r + 2\Delta$ for all $r \in R$.
+\end{lemma}
+
+\begin{proof}
+Maintain independent $F \subseteq S$, undecided $S' \subseteq S \setminus F$, and active rows $R_{\mathrm{act}} \subseteq R$ (initially $\varnothing, S, R$), with $M' := (M / F)|_{S'}$ and $u'_r := u_r - \sum_{e \in F} A_{r, e}$, preserving: (M1)~$\rk_{M'}(S') = \rk_M(S) - |F|$; (M2)~feasibility of the residual polytope $\mathcal{R}$ on $S'$; and (M3)~$\sum_{e \in F \cup S'} A_{r, e} \le u_r + 2\Delta$ for $r \in R \setminus R_{\mathrm{act}}$. When $S' = \varnothing$, $Z := F$ works.
+
+While $S' \ne \varnothing$, take an extreme point $z \in \mathcal{R}$. If $z_e = 0$ for some $e \in S'$, delete $e$ from $S'$ (rank persists since $z(S' \setminus \{e\}) = \rk_{M'}(S')$). If $z_e = 1$ for some $e \in S'$, then $e$ is not a loop of $M'$; move $e$ to $F$ and contract $e$ (for $X \subseteq S' \setminus \{e\}$, $z(X) = z(X \cup \{e\}) - 1 \le \rk_{M'}(X \cup \{e\}) - 1 = \rk_{M'/e}(X)$). Otherwise $0 < z_e < 1$ on $S'$. By submodularity of $\rk_{M'}$, tight sets $\mathcal{T} := \{X \subseteq S' : z(X) = \rk_{M'}(X)\}$ are closed under $\cup$ and $\cap$, so a maximal chain $\varnothing = X_0 \subsetneq X_1 \subsetneq \dots \subsetneq X_p \subseteq S'$ in $\mathcal{T}$ spans $\{\mathbf{1}_X : X \in \mathcal{T}\}$. Extend to a basis of $\mathbb{R}^{S'}$ using tight rows $R' \subseteq R_{\mathrm{act}}$ ($p + |R'| = |S'|$). Each $D_i := X_i \setminus X_{i-1}$ has integral weight $z(D_i) = \rk_{M'}(X_i) - \rk_{M'}(X_{i-1}) \ge 1$ with $z_e < 1$, forcing $|D_i| \ge 2$, hence $p \le |S'|/2$ and $|R'| \ge |S'|/2$. Averaging $\sum_{r \in R'} \sum_{e \in S'} A_{r, e} \le \Delta |S'| \le 2\Delta |R'|$ yields $r^* \in R'$ with $\sum_{e \in S'} A_{r^*, e} \le 2\Delta$, so $\sum_{e \in F \cup S'} A_{r^*, e} \le u_{r^*} + 2\Delta$ (as $u'_{r^*} \ge 0$); drop $r^*$ from $R_{\mathrm{act}}$. Every step shrinks $|S'| + |R_{\mathrm{act}}|$.
+\end{proof}
+
+\begin{lemma}[$k$-Fold Graphic Matroid Union~{\cite{NashWilliams1961,EdmondsFulkerson1965,Edmonds1970}}]\label{lem:k-forest-matroid}
+Let $N \ge 2, k \ge 1$, and let $G_S = ([N], S)$ be a loopless multigraph. Then $\mathcal{I}_k := \{I \subseteq S : I \text{ partitions into } k \text{ forests}\}$ defines a matroid $M(G_S)^{\vee k} := (S, \mathcal{I}_k)$. If $S$ is a disjoint union of $r \ge k$ spanning trees, its rank is $k(N - 1)$, its bases are the disjoint unions of $k$ spanning trees, and $z \equiv k / r$ lies in its base polytope.
+\end{lemma}
+
+\begin{proof}
+Orient each $e \in S$ with signed incidence vector $b_e \in \mathbb{Q}^N$ ($F$ is a forest iff $\{b_e : e \in F\}$ is independent). Over $\mathbb{F} := \mathbb{Q}(\{t_{e, i}\})$, form the $(kN) \times |S|$ matrix $M$ stacking $t_{e, 1} b_e, \dots, t_{e, k} b_e$ in column $e$. For $I \subseteq S$ and $R_1, \dots, R_k \subseteq [N]$ with $\sum_i |R_i| = |I|$, block Laplace expansion gives
+\[
+  \det M[R_1 \sqcup \dots \sqcup R_k,\, I] \;=\; \sum_{\substack{I = F_1 \sqcup \dots \sqcup F_k \\ |F_i| = |R_i|}} \varepsilon(F_1, \dots, F_k) \prod_{i=1}^k \Bigl(\prod_{e \in F_i} t_{e, i}\Bigr) \det\bigl((b_e)_{R_i, F_i}\bigr).
+\]
+Distinct partitions yield distinct monomials, so $I$ is column-independent over $\mathbb{F}$ iff $I \in \mathcal{I}_k$. When $S = T_1 \sqcup \dots \sqcup T_r$, $\rk(S) = k(N - 1)$ and $z \equiv k/r$ averages the $\binom{r}{k}$ basis indicators $\mathbf{1}_{\bigsqcup_{j \in A} T_j}$.
+\end{proof}
+
+\subsection{Cyclic binary directed component covers and parity assembly}\label{subsec:cyclic-binary}
+
+Unlike acyclic-forest covers, the directed child graph below allows directed cycles (including opposite arcs on one edge), applying uniformly to both unoriented pools (Sections~\ref{sec:paths} and~\ref{sec:stars-joins}) and acyclic orientations (Section~\ref{sec:tree-alpha}).
+
+\begin{lemma}[Open and closed covers of rooted binary trees]\label{lem:binary-tree-covers}
+Let $T$ be a finite rooted tree directed away from its root whose nonleaves are exterior vertices of out-degree $2$ and whose leaves are core vertices. Then $T$ admits:
+\begin{enumerate}
+  \item a \emph{closed cover}: pairwise vertex-disjoint simple paths of length at least $2$ with distinct core endpoints partitioning the exterior vertices as internal vertices (empty if $T$ is a core leaf);
+  \item an \emph{open cover}: such a closed family plus a disjoint simple path $P_{\mathrm{open}}$ from the root to a core leaf (trivial if the root is core) partitioning the remaining exterior vertices with the root (if exterior) of degree $1$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Induct on $|V(T)|$. A singleton core leaf is immediate. Otherwise let root $x$ have child subtrees $T_L, T_R$: joining open covers of $T_L, T_R$ through $x$ gives a closed cover; extending an open cover of $T_L$ to $x$ together with a closed cover of $T_R$ gives an open cover.
+\end{proof}
+
+\begin{lemma}[Covers of cyclic binary directed components]\label{lem:cyclic-binary-covers}
+Let $\mathcal{D}$ be a finite loopless digraph on $E' \sqcup C'$ where every $x \in E'$ has out-degree $2$, every $c \in C'$ has out-degree $0$, and every vertex has in-degree at most $1$ (opposite arcs allowed). Then:
+\begin{enumerate}
+  \item every weak component admits a closed cover of pairwise vertex-disjoint simple paths in the underlying simple graph of length at least $2$ with distinct endpoints in $C'$ partitioning its $E'$-vertices as internal vertices (empty for an isolated $C'$-vertex);
+  \item every weak component containing an in-degree-$0$ vertex is a rooted binary tree as in Lemma~\ref{lem:binary-tree-covers}, and distinct in-degree-$0$ vertices lie in distinct components and may independently receive open covers.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Tracing predecessors backward from any vertex reaches either a unique in-degree-$0$ root or a unique directed cycle (any second root or cycle forces in-degree $\ge 2$). Rooted components satisfy Lemma~\ref{lem:binary-tree-covers}, proving~(2) and the rooted case of~(1). If a component has a directed cycle $\Gamma$ of length $k \ge 2$, every vertex of $\Gamma$ lies in $E'$ (since $C'$ has out-degree $0$) and its second out-neighbor roots a pairwise disjoint acyclic binary tree branch outside $\Gamma$ (any merger or cycle would force in-degree $\ge 2$). For $k \ge 3$, delete one arc of $\Gamma$, give its two endpoint branches open covers joined along $\Gamma$, and give the other $k - 2$ branches closed covers; for $k = 2$ (opposite arcs on edge $xy$), join open covers of both branches across the single edge $xy$ (length $\ge 3$, simple), retaining both closed families.
+\end{proof}
+
+\begin{theorem}[Cyclic Binary Cover and Parity Assembly]\label{thm:binary-assembly}
+Let $H$ be a simple graph with $V(H) = C \sqcup E$, $C = \bigsqcup_{i=1}^N P_i$ ($N \ge 1$). Suppose $T_1^*, T_2^*$ are two globally vertex-disjoint routed core trees in $H$ when $N \ge 2$ (else $T_1^* = T_2^* := \varnothing$), put $W := V(T_1^* \cup T_2^*)$, and suppose pairwise disjoint sets $S(x) \subseteq N_H(x) \setminus W$ of size $|S(x)| \ge 2$ are given for all $x \in E$. Then:
+\begin{enumerate}
+  \item \emph{(Optional external paths)} Let $\widetilde{G} \supseteq H$ and let $\mathcal{W}_{\mathrm{comp}}$ be a (possibly empty) family of pairwise vertex-disjoint simple paths in $\widetilde{G}$ of length at least $2$ with distinct endpoints in $C \setminus (W \cup \bigcup_{x \in E} S(x))$ and internal vertices partitioning $V(\widetilde{G}) \setminus V(H)$, assuming $N \ge 2$, $E \ne \varnothing$, or $\mathcal{W}_{\mathrm{comp}} \ne \varnothing$. Then $\widetilde{G}$ contains a nonempty family $\mathcal{W} \supseteq \mathcal{W}_{\mathrm{comp}}$ of pairwise vertex-disjoint simple paths such that: (a)~every path has length $\ge 1$, distinct endpoints in $C \cap (W \cup \bigcup_{x \in E} S(x) \cup V(\mathcal{W}_{\mathrm{comp}}))$, and no intra-core edge; (b)~internal vertices partition $V(\widetilde{G}) \setminus C$; (c)~the core quotient $M(\mathcal{W})$ on $[N]$ is connected and even.
+  \item \emph{(External-anchor assembly)} If $H = G - \{u, v\}$ ($u \ne v$) and distinct $c_u \in N_G(u) \cap V(H), c_v \in N_G(v) \cap V(H)$ avoid $W \cup \bigcup_{x \in E} S(x)$, then $G^+ := G + uv$ contains a nonempty family $\mathcal{W}$ satisfying~(a)--(c) for exterior $E \cup \{u, v\}$, endpoints in $C \cap (W \cup \bigcup_{x \in E} S(x) \cup \{c_u, c_v\})$, and a unique compulsory path $P_{uv}^*$ traversing $uv$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1: Child digraph and spoke branches.}
+Direct arcs from each $x \in E \setminus W$ to two vertices of $S(x)$, forming a digraph $\mathcal{D}$ on $(E \setminus W) \sqcup (C \setminus W)$ satisfying Lemma~\ref{lem:cyclic-binary-covers}. For each $z \in V(T_2^*) \cap E$, pick one child $c(z) \in S(z)$; these distinct vertices have in-degree $0$ in $\mathcal{D}$, so Lemma~\ref{lem:cyclic-binary-covers}(2) yields disjoint rooted binary trees $T_z$ with open covers $(\mathcal{C}_z, A_z)$ ($A_z$ from $c(z)$ to a core leaf $a_z \in C$) and \emph{spokes} $z c(z) A_z$. In~(2), $c_u, c_v$ likewise have in-degree $0$ and root disjoint trees with open covers $(\mathcal{C}_u, A_u), (\mathcal{C}_v, A_v)$ ($a_u, a_v \in C$), giving the compulsory path $P_{uv}^* := a_u A_u^{\mathrm{rev}} c_u - u - v - c_v A_v a_v$ in $G^+$ (length $\ge 3$, $a_u \ne a_v$); in~(1), endpoints of $\mathcal{W}_{\mathrm{comp}}$ are isolated in $\mathcal{D}$. Give all remaining weak components of $\mathcal{D}$ closed covers $\mathcal{C}_{\mathrm{rem}}$ via Lemma~\ref{lem:cyclic-binary-covers}(1).
+
+\smallskip\noindent\emph{Step 2: $\OFF$/$\ON$ parity toggling along $T_2^*$.}
+To each path $P = (v_0, \dots, v_\ell) \in T_2^*$ ($v_0 \in P_a, v_\ell \in P_b, a \ne b$), assign two path families $\mathcal{W}_{\OFF}(P), \mathcal{W}_{\ON}(P)$ (Figure~\ref{fig:off-on-toggle}):
+\begin{itemize}
+  \item if $\ell = 1$, set $\mathcal{W}_{\OFF}(P) := \varnothing$ and $\mathcal{W}_{\ON}(P) := \{(v_0, v_1)\}$;
+  \item if $\ell \ge 2$, both states retain $\bigcup_{t=1}^{\ell-1} \mathcal{C}_{v_t}$ and all spokes $v_t c(v_t) A_{v_t}$, while $\OFF$ retains the odd edges $v_{2j-1} v_{2j}$ and $\ON$ retains the even edges $v_{2j} v_{2j+1}$ (including $v_0 v_1$, and including $v_{\ell-1} v_\ell$ in $\ON$ if $\ell$ is odd and in $\OFF$ if $\ell$ is even).
+\end{itemize}
+Every internal vertex $v_t$ ($1 \le t \le \ell - 1$) receives degree $2$ (one spoke plus one edge of $P$), yielding pairwise vertex-disjoint simple paths of length at least $2$ partitioning $\{v_1, \dots, v_{\ell-1}\} \cup \bigcup_{t=1}^{\ell-1} (V(T_{v_t}) \cap E)$. Switching $P$ from $\OFF$ to $\ON$ changes the used core endpoints by symmetric difference $\{v_0, v_\ell\}$ (adding both when $\ell$ is odd, replacing $v_\ell$ by $v_0$ when $\ell$ is even), toggling precisely the degree parities of $a$ and $b$ in the core quotient.
+
+\smallskip\noindent\emph{Step 3: Global parity repair.}
+Set $\mathcal{W}_0 := T_1^* \cup \mathcal{C}_{\mathrm{rem}} \cup \bigcup_{P \in T_2^*} \mathcal{W}_{\OFF}(P) \cup \mathcal{W}_{\mathrm{ext}}$, where $\mathcal{W}_{\mathrm{ext}} := \mathcal{W}_{\mathrm{comp}}$ in~(1) and $\mathcal{W}_{\mathrm{ext}} := \{P_{uv}^*\} \cup \mathcal{C}_u \cup \mathcal{C}_v$ in~(2). If $N = 1$, then $\mathcal{W} := \mathcal{W}_0$ is nonempty and every path is a loop on $\{1\}$, so $M(\mathcal{W})$ is connected and even. If $N \ge 2$, let $O \subseteq [N]$ be the odd-degree vertices of $M(\mathcal{W}_0)$ ($|O|$ even), root the spanning tree $T_2^*$ arbitrarily, and toggle from $\OFF$ to $\ON$ every $P \in T_2^*$ whose child subtree contains an odd number of vertices of $O$. The resulting family $\mathcal{W}$ keeps $T_1^*$ and $\mathcal{W}_{\mathrm{ext}}$ intact and makes $M(\mathcal{W})$ connected and even.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[
+  >=Stealth,
+  core/.style={rectangle, draw=darkblue, fill=darkblue!15, thick, minimum size=5.5mm, inner sep=1pt, font=\scriptsize},
+  ext/.style={circle, draw=black, fill=black!8, minimum size=5.5mm, inner sep=1pt, font=\scriptsize},
+  child/.style={circle, draw=black!75, fill=white, minimum size=5mm, inner sep=1pt, font=\tiny},
+  act/.style={draw=darkblue, line width=1.35pt},
+  off/.style={draw=black!35, densely dashed}
+]
+  % Left: OFF state (ell = 3)
+  \begin{scope}[xshift=0cm]
+    \node[font=\footnotesize\bfseries] at (2.7, 2.0) {$\mathcal{W}_{\OFF}(P)$ ($\ell = 3$, odd)};
+    \node[core] (v0) at (0.3, 1.25) {$v_0$};
+    \node[ext]  (v1) at (1.9, 1.25) {$v_1$};
+    \node[ext]  (v2) at (3.5, 1.25) {$v_2$};
+    \node[core] (v3) at (5.1, 1.25) {$v_3$};
+    \node[font=\scriptsize, darkblue] at (0.3, 1.72) {$\in P_a$};
+    \node[font=\scriptsize, darkblue] at (5.1, 1.72) {$\in P_b$};
+
+    \node[child] (c1) at (1.9, 0.35) {$c_1$};
+    \node[child] (c2) at (3.5, 0.35) {$c_2$};
+    \node[core]  (a1) at (1.9, -0.55) {$a_1$};
+    \node[core]  (a2) at (3.5, -0.55) {$a_2$};
+
+    \draw[off] (v0) -- (v1);
+    \draw[act] (v1) -- (v2);
+    \draw[off] (v2) -- (v3);
+    \draw[act] (v1) -- (c1);
+    \draw[act] (v2) -- (c2);
+    \draw[act] (c1) -- node[left, font=\tiny] {$A_1$} (a1);
+    \draw[act] (c2) -- node[right, font=\tiny] {$A_2$} (a2);
+
+    \node[font=\scriptsize] at (2.7, -1.10) {1 path: $a_1 \leadsto v_1 - v_2 \leadsto a_2$ (ports $\{a_1, a_2\}$)};
+  \end{scope}
+
+  % Arrow between panels
+  \draw[<->, thick, darkblue] (5.85, 0.85) -- node[above, font=\scriptsize] {toggle} (6.85, 0.85);
+
+  % Right: ON state (ell = 3)
+  \begin{scope}[xshift=7.3cm]
+    \node[font=\footnotesize\bfseries] at (2.7, 2.0) {$\mathcal{W}_{\ON}(P)$ ($\ell = 3$, odd)};
+    \node[core] (v0) at (0.3, 1.25) {$v_0$};
+    \node[ext]  (v1) at (1.9, 1.25) {$v_1$};
+    \node[ext]  (v2) at (3.5, 1.25) {$v_2$};
+    \node[core] (v3) at (5.1, 1.25) {$v_3$};
+    \node[font=\scriptsize, darkblue] at (0.3, 1.72) {$\in P_a$};
+    \node[font=\scriptsize, darkblue] at (5.1, 1.72) {$\in P_b$};
+
+    \node[child] (c1) at (1.9, 0.35) {$c_1$};
+    \node[child] (c2) at (3.5, 0.35) {$c_2$};
+    \node[core]  (a1) at (1.9, -0.55) {$a_1$};
+    \node[core]  (a2) at (3.5, -0.55) {$a_2$};
+
+    \draw[act] (v0) -- (v1);
+    \draw[off] (v1) -- (v2);
+    \draw[act] (v2) -- (v3);
+    \draw[act] (v1) -- (c1);
+    \draw[act] (v2) -- (c2);
+    \draw[act] (c1) -- node[left, font=\tiny] {$A_1$} (a1);
+    \draw[act] (c2) -- node[right, font=\tiny] {$A_2$} (a2);
+
+    \node[font=\scriptsize] at (2.7, -1.10) {2 paths: $v_0 - v_1 \leadsto a_1,\; a_2 \leadsto v_2 - v_3$ ($\oplus \{v_0, v_3\}$)};
+  \end{scope}
+\end{tikzpicture}
+\caption{Theorem~\ref{thm:binary-assembly}: $\OFF$ versus $\ON$ states on a spoked path $P = (v_0, v_1, v_2, v_3)$ of $T_2^*$ ($\ell = 3$). Every internal vertex $v_t$ keeps degree $2$, while toggling changes the core port set by symmetric difference $\{v_0, v_3\}$ (and for even $\ell$, replaces $v_\ell$ by $v_0$), flipping only the degree parities of $a$ and $b$ in $M(\mathcal{W})$.}\label{fig:off-on-toggle}
+\end{figure}

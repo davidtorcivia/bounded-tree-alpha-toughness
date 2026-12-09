@@ -1,0 +1,113 @@
+\section{Limits of Independent Routing and the Forest-Free Frontier}\label{app:limits}
+
+This appendix records structural constructions illustrating why independent pool selection with fixed-path shortening does not by itself bound matroid rounding columns beyond the classes handled directly by Theorems~\ref{thm:Ph-free} and~\ref{thm:stars-main}, and outlines the chromatic, biclique, and degeneracy frontier together with open problems.
+
+\subsection{Broom geodesic dichotomy and fork-free column witnesses}\label{subsec:broom-boundary}
+
+For integers $h \ge 3$ and $d \ge 2$, the \emph{broom} $B_{h, d}$ is obtained from $P_h$ by attaching $d$ leaves to one endpoint (so $B_{3, 2}$ is the fork).
+
+\begin{lemma}[Neighborhood independence along a geodesic]\label{lem:broom-geodesic}
+Let $h \ge 3, d \ge 2$, and let $H$ be $B_{h, d}$-free. If $x \in V(H)$ has another vertex at distance at least $h + 1$ in its component, then $\alpha(H[N_H(x)]) \le 3(d - 1)$; hence if $H$ is $w$-colorable, $d_H(x) \le 3w(d - 1)$.
+\end{lemma}
+
+\begin{proof}
+Let $(v_0 = x, v_1, \dots, v_{h+1})$ be the prefix of a geodesic to a vertex at distance at least $h + 1$. For $u \in N_H(x)$, let $j(u)$ be the largest index $j \ge 0$ with $u v_j \in E(H)$. Every $u \notin \{v_0, \dots, v_{h+1}\}$ has $j(u) \le 2$ (else $v_0 u v_{j(u)}$ shortens the geodesic), while $v_1$ has $j(v_1) = 2$. Partition $N_H(x) = A_0 \sqcup A_1 \sqcup A_2$ by $j(u) = j$. For each $j \in \{0, 1, 2\}$, any independent $d$-set in $A_j$ with $(v_j, \dots, v_{j+h-1})$ induces $B_{h, d}$ ($v_1 \in A_2$ is disjoint from $\{v_2, \dots, v_{h+1}\}$), so $\alpha(H[A_j]) \le d - 1$, giving $\alpha(H[N_H(x)]) \le 3(d - 1)$.
+\end{proof}
+
+\begin{corollary}[Hereditary degree--diameter dichotomy]\label{cor:broom-diameter}
+Let $H$ be a $w$-colorable $B_{h, d}$-free graph and put $c := 3w(d - 1)$. Every vertex of degree greater than $c$ lies in a component of diameter at most $2h$, and every component of diameter greater than $2h$ satisfies $\alpha(H[N_H(x)]) \le 3(d - 1)$ and $d_H(x) \le c$ everywhere. Both hold hereditarily in every induced subgraph with the same constants.
+\end{corollary}
+
+\begin{proof}
+Immediate from Lemma~\ref{lem:broom-geodesic} (a vertex in a component of diameter $> 2h$ lies at distance $> h$ from an endpoint of a diametral pair) and heredity.
+\end{proof}
+
+\begin{corollary}[Blocked-route alternative]\label{cor:broom-blocked-routing}
+Let $C$ be the union of disjoint cores in $G$ with $E := V(G) \setminus C$ such that $G[E]$ is $w$-colorable and $B_{h, d}$-free. Choose vertex-disjoint core-to-core paths with fixed physical endpoints minimizing total length. For one path $P$, set $B_P := \bigcup_{P' \ne P} (V(P') \cap E)$. If $P - C$ has more than $2h$ edges, its component $K_P$ in $G[E \setminus B_P]$ satisfies $\Delta(K_P) \le c := 3w(d - 1)$, so every $x \in E \setminus B_P$ adjacent to $V(P) \cap E$ satisfies $|Q(x) \cap E \cap B_P| \ge |Q(x) \cap E| - c$ for any pool $Q(x) \subseteq N_G(x)$.
+\end{corollary}
+
+\begin{proof}
+Minimality makes $P - C$ a geodesic in $G[E \setminus B_P]$ of length $> 2h$; apply Corollary~\ref{cor:broom-diameter}.
+\end{proof}
+
+Because $B_P$ can be arbitrarily large, Corollary~\ref{cor:broom-blocked-routing} does not bound rounding columns. Indeed, the next two propositions construct arbitrarily tough fork-free witnesses---both complete-join and \emph{co-connected}---with genuine disjoint neighbor pools, an exterior $I_a \vee P_r$ devoid of all uniform absorbers, and unbounded induced-path rounding columns.
+
+\begin{proposition}[Unbounded rounding columns in arbitrarily tough fork-free graphs]\label{prop:broom-column-witness}
+Fix integers $m \ge 4$, $D \ge 1$, and a real number $T \ge 1$. For every $a \ge 2$ and $r := aD$, there exist $T$-tough graphs $G_{\mathrm{join}}$ and $G_{\mathrm{bull}}$ such that:
+\begin{enumerate}
+  \item $G_{\mathrm{join}}$ is both fork-free and $(K_{1, 3} \cup P_1)$-free (hence $B_{h, d}$-free for all $h \ge 3, d \ge 2$), while $G_{\mathrm{bull}}$ is \emph{co-connected} and fork-free;
+  \item each admits an inclusion-maximal packing of disjoint $m$-cliques whose exterior is $G[E] = I_a \vee P_r$ ($3$-colorable, with $\delta(G[E]) = \min\{aD, a + 1\} \ge a \to \infty$);
+  \item each admits pairwise disjoint genuine neighbor pools $Q(x) \subseteq N_G(x)$ of size $D$ ($x \in E$) and an induced core-to-core path $P$ with internal vertices in $E$ having rounding column $\sum_{x \in E} |Q(x) \cap V(P)| = aD = r \to \infty$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Let $J$ consist of an induced path $P_r = (v_1, \dots, v_r)$ and two disjoint $m$-cliques $A, B$ complete to $v_1$ and $v_r$, respectively (no other edges leave $A$ or $B$); then $J$ is claw-free (every neighborhood is a clique plus at most one vertex, or has size $2$). Put $H := I_a \vee J$ of order $n_H := a + r + 2m$. Because $\overline{B_{3, 2}}$ and $\overline{K_{1, 3} \cup P_1}$ are connected and $I_a, J$ are claw-free, $H$ is both fork-free and $(K_{1, 3} \cup P_1)$-free. Choose a multiple $M$ of $m$ with $M \ge \max\{Dr,\; T(n_H + 2)\}$.
+\begin{itemize}
+  \item \emph{Complete-join witness:} Set $G_{\mathrm{join}} := K_M \vee H$. Again $G_{\mathrm{join}}$ is fork-free and $(K_{1, 3} \cup P_1)$-free, and every separating cut deletes all of $K_M$ and leaves at most $n_H$ components, so $\tau(G_{\mathrm{join}}) \ge M / n_H \ge T$.
+  \item \emph{Co-connected bull witness:} Let $B_{\mathrm{bull}}$ be the triangle $a_0 b_0 c_0$ with pendant edges $d_0 a_0, e_0 b_0$ (claw-free, self-complementary, with $B_{\mathrm{bull}} - N[c_0] = \{d_0, e_0\}$ independent, so $c_0$ is not an endpoint of any induced $P_4$). Form $G_{\mathrm{bull}}$ by substituting $H$ into $c_0$ and four disjoint $M$-cliques $K_a, K_b, K_d, K_e$ into $a_0, b_0, d_0, e_0$. Since $\overline{B_{\mathrm{bull}}}$ is connected, $G_{\mathrm{bull}}$ is co-connected; by Lemma~\ref{lem:fork-substitution}, $G_{\mathrm{bull}}$ is fork-free. Any separating cut $S$ of $G_{\mathrm{bull}}$ must contain $K_a$ or $K_b$ (else surviving $x_a \in K_a, x_b \in K_b$ dominate $G_{\mathrm{bull}} - S$ via $x_a x_b$): containing exactly one (say $K_a \subseteq S$ with $x_b \in K_b \setminus S$) keeps $(K_b \cup K_e \cup H) \setminus S$ connected via $x_b$ and $K_d \setminus S$ a clique, leaving at most $2$ components (ratio $\ge M / 2 \ge T$); containing both leaves at most $n_H + 2$ components (ratio $\ge 2M / (n_H + 2) \ge 2T$). Hence $\tau(G_{\mathrm{bull}}) \ge T$.
+\end{itemize}
+In $G_{\mathrm{join}}$ (resp., $G_{\mathrm{bull}}$), pack $A, B$, and the $M / m$ (resp., $4M / m$) disjoint $m$-cliques partitioning $K_M$ (resp., $K_a, K_b, K_d, K_e$) as cores. The exterior is $I_a \vee P_r$, which is $3$-colorable with $\omega = 3 < m$ (maximal) and $\delta = \min\{aD, a + 1\} \ge a$. Partition $V(P_r)$ into $a$ disjoint $D$-sets as $Q(x)$ ($x \in I_a$), and assign each $v_i \in V(P_r)$ a fresh $D$-set in $K_M$ (resp., $K_a$, which is complete to $H$; valid as $M \ge Dr$). For $a' \in A$ and $b' \in B$, the induced core-to-core path $P := (a', v_1, \dots, v_r, b')$ has $\sum_{x \in E} |Q(x) \cap V(P)| = \sum_{x \in I_a} |Q(x)| = aD = r$.
+\end{proof}
+
+In $G_{\mathrm{join}}$, write $U_1, \dots, U_k$ ($k := M / m$) for the $m$-clique cores partitioning $K_M$; for any integer $q \ge 1$ with $m \ge 2q$, the path $P$ also embeds into $q$ globally vertex-disjoint routed core trees on $\{A, B, U_1, \dots, U_k\}$ (one tree joining $A$ to $B$ via $P$ and linking $B$ to $U_1, \dots, U_k$ by direct edges, plus $q - 1$ disjoint trees spanning $A, U_1, \dots, U_k, B$ via direct edges through $K_M$).
+
+\begin{proposition}[Absence of uniform absorbers in $I_a \vee P_r$]\label{prop:broom-exterior-absorbers}
+In $G[E] = I_a \vee P_r$:
+\begin{enumerate}
+  \item $\omega(G[E]) \le 3$;
+  \item every subgraph with $\alpha \le b$ has order at most $3b$ (no $m$-connected such subgraph for $m \ge 3b$);
+  \item no subgraph $F$ of order $n \ge 2$ satisfies $\delta(F) \ge \lceil 3n / 4 \rceil$;
+  \item every $2$-tough complete multipartite subgraph is complete, hence of order at most $3$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For any subgraph $F$, put $x := |V(F) \cap V(P_r)|$ and $y := |V(F) \cap I_a|$. Since $F[V(F) \cap V(P_r)]$ is a linear forest, $\alpha(F) \le b$ forces $x \le 2b$ and $y \le b$, giving~(1)--(2). For~(3), if $x = 0$ then $\delta(F) = 0$; if $y = 0$ then $\delta(F) \le 1$; if $x, y > 0$, a vertex of $I_a$ has degree at most $x$ and a path-side leaf or isolate has degree at most $y + 1$, so $\delta(F) \ge 3(x + y)/4$ gives $x \ge 3y$ and $y + 4 \ge 3x$, forcing $y \le 1/2$. For~(4), a non-complete $2$-tough complete multipartite subgraph $F$ of order $n$ and largest part $s \ge 2$ satisfies $s \le n / 3$ (Corollary~\ref{cor:uniform-multipartite}), $y \le s$, and $x > 0$; a path-side leaf or isolate gives $2n/3 \le n - s = \delta(F) \le y + 1 \le n/3 + 1$, forcing $n \le 3$ and contradicting $2 \le s \le n/3$.
+\end{proof}
+
+Standard independent blowups behave oppositely: $P_r[I_a]$ ($a \ge d, r \ge h + 1$) and $C_r[I_a]$ ($a \ge d, r \ge h + 2$) contain $B_{h, d}$ (so $C_r[I_a]$ contains a fork for $a \ge 2, r \ge 5$, while $C_4[I_a] = K_{2a, 2a}$ is $1$-tough and $C_3[I_a] = K_{a, a, a}$ is absorbed by Corollary~\ref{cor:2tough-multipartite}). Proposition~\ref{prop:broom-column-witness} illustrates why independent pool selection with fixed-path shortening does not by itself bound matroid rounding columns even in arbitrarily tough \emph{co-connected} fork-free graphs; Section~\ref{sec:fork-free} sidesteps this difficulty via modular path-cover compression.
+
+\subsection{The chromatic, biclique, and degeneracy frontier and open problems}\label{subsec:frontier}
+
+\noindent\textbf{Chromatic boundedness.}
+In any hereditary $\chi$-bounded class ($\chi \le f(\omega)$), a maximal $1728$-clique packing leaves an exterior with $\chi(H[E]) \le f(1727)$, supplying Hall expansion in Theorem~\ref{thm:mixed-pools}: e.g., $B_{h, d}$-free graphs admit the explicit inductive bound $f_1 := 1, f_q := \max\{q^{2d},\, (2d + h - 1)f_{q-1} + 2d + 1\}$ from~\cite[Lemma~3.4]{ChudnovskyScottSeymourSpirkl2023}, fork-free graphs satisfy $\chi \le 7\omega^2$~\cite[Theorem~1.2]{LiuSchroederWangYu2023}, and excluding a radius-$2$ tree and a balanced complete multipartite subgraph bounds $\chi$ polynomially~\cite[Theorem~1.6]{ScottSeymour2024}. Chromatic boundedness alone, however, leaves open the rounding-column bound Theorem~\ref{thm:mixed-pools}(3).
+
+\medskip\noindent\textbf{Bicliques and degeneracy for every fixed forest.}
+By~\cite[Theorem~1.5]{ScottSeymourSpirkl2023}, for \emph{every} fixed forest $F$, excluding an ordinary (not necessarily induced) $K_{s, s}$ subgraph bounds degeneracy by a polynomial $p_F(s)$, so packing disjoint balanced bicliques leaves a bounded-degeneracy exterior unconditionally. Two structural obstacles remain: (i)~by Remark~\ref{rem:multipartite-special}, a balanced biclique $K_{a, a}$ requires the \emph{integer} balance $e_A = e_B$, whereas parity repair only makes $e_A + e_B$ even (in $K_M \vee K_{a, a}$, $a \ge 4$, splitting $K_M$ into two paths with all four ports on one side of $K_{a, a}$ cannot be absorbed despite arbitrary toughness $\ge M/(2a)$); and (ii)~a quantifier-order constraint requires fixing an absolute biclique order $s_0$ independent of exterior degeneracy (analogous to $m_0 = 1728$ in Theorem~\ref{thm:mixed-pools}) so that only the toughness bound depends on $p_F(s_0)$, avoiding circularity $s \ge g(p_F(s))$.
+
+Moreover, bounded exterior degeneracy alone---even for a forest exterior ($1$-degenerate, $2$-colorable) with clique cores---does not by itself prevent shortest core-to-core routes from generating arbitrarily large rounding columns under independent pool selection.
+
+\begin{proposition}[Unbounded shortest-path columns with a forest exterior]\label{prop:forest-column-witness}
+Fix integers $T \ge 1$, $\ell \ge 2$, and $L \ge 1$, and put $b := \max\{3T, \ell + 2\}$. For every sufficiently large integer $M$, there exists a graph $G$ with two disjoint clique cores $C_A, C_B$ of order $M$ and forest exterior $E := V(G) \setminus (C_A \cup C_B)$ such that:
+\begin{enumerate}
+  \item $\tau(G) = T$, and $C_A, C_B$ form a maximal packing of $M$-cliques;
+  \item every core-to-core path between $C_A$ and $C_B$ has length at least $2L + 3$;
+  \item for a shortest $C_A$-$C_B$ path $P$, there exist pairwise disjoint actual-neighbor pools $Q(x) \subseteq N_G(x)$ of size $\ell$ ($x \in E$) with $\sum_{x \in E \setminus V(P)} |Q(x) \cap V(P)| \ge 2L$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For each $i \in [2T]$, join the roots $r_i^A, r_i^B$ of two disjoint rooted full $b$-ary trees $T_i^A, T_i^B$ of depth $L$ by an edge to form $T_i$, and put $E := \bigsqcup_{i=1}^{2T} V(T_i)$, so $F_0 := G[E]$ is a forest ($\omega(F_0) = 2$) whose non-leaves have degree $b + 1$ and leaves have degree $1$. Take disjoint cliques $C_A, C_B$ of order $M \ge \max\{T(|E| + 1),\, \ell |E|\}$, making all leaves of $\bigcup_i T_i^A$ complete to $C_A$ and all leaves of $\bigcup_i T_i^B$ complete to $C_B$. Maximality holds as $M > 2$.
+
+For~(1), deleting $\{r_1^A, \dots, r_{2T}^A\}$ leaves $2$ components, giving $\tau(G) \le T$. Conversely, let $S \subseteq V(G)$ be a separating cutset with $c(G - S) \ge 2$. If $C_A \subseteq S$ or $C_B \subseteq S$, then $c(G - S) \le |E| + 1$ and $|S| \ge M \ge T\, c(G - S)$. Otherwise $C_A \setminus S$ and $C_B \setminus S$ lie in at most $2$ components of $G - S$; let $U_1, \dots, U_u$ ($u \ge 0$) be all other components ($c(G - S) \le u + 2$) and put $h := |S \cap E|$. If $u = 0$, the $2T$ disjoint trees $T_i$ connect $C_A \setminus S$ to $C_B \setminus S$, forcing $|S| \ge h \ge 2T = T\, c(G - S)$. If $u \ge 1$, every $U_j$ is a leafless subtree of $F_0$ (since every leaf meets $C_A \setminus S$ or $C_B \setminus S$), so every vertex of $U_j$ has degree $b + 1$ in $F_0$ and $e_{F_0}(U_j, S \cap E) = (b + 1)|U_j| - 2(|U_j| - 1) = (b - 1)|U_j| + 2 \ge b + 1$. Contracting each $U_j$ in $F_0[(S \cap E) \cup \bigcup_j U_j]$ yields a forest on $u + h$ vertices with at least $(b + 1)u$ edges, giving $(b + 1)u \le u + h - 1$ and hence $h \ge bu + 1 \ge 3Tu + 1 > T(u + 2) \ge T\, c(G - S)$. Thus $\tau(G) = T$.
+
+Part~(2) is immediate (each $C_A$-$C_B$ path ascends $L$ edges in some $T_i^A$, crosses $r_i^A r_i^B$, and descends $L$ edges in $T_i^B$). For~(3), let $P$ traverse $T_1$ via internal vertices $w_L^A, \dots, w_0^A = r_1^A, w_0^B = r_1^B, \dots, w_L^B$ ($w_d^A, w_d^B$ at depth $d$). For each $0 \le d \le L - 1$, pick children $x_d^A \notin V(P)$ of $w_d^A$ and $x_d^B \notin V(P)$ of $w_d^B$. Assign pairwise disjoint $\ell$-element pools $Q(x) \subseteq N_G(x)$ as follows:
+\begin{itemize}
+  \item to each $x_d^A$ ($0 \le d \le L - 2$), assign $w_d^A$ plus $\ell - 1$ of its $b \ge \ell + 2$ children (symmetrically for $x_d^B$), and to $x_{L-1}^A$ (resp., $x_{L-1}^B$), assign $w_{L-1}^A$ (resp., $w_{L-1}^B$) plus $\ell - 1$ fresh vertices of $C_A$ (resp., $C_B$);
+  \item to each $w_d^A, w_d^B$ ($0 \le d \le L - 1$), assign $\ell$ of its $b - 1 \ge \ell + 1$ children outside $V(P)$; to every other non-leaf, assign $\ell$ of its $b$ children; and to every remaining leaf of $T_i^A$ (resp., $T_i^B$), assign $\ell$ fresh vertices of $C_A$ (resp., $C_B$).
+\end{itemize}
+Since $M \ge \ell |E|$, core allocations are disjoint; inside $E$, each $w_d^A, w_d^B$ ($d < L$) belongs only to $Q(x_d^A)$ or $Q(x_d^B)$, and every other vertex is used at most once by its parent. Thus $\sum_{x \in E \setminus V(P)} |Q(x) \cap V(P)| \ge 2L$.
+\end{proof}
+
+In Proposition~\ref{prop:forest-column-witness}, $G[E]$ has treewidth $1$ and $G$ itself has $\treealpha(G) \le 3$ (adding $C_A \cup C_B$ to the edge-bags of a tree decomposition of the forest $G[E]$ yields bags of independence number at most $3$), so Theorem~\ref{thm:tree-alpha} still handles $G$ via Lemma~\ref{lem:shortcutting} and root-top orientation in Theorem~\ref{thm:two-stage}; what this witness illustrates is that independent pool selection with shortest-path shortening does not by itself bound rounding columns in a bounded-degeneracy exterior.
+
+\medskip\noindent\textbf{Open problems.}
+Five concrete problems remain:
+\begin{enumerate}
+  \item \emph{Sharp thresholds and Chv\'atal's conjecture:} Narrow the gaps between our explicit bounds and lower bounds at $\beta = 1$ ($[7/4, 5]$~\cite{BauerBroersmaVeldman2000,Huang2026}, where~\cite{Huang2026} proves as an application of a Hall condition for forest-indexed hypergraphs that every $5$-tough chordal graph is Hamilton-connected), $\beta = 2$ (lower bound $9/4$~\cite{BauerBroersmaVeldman2000}), $K_{1, 3}$-free, $P_5$-free, and fork-free graphs, and decide whether an absolute constant suffices.
+  \item \emph{Larger brooms $B_{3, d}$ ($d \ge 3$) and $B_{h, d}$ ($h \ge 4$):} Proposition~\ref{prop:conditional-broom} reduces $B_{3, d}$-free graphs ($d \ge 3$) to a prime dichotomy ($K_{1, d+1}$-free or $P_h$-free for some $h \ge 4d + 2$); $h \ge 4$ requires an analogous reduction or simultaneous pool-and-route selection bypassing the difficulty in Proposition~\ref{prop:broom-column-witness}.
+  \item \emph{Integer-balanced biclique routing for all forests:} Combine fixed-order ($s_0$) biclique packing and~\cite{ScottSeymourSpirkl2023} with integer port balance ($e_A = e_B$) and column control overcoming the difficulty in Proposition~\ref{prop:forest-column-witness}.
+  \item \emph{Tighter connectivity thresholds:} Lower Corollary~\ref{cor:induced-tree}(1) below $O(t^{33})$ and narrow $r f(r, 0)$ in Corollary~\ref{cor:star-connectivity} toward Kaiser and Vr\'ana's suggested threshold $2r$~\cite{KaiserVrana2022}.
+  \item \emph{Subcubic $T$-connector packing:} Theorem~\ref{thm:block-routing} invokes~\cite[Theorem~1.6]{DeVosMcDonaldPivotto2016} strictly on graphs with nonterminal degrees at most $3$; any sharper subcubic bound directly lowers constants across all main theorems.
+\end{enumerate}

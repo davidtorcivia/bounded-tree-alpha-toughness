@@ -1,0 +1,97 @@
+\section{Machine-Checked Lean 4 Formalization}\label{sec:formalization}
+
+The core machinery and main theorems of this paper have been formally verified in Lean~4 using toolchain \texttt{leanprover/lean4:v4.33.1} with Mathlib~\texttt{v4.33.1} (with both \texttt{autoImplicit} and \texttt{relaxedAutoImplicit} disabled); the complete repository is publicly available at
+\begin{center}
+  \url{https://github.com/davidtorcivia/bounded-tree-alpha-toughness}.
+\end{center}
+The development comprises \textbf{20 Lean~4 files totaling 54{,}945 lines and 4{,}102 declarations}:
+\begin{itemize}
+  \item \textbf{19 library files (51{,}092 lines, 3{,}860 declarations):} the root import file (18 lines), twelve core bounded-$\treealpha$ modules (23{,}988 lines: {\small\texttt{Defs}, \texttt{Params}, \texttt{ChvatalErdos}, \texttt{CorePacking}, \texttt{ReserveAndHall}, \texttt{FractionalTrees}, \texttt{SubcubicRounding}, \texttt{ShortcutAndMatroid}, \texttt{AlternatingComb}, \texttt{FlexibleAbsorption}, \texttt{Corollaries}, \texttt{MainTheorem}}), and six extension modules (27{,}086 lines: {\small\texttt{MultipartiteAbsorption}, \texttt{CyclicBinaryCover}, \texttt{StarFree}, \texttt{PathFree}, \texttt{ForkFree}, \texttt{AllTheorems}}).
+  \item \textbf{Standalone \texttt{SubcubicTConnectors.lean} (3{,}853 lines, 242 declarations):} formalizes Frank--Kir\'aly--Kriesell's hypergraph tree-packing theorem~\cite{FrankKiralyKriesell2003}, the Tutte--Nash-Williams spanning-tree packing theorem~\cite{Tutte1961,NashWilliams1961}, Menger's theorem~\cite{Menger1927}, and the even-nonterminal ($2k$) and independent-nonterminal ($3k$) subcases of subcubic $T$-connector packing.
+\end{itemize}
+A full-repository scan confirms zero escape hatches (no \texttt{sorry}, \texttt{admit}, custom \texttt{axiom}, or kernel overrides such as \texttt{native\_decide}, \texttt{implemented\_by}, \texttt{unsafe}, \texttt{extern}, \texttt{partial}, \texttt{opaque}, \texttt{set\_option}, or \texttt{maxHeartbeats}), the compiled build passes \texttt{lake env leanchecker --fresh}, and both exhaustive \texttt{Lean.collectAxioms} across all 4{,}102 declarations and explicit \texttt{\#print axioms} on all 105 exported headline theorems confirm dependence strictly on Lean's three standard logical axioms:
+\begin{quote}\small\ttfamily\noindent
+[propext, Classical.choice, Quot.sound]
+\end{quote}
+
+\subsection*{Core definitions and explicit external hypotheses}
+
+To allow direct inspection of definition fidelity, we reproduce the verbatim Lean~4 definitions of toughness, tree-independence number, Hamiltonicity, Hamilton-connectedness, and the ten five-vertex forests from \texttt{Defs.lean}, Mathlib, and \texttt{AllTheorems.lean}:
+\begin{quote}\footnotesize\ttfamily\raggedright\noindent
+def IsTough (G : SimpleGraph V) ($\tau$ : $\mathbb{R}$) : Prop :=\\
+\hspace*{1.2em}$\forall$ S : Finset V, 2 $\le$ numComponents (deleteVerts G S) $\to$\\
+\hspace*{2.4em}$\tau$ * (numComponents (deleteVerts G S) : $\mathbb{R}$) $\le$ (S.card : $\mathbb{R}$)\\[3pt]
+def HasTreeAlphaLe (G : SimpleGraph V) (b : $\mathbb{N}$) : Prop :=\\
+\hspace*{1.2em}$\exists$ D : TreeDecomposition G, $\forall$ i : D.I, $\forall$ s : Finset V,\\
+\hspace*{2.4em}s $\subseteq$ D.bag i $\to$ G.IsIndepSet (s : Set V) $\to$ s.card $\le$ b\\[3pt]
+def SimpleGraph.IsHamiltonian (G : SimpleGraph $\alpha$) : Prop :=\\
+\hspace*{1.2em}Fintype.card $\alpha$ $\neq$ 1 $\to$ $\exists$ a, $\exists$ p : G.Walk a a, p.IsHamiltonianCycle\\[3pt]
+def IsHamiltonConnected (G : SimpleGraph V) : Prop :=\\
+\hspace*{1.2em}$\forall$ u v : V, u $\neq$ v $\to$ $\exists$ p : G.Walk u v, p.IsHamiltonian\\[3pt]
+inductive FiveVertexForest\\
+\hspace*{1.2em}| P5 | P4\_P1 | P3\_P2 | P3\_2P1 | twoP2\_P1 | P2\_3P1 | fiveP1\\
+\hspace*{1.2em}| K14 | K13\_P1 | Fork
+\end{quote}
+
+Both published external graph-theoretic inputs enter strictly as explicit \texttt{Prop}-valued theorem hypotheses (never as \texttt{axiom} declarations). The subcubic $T$-connector packing interface (\texttt{SubcubicRounding.lean}, lines 132--148, where \texttt{Classical.decRel} supplies decidability for \texttt{degree}) and the prime fork-free interface (\texttt{ForkFree.lean}, lines 73--83) are:
+\begin{quote}\footnotesize\ttfamily\raggedright\noindent
+def IsTConnector (F : SimpleGraph W) (Z : Finset W) (H : SimpleGraph W) : Prop :=\\
+\hspace*{1.2em}H $\le$ F $\wedge$ ($\forall$ z1 $\in$ Z, $\forall$ z2 $\in$ Z, H.Reachable z1 z2) $\wedge$\\
+\hspace*{1.2em}($\forall$ u : W, u $\notin$ Z $\to$ Even (H.degree u))\\[3pt]
+def TConnectorPacker (c\_conn d\_conn : $\mathbb{N}$) : Prop :=\\
+\hspace*{1.2em}$\forall$ (W : Type) [Fintype W] [DecidableEq W] (F : SimpleGraph W) (Z : Finset W),\\
+\hspace*{2.4em}2 $\le$ Z.card $\to$ $\forall$ (k : $\mathbb{N}$), 1 $\le$ k $\to$\\
+\hspace*{2.4em}($\forall$ u : W, u $\notin$ Z $\to$ F.degree u $\le$ 3) $\to$\\
+\hspace*{2.4em}($\forall$ S : Finset W, IsZSeparating Z S $\to$\\
+\hspace*{3.6em}c\_conn * k + d\_conn $\le$ (cutEdges F S).card) $\to$\\
+\hspace*{2.4em}$\exists$ H : Fin k $\to$ SimpleGraph W,\\
+\hspace*{3.6em}($\forall$ j, IsTConnector F Z (H j)) $\wedge$\\
+\hspace*{3.6em}($\forall$ j1 j2, j1 $\neq$ j2 $\to$ Disjoint (H j1).edgeSet (H j2).edgeSet)\\[3pt]
+structure DJMVPrimeForkFree.\{v\} : Prop where\\
+\hspace*{1.2em}prime\_claw\_small\_ext :\\
+\hspace*{2.4em}$\forall$ \{W : Type v\} [Fintype W] [DecidableEq W] (G : SimpleGraph W),\\
+\hspace*{3.6em}IsPrimeGraph G $\to$ IsForkFree G $\to$ $\neg$ IsClawFree G $\to$\\
+\hspace*{3.6em}$\exists$ H : Finset W, H.card $\le$ 7 $\wedge$\\
+\hspace*{4.8em}IsPrimeGraph (G.induce (H : Set W)) $\wedge$ $\neg$ IsClawFree (G.induce (H : Set W))\\
+\hspace*{1.2em}prime\_antineighborhood\_clawFree :\\
+\hspace*{2.4em}$\forall$ \{W : Type v\} [Fintype W] [DecidableEq W] (G : SimpleGraph W),\\
+\hspace*{3.6em}IsPrimeGraph G $\to$ IsForkFree G $\to$\\
+\hspace*{3.6em}$\forall$ (v : W) (H : Finset W), ($\forall$ x $\in$ H, x $\neq$ v $\wedge$ $\neg$ G.Adj v x) $\to$\\
+\hspace*{4.8em}IsPrimeGraph (G.induce (H : Set W)) $\to$ IsClawFree (G.induce (H : Set W))
+\end{quote}
+
+\subsection*{Headline formalized theorem signatures}
+
+The four headline Hamiltonicity theorems in \texttt{MainTheorem.lean}, \texttt{PathFree.lean}, and \texttt{AllTheorems.lean} have the following exact Lean~4 signatures:
+\begin{quote}\footnotesize\ttfamily\raggedright\noindent
+theorem bounded\_treeAlpha\_tough\_hamiltonian\\
+\hspace*{2.4em}\{G : SimpleGraph V\} \{b c\_conn d\_conn : $\mathbb{N}$\}\\
+\hspace*{2.4em}(hc : 1 $\le$ c\_conn) (hb : 1 $\le$ b) (hPack : TConnectorPacker c\_conn d\_conn)\\
+\hspace*{2.4em}(hcard : 3 $\le$ Fintype.card V) (htree : HasTreeAlphaLe G b)\\
+\hspace*{2.4em}(htough : IsTough G (toughThreshold c\_conn d\_conn b)) : G.IsHamiltonian\\[3pt]
+theorem pathFree\_tough\_hamiltonian \{G : SimpleGraph V\} \{c\_conn d\_conn h : $\mathbb{N}$\}\\
+\hspace*{2.4em}(hc : 1 $\le$ c\_conn) (hh : 4 $\le$ h) (hPack : TConnectorPacker c\_conn d\_conn)\\
+\hspace*{2.4em}(hcard : 3 $\le$ Fintype.card V) (hfree : IsPathFree G h)\\
+\hspace*{2.4em}(htough : IsTough G (pathFreeThreshold c\_conn d\_conn h : $\mathbb{R}$)) : G.IsHamiltonian\\[3pt]
+theorem forkFree\_tough\_hamiltonian \{c\_conn d\_conn : $\mathbb{N}$\}\\
+\hspace*{2.4em}(hc : 1 $\le$ c\_conn) (hPack : TConnectorPacker c\_conn d\_conn)\\
+\hspace*{2.4em}(hDJMV : DJMVPrimeForkFree.\{u\}) \{V : Type u\} [Fintype V] [DecidableEq V]\\
+\hspace*{2.4em}\{G : SimpleGraph V\} (hcard : 3 $\le$ Fintype.card V) (hF : IsForkFree G)\\
+\hspace*{2.4em}(h$\tau$ : IsTough G (forkFreeHamThreshold c\_conn d\_conn)) : G.IsHamiltonian\\[3pt]
+theorem allTenFiveVertexForests\_tough\_hamiltonian \{c\_conn d\_conn : $\mathbb{N}$\}\\
+\hspace*{2.4em}(hc : 1 $\le$ c\_conn) (hPack : TConnectorPacker c\_conn d\_conn)\\
+\hspace*{2.4em}(hDJMV : DJMVPrimeForkFree.\{u\}) \{V : Type u\} [Fintype V] [DecidableEq V]\\
+\hspace*{2.4em}\{G : SimpleGraph V\} (F : FiveVertexForest) (hF : IsFiveVertexForestFree G F)\\
+\hspace*{2.4em}(h$\tau$ : IsTough G (fiveVertexForestThreshold c\_conn d\_conn))\\
+\hspace*{2.4em}(hcard : 3 $\le$ Fintype.card V) : G.IsHamiltonian
+\end{quote}
+
+\subsection*{Correspondence with external theorems and exact scope}
+
+Both explicit hypotheses are directly implied by the published theorems reproduced verbatim in Appendix~\ref{app:external}. First, DeVos--McDonald--Pivotto~\cite[Theorem~1.6]{DeVosMcDonaldPivotto2016} implies \texttt{TConnectorPacker 6 6}: in a finite simple graph $F$ with $d_F(u) \le 3$ for every nonterminal $u \notin Z$, any $Z$-connector $H_j \subseteq F$ reduces to a connected graph on $Z$ by splitting pairs of edges at nonterminals, so every $u \notin Z$ has even degree $d_{H_j}(u) \in \{0, 2\}$ and all terminals in $Z$ lie in a single connected component of $H_j$, establishing \texttt{IsTConnector F Z (H j)} (and conversely, under $d_F(u) \le 3$, \texttt{IsTConnector} is equivalent to the published definition after discarding $Z$-disjoint components). Second, Lozin--Milani\v{c}~\cite[Theorem~3]{LozinMilanic2008} (restated as Lemma~4 and Figure~10 of~\cite{DyerJerrumMullerVuskovic2021}, \texttt{arXiv:1909.03414}) yields \texttt{prime\_claw\_small\_ext}, while Theorem~4 of~\cite{DyerJerrumMullerVuskovic2021} directly yields \texttt{prime\_antineighborhood\_clawFree}, establishing \texttt{DJMVPrimeForkFree}.
+
+Regarding exact paper-versus-Lean scope: the Lean~4 library certifies Hamiltonicity, Hamilton-connectedness, $r$-Hamiltonicity, and $r$-Hamilton-connectedness for $K_{1, b+1}$-free ($h = 0$), $(K_{1, d} \cup P_1)$-free, $P_h$-free, linear-forest-free, fork-free, and all-ten-five-vertex-forests theorems; Hamiltonicity and Hamilton-connectedness for general $h$-modulator $K_{1, b+1}$-free, Kaiser--Vr\'ana rank-$r$ hypergraph line graph, clique-join, complete-join, and linear single-core theorems (the last also certifying prescribed $r$-matching extensions via \texttt{PathFree.lean}), together with exact complete multipartite and dense-core absorption (\texttt{MultipartiteAbsorption.lean}); and Hamiltonicity, $r$-Hamiltonicity, and the induced-tree Hamiltonicity Corollary~\ref{cor:induced-tree}(1) for bounded $\treealpha$ (\texttt{MainTheorem.lean}). Bounded-$\treealpha$ Hamilton-connectedness and $r$-Hamilton-connectedness (Theorem~\ref{thm:tree-alpha}(2)), the $(P_h, K_{1, d})$-free and Hamilton-connectedness parts of Corollary~\ref{cor:induced-tree}, the $h > 0$ modulator $r$-deletion wrappers of Theorem~\ref{thm:stars-main}(1), Corollary~\ref{cor:counterexample-bounds}, the conditional larger-broom transfer (Proposition~\ref{prop:conditional-broom}), and the negative obstruction witnesses (Propositions~\ref{prop:multipartite-sharpness}, \ref{prop:domination-obstruction}, \ref{prop:broom-column-witness}, \ref{prop:broom-exterior-absorbers}, and~\ref{prop:forest-column-witness}) remain paper-only. For constants at $c_{\mathrm{conn}} = d_{\mathrm{conn}} = 6$, \texttt{PathFree.lean} and \texttt{StarFree.lean} match $F(h) = (6h + 2)(h - 2)^{1726}$, $f(b, h)$, $r f(r, 0)$, and $\max\{2, 2q - 1\} + r$ identically; \texttt{MainTheorem.lean} uses a degree-$16$ polynomial threshold \texttt{toughThreshold 6 6 b} with $q = 16$ and a slightly larger leading constant than~\eqref{eq:g-beta-closed}; and \texttt{StarFree.lean} and \texttt{AllTheorems.lean} formalize strictly tighter clique-join ($O(b^5)$ vs.\ $\vartheta(b) = O(b^7)$), $(K_{1, d} \cup P_1)$-free ($O(d^{10})$ vs.\ $\Phi(d) = O(d^{14})$), and fork-free ($8.40\times$ tighter, $c_{\mathrm{Lean}} = 841{,}591{,}296$ vs.\ $\vartheta(2) = 7{,}066{,}994{,}688$) bounds via block-partitioned reserves, strictly implying the manuscript's stated thresholds.
+
+\section*{Acknowledgments}
+
+The research, proofs, manuscript, and formalization were developed by David Torcivia with AI assistance from Gemini, Codex, and Claude.

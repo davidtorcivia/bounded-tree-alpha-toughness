@@ -1,43 +1,49 @@
-# Hamiltonian Cycles in Tough Graphs of Bounded Tree-Independence Number
+# Core Routing, Absorption, and Hamilton Cycles in Tough Graphs
 
 **Author:** David Torcivia *(with full AI assistance from Gemini, Codex, and Claude)*
 
-## Main Result
+## Main Results
 
-For every real number $\beta \ge 1$, there exists an explicit polynomial threshold $g(\beta) = O(\lceil\beta\rceil^{16})$ such that every $g(\beta)$-tough graph $G$ on at least $3$ vertices with tree-independence number $\operatorname{tree\text{-}\alpha}(G) \le \beta$ is **Hamiltonian**, and every $(g(\beta) + 1)$-tough such graph is **Hamilton-connected**. As immediate corollaries:
-- Every $(g(\beta) + r/2)$-tough graph on at least $r + 3$ vertices with $\operatorname{tree\text{-}\alpha}(G) \le \beta$ is **$r$-Hamiltonian** (and $r$-Hamilton-connected at $+1$).
-- Every graph on at least $3$ vertices with maximum induced-tree order $t(G) \le t$ ($t \ge 2$) is Hamiltonian whenever $\kappa(G) \ge (t - 1)\,g(\binom{t}{2})$ (and Hamilton-connected at $+1$).
-- Every $(P_h, K_{1,d})$-free graph on at least $3$ vertices ($h \ge 3, d \ge 2$) is Hamiltonian whenever $\tau(G) \ge g((d - 1)(h - 2))$ or $\kappa(G) \ge (d - 1)\,g((d - 1)(h - 2))$.
+We develop a unified core-routing, rounding, cyclic binary assembly, absorption, and modular path-cover compression framework establishing Chvátal's toughness conjecture—together with Hamilton-connectedness and $+r/2$ $r$-Hamiltonicity extensions—across four broad graph families, resolving **all ten five-vertex forbidden induced forests**:
 
-This establishes Chvátal's Toughness Conjecture across every fixed level of the bounded tree-independence hierarchy—extending the chordal toughness theorem ($\beta = 1$) to arbitrary $\beta \ge 1$.
+1. **Excluded induced paths and all linear forests ($P_h$-free and $L$-free; Theorem 1.1):** Explicit threshold $F(h) = (6h + 2)(h - 2)^{1726}$ for every $h \ge 4$, resolving $P_5$-free graphs and every forbidden induced linear forest $L = P_{h_1} \cup \dots \cup P_{h_k}$ simultaneously.
+2. **Bounded tree-independence number ($\operatorname{tree\text{-}\alpha}(G) \le \beta$; Theorem 1.2 & Corollary 1.3):** Explicit polynomial threshold $g(\beta) = O(\lceil\beta\rceil^{16})$ (Hamilton-connected at $+1$, $r$-Hamiltonian at $+r/2$), extending the chordal toughness theorem ($\beta = 1$) to arbitrary $\beta \ge 1$, with polynomial connectivity corollaries for graphs of bounded induced-tree order ($\kappa \ge (t - 1)\,g(\binom{t}{2})$) and $(P_h, K_{1,d})$-free graphs.
+3. **Excluded induced stars ($K_{1,b+1}$-free $+ h$-modulator) and $(K_{1,d} \cup P_1)$-free graphs (Theorem 1.4 & Corollary 1.5):** Explicit polynomial threshold $f(b, h) = O(b^5 + b^2 h)$ (confirming Kaiser–Vrána Conjecture 1.4 for line graphs of rank-$r$ hypergraphs for all $r \ge 2$, and forcing $\Omega(T^{2/5})$ disjoint induced $K_{1,\Omega(T^{1/5})}$ stars in any $T$-tough non-Hamiltonian graph), plus a complete-join transfer yielding polynomial thresholds for $(K_{1,d} \cup P_1)$-free graphs ($\Phi(d) = O(d^{14})$ in paper; $O(d^{10})$ in Lean).
+4. **Fork-free graphs ($B_{3,2}$-free) and all ten five-vertex forests (Theorem 1.6 & Corollary 1.7):** Combining a prime fork-free dichotomy (building on Lozin–Milanič 2008 and Dyer–Jerrum–Müller–Vušković 2021), a two-layer modular decomposition into claw-free blocks with a $P_{36}$-free quotient, and path-cover cluster compression gives explicit thresholds $cf$ for Hamiltonicity and $2(c + 1)(f + 1)$ for Hamilton-connectedness (where $c := \vartheta(2) = 7{,}066{,}994{,}688$ and $f := F(36) = 218 \cdot 34^{1726}$)—completing Chvátal's toughness conjecture for every five-vertex induced forest ($P_5, P_4 \cup P_1, P_3 \cup P_2, P_3 \cup 2P_1, 2P_2 \cup P_1, P_2 \cup 3P_1, 5P_1, K_{1,4}, K_{1,3} \cup P_1, B_{3,2}$).
+5. **Exact multipartite and density core absorption & routing boundaries (Theorem 1.8 & Appendix B):** Exact criterion $2a_j - e_j \le n - p$ for complete multipartite cores (showing every $2$-tough complete multipartite core absorbs arbitrary exterior paths with zero reserves and unbounded $\alpha$, and yielding a linear single-core matching-extension threshold $\max\{2, 2q - 1\} + r$ for $q$-colorable exteriors), sharp Dirac–Ore minimum-degree absorption $\delta(P_i) \ge \lceil(n_i + p_i)/2\rceil$, and routing-column witness constructions for fork-free and forest exteriors under independent pool selection.
 
 ## Lean 4 Formalization Status
 
-The Hamiltonicity proof is formally verified end to end in **Lean 4 (`leanprover/lean4:v4.33.1` + Mathlib)** across **14 modules (27,853 lines)** with **zero `sorry`, zero `admit`, zero custom `axiom`s, zero compiler/kernel escape hatches, and zero warnings**:
+All headline theorems are formally verified in **Lean 4 (`leanprover/lean4:v4.33.1` + Mathlib)** across **20 Lean files (54,945 lines; 4,102 declarations)**—19 library files (51,092 lines) plus standalone `SubcubicTConnectors.lean` (3,853 lines)—with **zero `sorry`, zero `admit`, zero custom `axiom`s, zero compiler/kernel escape hatches, zero warnings, and full `leanchecker --fresh` kernel replay**:
 
-| Theorem | Module | Axioms |
-|---|---|---|
-| `bounded_treeAlpha_tough_hamiltonian` | `BoundedTreeAlphaToughness/MainTheorem.lean` | `[propext, Classical.choice, Quot.sound]` |
-| `bounded_treeAlpha_tough_rHamiltonian` | `BoundedTreeAlphaToughness/MainTheorem.lean` | `[propext, Classical.choice, Quot.sound]` |
-| `inducedTree_chvatal_erdos_hamiltonian` | `BoundedTreeAlphaToughness/MainTheorem.lean` | `[propext, Classical.choice, Quot.sound]` |
-| `toughThreshold_le_poly` ($O(b^{16})$) | `BoundedTreeAlphaToughness/Params.lean` | `[propext, Classical.choice, Quot.sound]` |
+| Theorem | Module | Explicit External Hypotheses | Axioms |
+|---|---|---|---|
+| `bounded_treeAlpha_tough_hamiltonian`, `_rHamiltonian` | `MainTheorem.lean` | `TConnectorPacker` | `[propext, Classical.choice, Quot.sound]` |
+| `inducedTree_chvatal_erdos_hamiltonian` | `MainTheorem.lean` | `TConnectorPacker` | `[propext, Classical.choice, Quot.sound]` |
+| `exact_multipartite_absorption`, `twoTough_multipartite_cores_absorption`, `sequential_dense_core_absorption` | `MultipartiteAbsorption.lean` | *(none)* | `[propext, Classical.choice, Quot.sound]` |
+| `cyclic_binary_parity_assembly`, `_endpoint_assembly` | `CyclicBinaryCover.lean` | *(none)* | `[propext, Classical.choice, Quot.sound]` |
+| `starFree_modulator_hamiltonian`, `_hamiltonConnected`, `kaiserVrana_rankR_lineGraph_hamiltonian` | `StarFree.lean` | `TConnectorPacker` | `[propext, Classical.choice, Quot.sound]` |
+| `completeJoin_transfer_*`, `starPlusIsolate_tough_*` | `StarFree.lean` | `TConnectorPacker` | `[propext, Classical.choice, Quot.sound]` |
+| `linearSingleCore_prescribedMatching`, `_hamiltonian`, `_hamiltonConnected` | `PathFree.lean` | *(none)* | `[propext, Classical.choice, Quot.sound]` |
+| `mixedPool_hamiltonian`, `pathFree_tough_*`, `linearForestFree_tough_*` | `PathFree.lean` | `TConnectorPacker` | `[propext, Classical.choice, Quot.sound]` |
+| `forkFree_tough_*`, `allTenFiveVertexForests_tough_*` (Ham, HC, $r$-Ham, $r$-HC) | `AllTheorems.lean` | `TConnectorPacker`, `DJMVPrimeForkFree` | `[propext, Classical.choice, Quot.sound]` |
 
-### Explicit Hypothesis & Scope Transparency
-- **Single external published theorem as an explicit hypothesis (not an `axiom`):** `bounded_treeAlpha_tough_hamiltonian` takes `(hPack : TConnectorPacker c_conn d_conn)` (`1 ≤ c_conn`) explicitly as a theorem parameter. Instantiating `(c_conn, d_conn) = (6, 6)` corresponds to the subcubic specialization of DeVos, McDonald, and Pivotto (*J. Combin. Theory Ser. B* 119, 2016, Theorem 1.6).
-- **Self-contained formalizations included:** Chvátal–Erdős (`ChvatalErdos.lean`, both Hamiltonicity and Hamilton-connectedness), bag-contained core packing & exterior treewidth (`CorePacking.lean`), double CDS reserves & Hall pools (`ReserveAndHall.lean`), Farkas's lemma via Fourier–Motzkin + Kruskal ball-growing fractional core-tree packing (`FractionalTrees.lean`), subcubic terminal-cut laminar rounding + sequential trimming + core cloning (`SubcubicRounding.lean`), bounded-treewidth path shortcutting + Edmonds matroid union + iterative basis rounding + two-stage selection (`ShortcutAndMatroid.lean`), arbitrary-depth alternating-comb parity toggle (`AlternatingComb.lean`), flexible core absorption (`FlexibleAbsorption.lean`), and the Gyárfás $\binom{t}{2}$ bound + corollaries (`Corollaries.lean`).
-- **Companion subcubic $T$-connector module (`SubcubicTConnectors.lean`, 3,853 lines):** Independently proves Frank–Király–Kriesell (2003), Tutte–Nash-Williams (1961), Menger's two-terminal packing ($|Z| = 2$), even-nonterminal ($2k$) and independent-nonterminal ($3k$) subcubic $T$-connector packing, and the exact reduction to finding a $2k$-edge-connected even-nonterminal subgraph.
-- **Paper-only results (not yet in Lean 4):** Hamilton-connectedness at $g(\beta) + 1$ (Theorem 1.1(2)) and the $(P_h, K_{1,d})$-free corollary (Corollary 1.4). The Lean threshold `toughThreshold` also uses looser explicit $O(b^{16})$ constants than the paper's $g(\beta)$.
+### Explicit External Hypotheses & Scope Transparency
+- **No custom `axiom`s:** Every external published theorem enters strictly as an explicit `Prop` hypothesis:
+  - `TConnectorPacker c_conn d_conn` (`SubcubicRounding.lean`), instantiated at `(6, 6)` by the subcubic specialization of DeVos–McDonald–Pivotto (*J. Combin. Theory Ser. B* 119, 2016, Theorem 1.6);
+  - `DJMVPrimeForkFree` (`ForkFree.lean`), used **only** for the fork-free and all-ten-five-vertex-forests theorems, encoding Lozin–Milanič (*J. Discrete Algorithms* 6(4), 2008, Theorem 3) and Dyer–Jerrum–Müller–Vušković (*SIAM J. Discrete Math.* 35(2), 2021; `arXiv:1909.03414`, Lemma 4 & Theorem 4).
+- **Exact scope note:** Lean certifies all four conclusions (Hamiltonicity, Hamilton-connectedness, $r$-Hamiltonicity, and $r$-Hamilton-connectedness) for $K_{1,b+1}$-free ($h = 0$), $(K_{1,d} \cup P_1)$-free, $P_h$-free, linear-forest-free, fork-free, and all ten five-vertex forests; Hamiltonicity and Hamilton-connectedness for general $h$-modulators, Kaiser–Vrána rank-$r$ hypergraph line graphs, clique-join, complete-join, and linear single-core graphs (the last also certifying prescribed $r$-matching extensions via `linearSingleCore_prescribedMatching`), together with exact complete multipartite and dense-core absorption; and Hamiltonicity, $r$-Hamiltonicity, and induced-tree Hamiltonicity Corollary 1.3(1) for bounded $\operatorname{tree\text{-}\alpha}$. Bounded-$\operatorname{tree\text{-}\alpha}$ Hamilton-connectedness and $r$-Hamilton-connectedness (Theorem 1.2(2)), the $(P_h, K_{1,d})$-free and Hamilton-connectedness parts of Corollary 1.3, the $h > 0$ modulator $r$-deletion wrappers of Theorem 1.4(1), Corollary 1.5, the conditional larger-broom transfer, and the Appendix B obstruction witnesses remain paper-only. Lean proves strictly tighter $O(b^5)$ clique-join, $O(d^{10})$ star-plus-isolate, and $8.40\times$ tighter fork-free bounds via block-partitioned CDS reserves.
 
 ### Independent Audit Reports
-- `audit/PAPER_REFEREE_REPORT.md` — Line-by-line hostile JCTB referee audit of the manuscript (0 critical findings; all major, minor, and polish items resolved and recompiled into `paper/main.pdf`).
-- `audit/LEAN_REFEREE_REPORT.md` — Independent hostile Lean 4 audit verifying escape-hatch freedom, textbook definition faithfulness, 10 concrete non-vacuity checks, `#print axioms`, and `lake env leanchecker --fresh`.
+- `audit/PAPER_REFEREE_REPORT.md`, `audit/UNIFIED_PAPER_REFEREE_REPORT.md`, `audit/FORK_AND_REVISIONS_REFEREE_REPORT.md`, `audit/COMPRESSED_PAPER_AUDIT.md`, and `audit/CLAUDE_OPUS_REFEREE_REPORT.md` — Independent adversarial paper audits.
+- `audit/LEAN_REFEREE_REPORT.md` & `audit/FULL_LEAN_REFEREE_REPORT.md` — Independent hostile Lean 4 audits certifying all 20 modules (54,945 lines, 4,102 declarations), zero escape hatches, explicit induced-embedding equivalences, concrete non-vacuity witnesses, `#print axioms`, and `lake env leanchecker --fresh`.
 
 ## Repository Layout
 
-- `paper/main.tex` & `paper/main.pdf` — Self-contained 32-page LaTeX manuscript and compiled PDF (plus modular section files and verified `paper/references.bib`).
-- `BoundedTreeAlphaToughness/` — Complete Lean 4 formalization (`Defs`, `Params`, `ChvatalErdos`, `CorePacking`, `ReserveAndHall`, `FractionalTrees`, `SubcubicRounding`, `ShortcutAndMatroid`, `AlternatingComb`, `FlexibleAbsorption`, `Corollaries`, `MainTheorem`, `SubcubicTConnectors`).
+- `paper/main.tex` & `paper/main.pdf` — Self-contained 43-page unified monograph and compiled PDF (`sec_routing`, `sec_absorption`, `sec_paths`, `sec_stars_joins`, `sec_fork_free`, `sec_tree_alpha`, `sec_formalization`, `app_external`, `app_limits`, `references.bib`).
+- `BoundedTreeAlphaToughness/` — Complete Lean 4 formalization (19 library files + standalone `SubcubicTConnectors.lean`).
 - `audit/` — Independent paper and Lean 4 referee reports.
-- `.github/workflows/ci.yml` — Clean-checkout CI verifying escape-hatch freedom, `lake build`, `#print axioms`, `lake env leanchecker --fresh`, and `tectonic` PDF compilation.
+- `.github/workflows/ci.yml` — Clean-checkout CI verifying escape-hatch freedom across all 20 files, `lake build`, `#print axioms` on 29 top-level theorems, `lake env leanchecker --fresh`, and `tectonic` PDF compilation.
 
 ## Reproducing Locally
 

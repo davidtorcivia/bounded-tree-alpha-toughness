@@ -129,8 +129,28 @@ jobs:
           #print axioms BoundedTreeAlphaToughness.bounded_treeAlpha_tough_rHamiltonian
           #print axioms BoundedTreeAlphaToughness.inducedTree_chvatal_erdos_hamiltonian
           #print axioms BoundedTreeAlphaToughness.toughThreshold_le_poly
+          #print axioms BoundedTreeAlphaToughness.exact_multipartite_absorption
+          #print axioms BoundedTreeAlphaToughness.twoTough_multipartite_cores_absorption
+          #print axioms BoundedTreeAlphaToughness.sequential_dense_core_absorption
+          #print axioms BoundedTreeAlphaToughness.cyclic_binary_parity_assembly
+          #print axioms BoundedTreeAlphaToughness.cyclic_binary_endpoint_assembly
+          #print axioms BoundedTreeAlphaToughness.starFree_modulator_hamiltonian
+          #print axioms BoundedTreeAlphaToughness.starFree_modulator_hamiltonConnected
+          #print axioms BoundedTreeAlphaToughness.kaiserVrana_rankR_lineGraph_hamiltonian
+          #print axioms BoundedTreeAlphaToughness.completeJoin_transfer_hamiltonian
+          #print axioms BoundedTreeAlphaToughness.starPlusIsolate_tough_hamiltonian
+          #print axioms BoundedTreeAlphaToughness.starPlusIsolate_tough_hamiltonConnected
+          #print axioms BoundedTreeAlphaToughness.linearSingleCore_prescribedMatching
+          #print axioms BoundedTreeAlphaToughness.mixedPool_hamiltonian
+          #print axioms BoundedTreeAlphaToughness.pathFree_tough_hamiltonian
+          #print axioms BoundedTreeAlphaToughness.pathFree_tough_hamiltonConnected
+          #print axioms BoundedTreeAlphaToughness.linearForestFree_tough_hamiltonian
+          #print axioms BoundedTreeAlphaToughness.forkFree_tough_hamiltonian
+          #print axioms BoundedTreeAlphaToughness.forkFree_tough_hamiltonConnected
+          #print axioms BoundedTreeAlphaToughness.allTenFiveVertexForests_tough_hamiltonian
+          #print axioms BoundedTreeAlphaToughness.allTenFiveVertexForests_tough_hamiltonConnected
           """,
-              expected=4,
+              expected=24,
           )
           check_axioms(
               """import BoundedTreeAlphaToughness.SubcubicTConnectors
@@ -142,7 +162,7 @@ jobs:
           """,
               expected=5,
           )
-          print("OK: all 9 checked top-level theorems depend strictly on standard axioms.")
+          print("OK: all 29 checked top-level theorems depend strictly on standard axioms.")
           EOF
 
       - name: Replay environments through fresh Lean kernel (leanchecker)

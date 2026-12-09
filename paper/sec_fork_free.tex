@@ -1,0 +1,174 @@
+\section{Fork-Free Graphs and Modular Path-Cover Compression}\label{sec:fork-free}
+
+To sidestep the column difficulty illustrated in Proposition~\ref{prop:broom-column-witness} (Appendix~\ref{app:limits}), we combine a prime fork-free dichotomy, a two-layer modular decomposition into claw-free blocks with a $P_{36}$-free quotient, and path-cover cluster compression onto Lemma~\ref{lem:clique-join-starfree} and Theorem~\ref{thm:Ph-free}, proving Theorem~\ref{thm:fork-free} and Corollary~\ref{cor:all-five-vertex-forests} (all ten five-vertex forests). We work uniformly for brooms $B_{3, d}$ ($d \ge 2$) wherever possible so that the conditional larger-broom transfer of Section~\ref{subsec:bull-conditional-broom} follows immediately.
+
+\subsection{Local module closure and the prime fork-free dichotomy}\label{subsec:prime-fork-free}
+
+A subset $M \subseteq V(G)$ is a \emph{module} if every $x \in V(G) \setminus M$ is either complete or anticomplete to $M$; $M$ is \emph{proper} if $M \subsetneq V(G)$ and \emph{nontrivial} if $1 < |M| < |V(G)|$. A graph $G$ is \emph{prime} if it has no proper nontrivial module (graphs on $\le 2$ vertices are vacuously prime, none on $3$ is prime, and every prime graph on $\ge 4$ vertices is connected and co-connected). A vertex $y \notin V(P)$ is \emph{mixed} on $P$ if $y$ has both a neighbor and a non-neighbor in $V(P)$.
+
+\begin{lemma}[Local attachment and module closure in $B_{3, d}$-free graphs]\label{lem:broom-local-module}
+Let $d \ge 2$ be an integer, let $G$ be a $B_{3, d}$-free graph, and let $P$ be an induced path in $G$.
+\begin{enumerate}
+  \item Every vertex $y \in V(G) \setminus V(P)$ mixed on $P$ satisfies $|N_G(y) \cap V(P)| \le 2d + 1$.
+  \item If $|V(P)| \ge 4d + 2$ and the set $U \subseteq V(G) \setminus V(P)$ of vertices complete to $V(P)$ is nonempty, then the component $B$ of $G - U$ containing $P$ is a nontrivial module of $G$. Consequently, every prime $B_{3, d}$-free graph is $(K_1 \vee P_{4d + 2})$-free.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\emph{Part~(1): Mixed attachment bound.}
+Connectedness of $P$ gives an edge $cz \in E(P)$ with $yc \in E(G)$ and $yz \notin E(G)$. Put $A := N_P[c] \cup N_P[z]$ ($|A| \le 4$, so $|N_G(y) \cap A| \le 3$) and $R := (N_G(y) \cap V(P)) \setminus A$. Every vertex of $R$ is non-adjacent to $c$ and $z$. If $|R| \ge 2d - 1$, then the linear forest $P[R]$ satisfies $\alpha(P[R]) \ge \lceil |R|/2 \rceil \ge d$, yielding an independent $d$-set $I \subseteq R$ such that $\{y, c, z\} \cup I$ induces $B_{3, d}$ (path $(y, c, z)$ with leaves $I$ at $y$), a contradiction. Thus $|R| \le 2d - 2$ and $|N_G(y) \cap V(P)| \le 3 + (2d - 2) = 2d + 1$.
+
+\smallskip\noindent\emph{Part~(2): Layer-by-layer completeness of $U$ to $B$.}
+Since $V(P) \subseteq B$ and $U \ne \varnothing$, we have $4d + 2 \le |B| < |V(G)|$, and every vertex outside $B \cup U$ is anticomplete to $B$. Decompose $B = \bigsqcup_{j \ge 0} B_j$ by distance from $B_0 := V(P)$ in $G[B]$; we prove by induction on $j$ that every $u \in U$ is complete to $B_j$. The base $j = 0$ holds by definition of $U$.
+\begin{itemize}
+  \item \emph{Layer $j = 1$:} Suppose $y \in B_1$ has a neighbor $c \in V(P)$ and a non-neighbor $u \in U$. Since $y \notin U$, $y$ is mixed on $P$, so~(1) gives $|N_G(y) \cap V(P)| \le 2d + 1$. Because $c \in (N_G(y) \cap V(P)) \cap N_P[c]$ and $|N_P[c]| \le 3$, we have $|(N_G(y) \cap V(P)) \cup N_P[c]| \le 2d + 3$, leaving $|V(P) \setminus (N_G(y) \cup N_P[c])| \ge (4d + 2) - (2d + 3) = 2d - 1$ and hence an independent $d$-set $I$; then $\{u, c, y\} \cup I$ induces $B_{3, d}$, contradiction.
+  \item \emph{Layer $j \ge 2$:} Suppose $z \in B_j$ has predecessor $y \in B_{j-1}$ and non-neighbor $u \in U$. Inductively $uy \in E(G)$, $z$ is anticomplete to $V(P)$, and $|N_G(y) \cap V(P)| \le 2d + 1$ (by~(1) for $j = 2$, and $0$ for $j \ge 3$), leaving $|V(P) \setminus N_G(y)| \ge 2d + 1 \ge 2d - 1$ and an independent $d$-set $I$ with $\{u, y, z\} \cup I \cong B_{3, d}$, contradiction.
+\end{itemize}
+Thus $U$ is complete to $B$, making $B$ a nontrivial module. Any induced $K_1 \vee P_{4d + 2}$ in a prime $B_{3, d}$-free graph would give $U \ne \varnothing$, a contradiction.
+\end{proof}
+
+We invoke two published structural theorems for prime fork-free graphs (reproduced verbatim in Appendix~\ref{app:external}; in both papers, ``prime'' means having no proper nontrivial module, matching our definition above, ``subgraph'' refers to induced subgraphs, and neither theorem assumes odd-hole-freeness):
+\begin{enumerate}[label=(\alph*)]
+  \item \textbf{Lozin and Milani\v{c}~\cite[Theorem~3]{LozinMilanic2008}} (restated as Lemma~4 and Figure~10 of Dyer, Jerrum, M\"uller, and Vu\v{s}kovi\'c~\cite{DyerJerrumMullerVuskovic2021}, \texttt{arXiv:1909.03414}): \emph{``If a prime fork-free graph contains a claw, then it contains one of the graphs $H_1, \dots, H_5$,''} where each $H_i$ is prime, contains a claw, and has order at most $7$.
+  \item \textbf{Dyer, Jerrum, M\"uller, and Vu\v{s}kovi\'c~\cite[Theorem~4]{DyerJerrumMullerVuskovic2021}} (\texttt{arXiv:1909.03414}): \emph{``Let $G$ be a fork-free graph and $v$ a vertex of $G$. If $G$ is prime and $M$ is a prime subgraph of $G \setminus N[v]$, then $M$ is claw-free.''}
+\end{enumerate}
+
+\begin{theorem}[Prime fork-free dichotomy]\label{thm:prime-fork-dichotomy}
+Every prime fork-free graph is either claw-free or $P_{36}$-free.
+\end{theorem}
+
+\begin{proof}
+Let $G$ be a prime fork-free graph containing a claw. By~(a), $G$ contains a prime induced subgraph $H$ containing a claw with $|V(H)| \le 7$. Then $V(H)$ dominates $G$: otherwise some $v \notin V(H)$ is anticomplete to $V(H)$, making $H$ a prime induced subgraph of $G - N_G[v]$ and hence claw-free by~(b), a contradiction. Suppose for contradiction that $G$ contains an induced path $P$ on $36$ vertices. For each $h \in V(H)$: if $h \in V(P)$, then $|N_G[h] \cap V(P)| = |N_P[h]| \le 3$; if $h \notin V(P)$, then $h$ is not complete to $V(P)$ by Lemma~\ref{lem:broom-local-module}(2) ($d = 2$, $36 \ge 10$), so Lemma~\ref{lem:broom-local-module}(1) ($d = 2$) gives $|N_G[h] \cap V(P)| = |N_G(h) \cap V(P)| \le 5$. Since $V(H)$ dominates $V(P)$, $36 = |V(P)| \le \sum_{h \in V(H)} |N_G[h] \cap V(P)| \le 5|V(H)| \le 35$, a contradiction.
+\end{proof}
+
+\subsection{Two-layer modular decomposition}\label{subsec:modular-decomp}
+
+A \emph{modular partition} of a nonempty graph $G$ is a partition $\mathcal{M} = \{M_1, \dots, M_k\}$ ($k \ge 1$) of $V(G)$ into nonempty modules; its \emph{quotient} $G / \mathcal{M}$ on $[k]$ has edge $ij$ iff $M_i$ is complete to $M_j$. Conversely, the \emph{substitution} $Q[H_v]$ replaces each $v \in V(Q)$ by a nonempty graph $H_v$ complete to $H_u$ for $uv \in E(Q)$ and anticomplete otherwise.
+
+\begin{lemma}[Paths of order at least four are prime]\label{lem:path-prime}
+For every $n \ge 4$, $P_n$ is prime.
+\end{lemma}
+
+\begin{proof}
+Write $P_n = (v_1, \dots, v_n)$ and let $M$ be a module with $|M| \ge 2$, $a := \min\{i : v_i \in M\} < b := \max\{i : v_i \in M\}$. If $M = \{v_a, \dots, v_b\}$, then $b < n$ makes $v_{b+1}$ mixed on $M$ and $a > 1$ makes $v_{a-1}$ mixed on $M$, so $M = V(P_n)$. Otherwise let $k := \min\{i > a : v_i \notin M\}$; then $v_k$ meets $v_{k-1} \in M$, so $M \subseteq N_{P_n}(v_k) = \{v_{k-1}, v_{k+1}\}$ forces $M = \{v_{k-1}, v_{k+1}\}$, and since $n \ge 4$, either $v_{k-2}$ or $v_{k+2}$ exists and is mixed on $M$, contradiction.
+\end{proof}
+
+\begin{lemma}[Fork substitution constraint]\label{lem:fork-substitution}
+A substitution $G = Q[H_v]$ of nonempty graphs is fork-free if and only if $Q$ and every $H_v$ are fork-free and every $v \in V(Q)$ with $H_v$ non-complete is not an endpoint of any induced $P_4$ in $Q$.
+\end{lemma}
+
+\begin{proof}
+The unique nontrivial module of the fork $F = B_{3, 2}$ (path $(c, y, z)$ with twin leaves $p, q$ at $c$) is $\{p, q\}$: any nontrivial module $N$ containing $z$ forces $y \in N$ (else $N \subseteq \{c, z\}$, on which $p$ is mixed), then $c \in N$, then $p, q \in N$; hence $z \notin N$ is anticomplete to $N$ ($|N_F(z)| = 1 < |N|$), so $y \notin N$ is anticomplete to $N$ ($|N_F(y) \setminus \{z\}| = 1$), giving $c \notin N$ and $N = \{p, q\}$. Necessity is immediate (two non-adjacent vertices of $H_v$ plus one vertex each from the other three vertices of an induced $P_4$ starting at $v$ induce a fork). For sufficiency, in any induced fork $F \subseteq G$, each $F \cap V(H_v)$ is a module of $F$, cannot be $V(F)$ ($H_v$ fork-free), and cannot all have size $\le 1$ ($Q$ fork-free), so some $F \cap V(H_v) = \{p, q\}$ makes $H_v$ non-complete and projects the remaining vertices to an induced $P_4$ starting at $v$.
+\end{proof}
+
+\begin{lemma}[Endpoint-free vertices in a prime graph]\label{lem:endpoint-free-prime}
+In a prime graph $Q$ with $|V(Q)| \ge 4$, a vertex $v \in V(Q)$ is not an endpoint of any induced $P_4$ in $Q$ if and only if $Q - N_Q[v]$ is independent. Moreover, the set of all such vertices is a clique.
+\end{lemma}
+
+\begin{proof}
+If $Q - N_Q[v]$ is independent, no induced $P_4$ starts at $v$. Conversely, let $K$ be a component of $Q - N_Q[v]$ with $|V(K)| \ge 2$. Since $Q$ is prime, $V(K)$ is not a module; every vertex outside $V(K) \cup N_Q(v)$ is anticomplete to $V(K)$, so some $x \in N_Q(v)$ is mixed on $V(K)$, giving an edge $yz \in E(K)$ with $xy \in E(Q), xz \notin E(Q)$ and induced $P_4 = (v, x, y, z)$. If non-adjacent $u, v \in V(Q)$ both had $Q - N_Q[u]$ and $Q - N_Q[v]$ independent, then in $\overline{Q}$ both $N_{\overline{Q}}(u)$ and $N_{\overline{Q}}(v)$ would be cliques containing $uv$, making $N_{\overline{Q}}[u] = N_{\overline{Q}}[v]$ and $\{u, v\}$ a nontrivial module, contradiction.
+\end{proof}
+
+\begin{lemma}[Long induced paths in $K_{1, d+1}$-free graphs]\label{lem:star-free-long-path}
+Let $d \ge 2$. If a $K_{1, d+1}$-free graph $Q$ contains an induced path $P$ on $h \ge 4d + 2$ vertices, then $Q - N_Q[v]$ contains an edge for every $v \in V(Q)$.
+\end{lemma}
+
+\begin{proof}
+If $v \in V(P)$, then $P - N_P[v]$ consists of at most $2$ subpaths with at least $h - 3 \ge 4d - 1 \ge 7$ vertices, hence contains an edge. If $v \notin V(P)$, put $X := N_Q(v) \cap V(P)$; as $P[X]$ is a linear forest and $Q$ is $K_{1, d+1}$-free, $|X| \le 2\alpha(P[X]) \le 2d$. Thus $P - X$ has at most $|X| + 1 \le 2d + 1$ components, and if $V(P) \setminus X$ were independent we would have $|V(P)| \le 4d + 1 < h$, contradiction.
+\end{proof}
+
+\begin{theorem}[Two-layer modular decomposition]\label{thm:two-layer-modular}
+Let $d \ge 2$ and $h \ge 4d + 2$ be integers, and suppose every prime $B_{3, d}$-free graph is either $K_{1, d+1}$-free or $P_h$-free. Then every nonempty $B_{3, d}$-free graph $G$ admits a modular partition $\mathcal{M}$ into $K_{1, d(d-1)+1}$-free induced subgraphs whose quotient $G / \mathcal{M}$ is $P_h$-free. In particular, for forks ($d = 2, h \ge 10$), every nonempty fork-free graph admits a modular partition into claw-free induced subgraphs with $P_h$-free quotient.
+\end{theorem}
+
+\begin{proof}
+Induct on $|V(G)|$. If $G$ is $K_{1, d(d-1)+1}$-free (in particular if $|V(G)| \le 3$), take $\mathcal{M} := \{V(G)\}$. Otherwise $|V(G)| \ge 4$.
+
+\smallskip\noindent\textit{Case 1: $G$ is disconnected or co-disconnected.}
+Apply induction to each connected component (resp., co-component) and take the union $\mathcal{M}$ of the resulting partitions. Each part remains a module of $G$, and $G / \mathcal{M}$ is the disjoint union (resp., complete join) of $P_h$-free quotients, hence $P_h$-free since $P_h$ is connected and prime (Lemma~\ref{lem:path-prime}, hence co-connected).
+
+\smallskip\noindent\textit{Case 2: $G$ is connected and co-connected.}
+Every vertex lies in an inclusion-maximal nonempty proper module. Two distinct maximal proper modules $M_1, M_2$ are disjoint: if $Z := M_1 \cap M_2 \ne \varnothing$, then $M_1 \cup M_2$ is a module, forcing $M_1 \cup M_2 = V(G)$ with $X := M_1 \setminus M_2 \ne \varnothing$ and $Y := M_2 \setminus M_1 \ne \varnothing$. Pick $x_0 \in X, y_0 \in Y$. If $x_0 y_0 \in E(G)$, then $x_0$ is complete to $M_2 = Y \cup Z$, hence every $y \in Y$ meets $x_0$ and is complete to $M_1 = X \cup Z$, hence every $x \in X$ meets $y_0$ and is complete to $Y \cup Z = V(G) \setminus X$, contradicting co-connectedness; symmetrically $x_0 y_0 \notin E(G)$ contradicts connectedness. Thus the maximal proper modules form a modular partition $\{M_1, \dots, M_k\}$ ($k \ge 2$, $|M_i| < |V(G)|$) whose quotient $Q := G / \{M_1, \dots, M_k\}$ is prime (any nontrivial module of $Q$ would lift to a larger proper module), connected, co-connected (so $k \ge 4$), and $B_{3, d}$-free.
+
+If $Q$ is $P_h$-free, apply induction to each $G[M_i]$ to get $\mathcal{M}_i$ and set $\mathcal{M} := \bigsqcup_{i=1}^k \mathcal{M}_i$; then $G / \mathcal{M} = Q[G[M_i] / \mathcal{M}_i]$ is $P_h$-free because $P_h$ is prime (Lemma~\ref{lem:path-prime}). Otherwise $Q$ contains an induced $P_h$, so by hypothesis $Q$ is $K_{1, d+1}$-free. By Lemmas~\ref{lem:star-free-long-path} and~\ref{lem:endpoint-free-prime}, every $i \in [k]$ is an endpoint of an induced $P_4$ in $Q$, forcing $\alpha(G[M_i]) \le d - 1$ for all $i \in [k]$ (else an independent $d$-set in $M_i$ plus one vertex from each of the other three parts of the $P_4$ induces $B_{3, d}$). For any $x \in M_i$ and independent set $I \subseteq N_G(x)$: if $I \cap M_i \ne \varnothing$, modularity forces $I \subseteq M_i$ (any $z \in I \setminus M_i$ adjacent to $x \in M_i$ is complete to $M_i$), giving $|I| \le d - 1 \le d(d - 1)$; if $I \cap M_i = \varnothing$, then $S := \{j \in N_Q(i) : I \cap M_j \ne \varnothing\}$ is independent in $Q[N_Q(i)]$ (an edge $jj' \in E(Q)$ would make $M_j$ complete to $M_{j'}$), so $|S| \le d$ ($Q$ is $K_{1, d+1}$-free) and each part meets $I$ in at most $d - 1$ vertices, giving $|I| \le d(d - 1)$. Hence $G$ is $K_{1, d(d-1)+1}$-free, contradicting our assumption and completing the induction.
+\end{proof}
+
+\subsection{Path-cover cluster compression and proof of Theorem~\ref{thm:fork-free}}\label{subsec:cluster-compression}
+
+For a nonempty graph $M$, $\pc(M)$ denotes its \emph{path cover number}, the minimum number $p \ge 1$ of pairwise vertex-disjoint paths partitioning $V(M)$. Recall from~\eqref{eq:theta-params} that $\vartheta(b) = 4608\, b B_b(14 B_b + 1) \ge 2$ is an integer for every $b \ge 1$. We first isolate the shared cluster-toughness transfer step used by both ordinary and endpoint-aware cluster compression.
+
+\begin{lemma}[Cluster-toughness transfer]\label{lem:cluster-toughness-transfer}
+Let $G$ be a graph on $|V(G)| \ge 3$ vertices with modular partition $\mathcal{M} = \{M_1, \dots, M_k\}$ ($k \ge 2$) and quotient $Q := G / \mathcal{M}$. Form a graph $H$ on $V(G)$ by retaining all inter-part edges and replacing each $G[M_i]$ by $p_i \ge 1$ disjoint cliques partitioning $M_i$. Suppose there exist a real number $c_0 \ge 1$, bits $\varepsilon_1, \dots, \varepsilon_k \in \{0, 1\}$ with $\varepsilon_{\max} := \sum_{i=1}^k \varepsilon_i \in \{0, 1\}$, and subsets $S_i \subseteq M_i$ ($s_i := |S_i|$, $c_i := c(G[M_i] - S_i)$) such that for all $i \in [k]$:
+\begin{enumerate}
+  \item $c_i \ge 1$, with $c_i \ge 2$ whenever $p_i \ge 2$;
+  \item $p_i + s_i \le c_0 c_i + \varepsilon_i$.
+\end{enumerate}
+Then for every $t \ge 1$, if $G$ is $(1 + \varepsilon_{\max}) c_0 t$-tough, then $H$ is $t$-tough. Moreover, if $Q$ is $P_h$-free ($h \ge 4$), then $H$ is $P_h$-free.
+\end{lemma}
+
+\begin{proof}
+If $Q$ is $P_h$-free ($h \ge 4$), then $H = Q[H[M_i]]$ with each $H[M_i]$ a disjoint union of cliques ($P_3$-free); since $P_h$ is prime (Lemma~\ref{lem:path-prime}), $H$ is $P_h$-free.
+
+Now let $D \subseteq V(H)$ be a separating cutset with $q := c(H - D) \ge 2$. Put $I_{\mathrm{del}} := \{i \in [k] : M_i \subseteq D\}$, $I_{\mathrm{surv}} := [k] \setminus I_{\mathrm{del}}$, $Q' := Q[I_{\mathrm{surv}}]$, let $I_0 \subseteq I_{\mathrm{surv}}$ be the isolated vertices of $Q'$, and let $z \ge 0$ be the number of components of $Q'$ of order at least $2$. Each non-isolated component of $Q'$ forms one component of $H - D$, while each $i \in I_0$ contributes $q_i := c(H[M_i] - (D \cap M_i)) \le p_i$ components, so $q = z + \sum_{i \in I_0} q_i \le z + \sum_{i \in I_0} p_i$.
+
+Define the whole-part restored cutset $D^* := \bigl(\bigcup_{i \in I_{\mathrm{del}}} M_i\bigr) \cup \bigl(\bigcup_{i \in I_0} S_i\bigr) \subseteq V(G)$. In $G - D^*$, every part $i \in I_{\mathrm{surv}} \setminus I_0$ is intact (giving $z$ components) and each $i \in I_0$ is anticomplete to all other surviving parts (giving $c_i$ components), so $c(G - D^*) = z + \sum_{i \in I_0} c_i$. Since $q \ge 2$, we cannot have $z + \sum_{i \in I_0} c_i \le 1$ (if $z = 1, I_0 = \varnothing$ then $q = 1$; if $z = 0, I_0 = \{i\}, c_i = 1$ then~(1) forces $p_i = 1$ and $q = q_i \le 1$); hence $c(G - D^*) \ge 2$. Put $\lambda := 1 + \varepsilon_{\max} \in \{1, 2\}$ and $\varepsilon := \sum_{i \in I_0} \varepsilon_i \le \varepsilon_{\max}$. Because $\bigcup_{i \in I_{\mathrm{del}}} M_i \subseteq D$ and $G$ is $\lambda c_0 t$-tough, $|D| + \sum_{i \in I_0} s_i \ge |D^*| \ge \lambda c_0 t(z + \sum_{i \in I_0} c_i)$. Substituting $c_0 c_i \ge p_i + s_i - \varepsilon_i$ from~(2) yields
+\begin{align*}
+  |D| &\;\ge\; \lambda c_0 t z + \sum_{i \in I_0} \bigl(\lambda t(p_i + s_i - \varepsilon_i) - s_i\bigr) \\
+      &\;=\; \lambda t\Bigl(z + \sum_{i \in I_0} p_i - \varepsilon\Bigr) + \lambda t(c_0 - 1)z + (\lambda t - 1)\sum_{i \in I_0} s_i \;\ge\; \lambda t(q - \varepsilon_{\max}) \;\ge\; tq,
+\end{align*}
+since $c_0, t, \lambda \ge 1$ and $\lambda(q - \varepsilon_{\max}) \ge q$ for both $\varepsilon_{\max} = 0$ ($\lambda = 1$) and $\varepsilon_{\max} = 1$ ($\lambda = 2, q \ge 2$). Thus $H$ is $t$-tough.
+\end{proof}
+
+\begin{lemma}[Ordinary path-cover cluster replacement]\label{lem:cluster-replace-ordinary}
+Fix integers $b \ge 1, h \ge 4$, put $c := \vartheta(b)$, and let $t \ge 1$. Let $G$ be a $ct$-tough graph on $|V(G)| \ge 3$ vertices with modular partition $\mathcal{M} = \{M_1, \dots, M_k\}$ ($k \ge 2$) such that each $G[M_i]$ is $K_{1, b+1}$-free and $Q := G / \mathcal{M}$ is $P_h$-free. Fixing a minimum path cover $\mathcal{P}_i = \{P_{i, 1}, \dots, P_{i, p_i}\}$ of each $G[M_i]$ ($p_i := \pc(G[M_i])$) and replacing each $G[M_i]$ by $p_i$ disjoint cliques on $V(P_{i, 1}), \dots, V(P_{i, p_i})$ yields a $t$-tough $P_h$-free graph $H$ on $V(G)$ whose every Hamilton cycle lifts to a Hamilton cycle of $G$.
+\end{lemma}
+
+\begin{proof}
+We certify~(1)--(2) of Lemma~\ref{lem:cluster-toughness-transfer} with $c_0 := c$ and $\varepsilon_i := 0$:
+\begin{equation}\label{eq:ordinary-cert}
+  p_i + s_i \;\le\; c\, c_i \qquad (\text{with } c_i \ge 1,\text{ and } c_i \ge 2\text{ if } p_i \ge 2).
+\end{equation}
+If $p_i = 1$, $G[M_i]$ is connected and $S_i := \varnothing$ gives $c_i = 1, 1 \le c$. If $p_i \ge 2$, $J_i := G[M_i] \vee K_{p_i - 1}$ ($|V(J_i)| \ge 2p_i - 1 \ge 3$) is not Hamiltonian (deleting $K_{p_i - 1}$ from a Hamilton cycle would leave $\le p_i - 1$ paths covering $M_i$), so Lemma~\ref{lem:clique-join-starfree} gives $W_i \subseteq V(J_i)$ with $c(J_i - W_i) \ge 2$ and $|W_i| < c \cdot c(J_i - W_i)$. Complete adjacency forces $V(K_{p_i - 1}) \subseteq W_i$; setting $S_i := W_i \setminus V(K_{p_i - 1})$ yields $c_i = c(J_i - W_i) \ge 2$ and $s_i + p_i - 1 < c c_i$, hence~\eqref{eq:ordinary-cert} by integrality of $c$. Lemma~\ref{lem:cluster-toughness-transfer} ($\varepsilon_{\max} = 0$) shows $H$ is $t$-tough and $P_h$-free.
+
+To lift a Hamilton cycle $C$ of $H$, decompose $C$ into its $m \ge 2$ maximal runs $W_1, \dots, W_m$ inside the parts ($W_s \subseteq M_{\phi(s)}$, $\phi(s)\phi(s + 1) \in E(Q)$). Letting $r_i \ge 1$ count runs in $M_i$, $H[M_i]$ has $p_i$ disjoint cliques, so $p_i \le r_i \le |M_i|$; deleting $r_i - p_i$ edges splits $\mathcal{P}_i$ into $r_i$ nonempty paths partitioning $M_i$. Substituting these bijectively for the runs in each $M_i$ and rejoining via inter-part edges (valid by modularity; as $|V(G)| \ge 3$, even when $m = 2$ at least one path has distinct endpoints) yields a Hamilton cycle of $G$.
+\end{proof}
+
+\begin{lemma}[Endpoint-aware path-cover cluster replacement]\label{lem:cluster-replace-endpoint}
+Fix integers $b \ge 1, h \ge 4$, put $c := \vartheta(b), c_H := c + 1$, and let $t \ge 1$. Let $G$ be a $2 c_H t$-tough graph on $|V(G)| \ge 3$ vertices with modular partition $\mathcal{M} = \{M_1, \dots, M_k\}$ ($k \ge 2$) such that each $G[M_i]$ is $K_{1, b+1}$-free and $Q := G / \mathcal{M}$ is $P_h$-free. For any distinct $u, v \in V(G)$, there exists a $t$-tough $P_h$-free graph $H$ on $V(G)$ whose every Hamilton $u$-$v$ path lifts to a Hamilton $u$-$v$ path of $G$.
+\end{lemma}
+
+\begin{proof}
+\emph{Step 1: Endpoint-aware path covers and toughness certificates.}
+For each $i \in [k]$, according to $e_i := |M_i \cap \{u, v\}| \in \{0, 1, 2\}$, choose a path cover $\mathcal{P}_i = \{P_{i, 1}, \dots, P_{i, p_i}\}$ of $G[M_i]$, $\varepsilon_i \in \{0, 1\}$ (with $\varepsilon_i = 0$ if $e_i \le 1$, so $\sum_i \varepsilon_i \le 1$), and $S_i \subseteq M_i$ satisfying~(1)--(2) of Lemma~\ref{lem:cluster-toughness-transfer} with $c_0 := c_H$, i.e., $p_i + s_i \le c_H c_i + \varepsilon_i$:
+\begin{itemize}
+  \item \emph{Type 0 ($e_i = 0$):} take a minimum path cover $\mathcal{P}_i$, $\varepsilon_i := 0$, and $S_i$ from~\eqref{eq:ordinary-cert} ($p_i + s_i \le c c_i \le c_H c_i$).
+  \item \emph{Type 1 ($e_i = 1$, say $u \in M_i$):} let $p_i \ge 1$ minimize the size of a path cover $\mathcal{P}_i$ of $G[M_i]$ with $u$ an endpoint; set $\varepsilon_i := 0$. If $p_i = 1$, $S_i := \varnothing$ gives $c_i = 1, 1 \le c_H$. If $p_i \ge 2$, $J_i := G[M_i] \vee K_{p_i - 1}$ ($|V(J_i)| \ge 3$) has no Hamilton $u$-$w$ path for $w \in V(K_{p_i - 1})$ (deleting $K_{p_i - 1}$ leaves $\le p_i - 1$ paths with $u$ an endpoint), so Lemma~\ref{lem:clique-join-starfree} gives $W_i \supseteq V(K_{p_i - 1})$ with $c_i := c(J_i - W_i) \ge 2$ and $|W_i| < c_H c_i$; setting $S_i := W_i \setminus V(K_{p_i - 1})$ gives $p_i + s_i \le c_H c_i$.
+  \item \emph{Type 2 ($e_i = 2$, $u, v \in M_i$, $|M_i| \ge 2$):} write $M := G[M_i]$, let $p_{\mathrm{same}} \in \mathbb{Z}_{\ge 1} \cup \{\infty\}$ (resp., $p_{\mathrm{sep}} \in \{2, \dots, |M_i|\}$) minimize a path cover with $u, v$ endpoints of the same path (resp., distinct paths), and put $d := \min\{p_{\mathrm{same}},\, p_{\mathrm{sep}} - 1\} \ge 1$.
+  In \emph{Case 2A} ($p_{\mathrm{same}} \le p_{\mathrm{sep}} - 1$), take a minimum same-path cover of size $p_i := d$ ($u, v$ endpoints of $P_{i, 1}$) and $\varepsilon_i := 0$.
+  In \emph{Case 2B} ($p_{\mathrm{sep}} - 1 < p_{\mathrm{same}}$), take a minimum separate-path cover of size $p_i := d + 1 = p_{\mathrm{sep}}$ ($u \in P_{i, 1}, v \in P_{i, 2}$ endpoints) and $\varepsilon_i := 1$.
+  If $d \ge 2$, $J_i := M \vee K_{d - 1}$ ($|V(J_i)| \ge 3$) has no Hamilton $u$-$v$ path (deleting $K_{d - 1}$ separates $u, v$ into $\le d < p_{\mathrm{sep}}$ paths), so Lemma~\ref{lem:clique-join-starfree} gives $S_i := W_i \setminus V(K_{d - 1})$ with $c_i \ge 2$ and $d + s_i \le c_H c_i$, whence $p_i + s_i = d + \varepsilon_i + s_i \le c_H c_i + \varepsilon_i$.
+  If $d = 1$ in Case~2A ($p_i = 1, \varepsilon_i = 0$), $M$ is connected and $S_i := \varnothing$ gives $c_i = 1 \le c_H$.
+  If $d = 1$ in Case~2B ($p_i = 2, p_{\mathrm{same}} \ge 2, \varepsilon_i = 1$), then $M$ has no Hamilton $u$-$v$ path: if $|M_i| \ge 3$, Lemma~\ref{lem:clique-join-starfree} on $M \vee K_0$ gives $S_i$ with $c_i \ge 2$ and $s_i < c_H c_i$, hence $2 + s_i \le c_H c_i + 1$; if $|M_i| = 2$, $p_{\mathrm{same}} \ge 2$ forces $M \cong I_2$, and $S_i := \varnothing$ gives $c_i = 2$ and $2 \le 2c_H + 1$.
+\end{itemize}
+
+\smallskip\noindent\emph{Step 2: Compression and lifting of Hamilton $u$-$v$ paths.}
+Form $H$ by replacing each $G[M_i]$ with $p_i$ disjoint cliques on $V(P_{i, 1}), \dots, V(P_{i, p_i})$. By Lemma~\ref{lem:cluster-toughness-transfer} ($c_0 = c_H$, $\varepsilon_{\max} \le 1$, since $2 c_H t \ge (1 + \varepsilon_{\max}) c_H t$), $H$ is $t$-tough and $P_h$-free. To lift a Hamilton $u$-$v$ path $W$ of $H$, decompose $W$ into its $m \ge 2$ maximal runs $W_1, \dots, W_m$ inside parts ($r_i \ge 1$ runs in $M_i$). In Type~0 parts, split $\mathcal{P}_i$ into $r_i$ paths. In Type~1 parts (say $u \in M_i$), splitting $\mathcal{P}_i$ into $r_i$ paths preserves $u$ as an endpoint, replacing $W_1$ with $u$ first. In a Type~2 part ($u, v \in M_i$), since $k \ge 2$, $W$ leaves and returns to $M_i$, so $W_1$ (starting at $u$) and $W_m$ (ending at $v$) are distinct runs: in Case~2B, $p_i \le r_i \le |M_i|$ and splitting $\mathcal{P}_i$ into $r_i$ paths keeps $u, v$ as endpoints of distinct paths; in Case~2A, $W_1$ and $W_m$ both lie in the clique $V(P_{i, 1})$ while the remaining $p_i - 1$ cliques each have at least one run, forcing $r_i \ge 2 + (p_i - 1) = p_i + 1$, so deleting one edge of $P_{i, 1}$ first separates $u, v$ into distinct paths (still endpoints) and deleting $r_i - (p_i + 1)$ further edges yields $r_i$ paths replacing all runs with $u$ first and $v$ last. Rejoining via inter-part edges yields a Hamilton $u$-$v$ path of $G$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:fork-free} and Corollary~\ref{cor:all-five-vertex-forests}]
+Let $G$ be fork-free on $|V(G)| \ge 3$ vertices, with $c := \vartheta(2)$ and $f := F(36)$. Theorems~\ref{thm:prime-fork-dichotomy} and~\ref{thm:two-layer-modular} ($d = 2, h = 36$) yield a modular partition $\mathcal{M} = \{M_1, \dots, M_k\}$ ($k \ge 1$) into claw-free parts with $P_{36}$-free quotient. If $\tau(G) \ge cf$: for $k = 1$, Lemma~\ref{lem:clique-join-starfree} ($b = 2, K_0$) gives a Hamilton cycle; for $k \ge 2$, Lemma~\ref{lem:cluster-replace-ordinary} ($b = 2, h = 36, t = f$) and Theorem~\ref{thm:Ph-free} yield and lift a Hamilton cycle. If $\tau(G) \ge 2(c + 1)(f + 1)$: for $k = 1$, Lemma~\ref{lem:clique-join-starfree} ($b = 2, K_0$) gives Hamilton-connectedness; for $k \ge 2$, Lemma~\ref{lem:cluster-replace-endpoint} ($b = 2, h = 36, t = f + 1$) and Theorem~\ref{thm:Ph-free} yield and lift a Hamilton $u$-$v$ path for all distinct $u, v$. Setting $C_{\mathrm{fork}} := 2(c + 1)(f + 1) - 1 > cf$ and applying Proposition~\ref{prop:toughness-basic}(2) for $r$-deletions proves Theorem~\ref{thm:fork-free}.
+
+For Corollary~\ref{cor:all-five-vertex-forests}, the ten five-vertex forests are the seven linear forests ($F(h) \le F(9) < C_{\mathrm{fork}}$, Theorem~\ref{thm:Ph-free}), the two star forests $K_{1, 4}$ and $K_{1, 3} \cup P_1$ ($f(3, 0) < \Phi(3) < C_{\mathrm{fork}}$, Theorem~\ref{thm:stars-main}), and the fork $B_{3, 2}$ (Theorem~\ref{thm:fork-free}), as summarized in Table~\ref{tab:five-vertex-forests}.
+\end{proof}
+
+\subsection{Co-connected note and conditional larger-broom transfer}\label{subsec:bull-conditional-broom}
+
+Unlike $(K_{1, d} \cup P_1)$-free graphs (where co-component reduction alone suffices via Lemma~\ref{lem:star-isolate-cocomponent}), the co-connected bull-substitution witness $G_{\mathrm{bull}}$ of Proposition~\ref{prop:broom-column-witness} (Appendix~\ref{app:limits}) illustrates that co-connectedness alone does not prevent unbounded rounding columns under independent pool selection and fixed-path shortening (with exterior $I_a \vee P_r$ avoiding all uniform absorbers of Proposition~\ref{prop:broom-exterior-absorbers}). Moreover, our uniform $B_{3, d}$ machinery immediately reduces Chv\'atal's conjecture for every larger broom $B_{3, d}$ ($d \ge 3$) to a single prime dichotomy.
+
+\begin{proposition}[Conditional transfer for larger brooms $B_{3, d}$]\label{prop:conditional-broom}
+Let $d \ge 2$ be an integer. Every prime $B_{3, d}$-free graph is $(K_1 \vee P_{4d + 2})$-free (Lemma~\ref{lem:broom-local-module}). Suppose an integer $h \ge 4d + 2$ satisfies that every prime $B_{3, d}$-free graph is either $K_{1, d+1}$-free or $P_h$-free, and put $c_d := \vartheta\bigl(d(d - 1)\bigr)$ and $f_h := F(h)$. Then every nonempty $B_{3, d}$-free graph admits a modular partition into $K_{1, d(d-1)+1}$-free induced subgraphs with a $P_h$-free quotient, and every $B_{3, d}$-free graph $G$ on at least $3$ vertices is Hamiltonian if $\tau(G) \ge c_d f_h$ and Hamilton-connected if $\tau(G) \ge 2(c_d + 1)(f_h + 1)$ (with the corresponding $+r/2$ extensions to $r$-Hamiltonicity and $r$-Hamilton-connectedness).
+\end{proposition}
+
+\begin{proof}
+Theorem~\ref{thm:two-layer-modular} produces the modular partition $\mathcal{M}$ into $K_{1, d(d-1)+1}$-free subgraphs with $P_h$-free quotient. Applying Lemma~\ref{lem:clique-join-starfree} (with $b = d(d - 1)$ and $K_0$, when $|\mathcal{M}| = 1$) or Lemmas~\ref{lem:cluster-replace-ordinary} and~\ref{lem:cluster-replace-endpoint} ($b = d(d - 1)$, $t \in \{f_h, f_h + 1\}$) together with Theorem~\ref{thm:Ph-free} (when $|\mathcal{M}| \ge 2$), plus Proposition~\ref{prop:toughness-basic}(2) for $r$-deletions, yields all stated bounds.
+\end{proof}

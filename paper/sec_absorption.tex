@@ -1,0 +1,284 @@
+\section{Core-Absorption Interfaces}\label{sec:absorption}
+
+Throughout this section, let $P_1, \dots, P_N$ ($N \ge 1$) be pairwise disjoint induced cores in a simple graph $G$, with $C := \bigsqcup_{i=1}^N P_i$ and $E := V(G) \setminus C$. A \emph{prescribed path family} $\mathcal{W}$ is a collection of pairwise vertex-disjoint positive-length simple paths in $G$ with distinct endpoints in $C$ and internal vertices partitioning $E$; contracting each $P_i$ to vertex $i$ produces its \emph{core quotient multigraph} $M(\mathcal{W})$ on $[N]$ (loops contribute $2$ to degree). We first record the shared reduction from multi-core to single-core absorption, and then establish three independent local absorption criteria.
+
+\begin{lemma}[Sequential core absorption]\label{lem:seq-core-absorption}
+Let $P_1, \dots, P_N$ ($N \ge 1$) be pairwise disjoint cores in $G$, let $\mathcal{W}$ be a prescribed path family whose core quotient $M(\mathcal{W})$ is connected and even (allowing $\mathcal{W} = \varnothing$ when $N = 1, E = \varnothing$), and put $U_i := P_i \cap V(\mathcal{W})$ ($|U_i| = 2p_i$). Suppose that for each $i \in [N]$, every family $\mathcal{Q}$ of $p_i$ pairwise vertex-disjoint positive-length simple paths with endpoints partitioning $U_i$ and internal vertices outside $P_i$ extends to a simple Hamilton cycle of $G[P_i] \cup \bigcup_{Q \in \mathcal{Q}} Q$ containing every $Q \in \mathcal{Q}$ intact and adding only edges of $G[P_i]$. Then $G$ has a Hamilton cycle preserving every path of $\mathcal{W}$ intact and adding edges only inside $\bigcup_{i=1}^N G[P_i]$.
+\end{lemma}
+
+\begin{proof}
+If $N = 1$, apply the hypothesis directly to $\mathcal{Q} := \mathcal{W}$. Assume $N \ge 2$, so $r := |\mathcal{W}| \ge N \ge 2$ and $p_i \ge 1$ for every $i \in [N]$.
+
+\smallskip\noindent\emph{Step 1: Euler tour and temporary-edge matching.}
+Take an Euler tour $(W_1, \dots, W_r)$ of $M(\mathcal{W})$, orienting $W_s$ from entry port $a_s \in P_{i_s}$ to exit port $b_s \in P_{j_s}$ ($j_s = i_{s+1}$, indices modulo $r$). Add $r$ formal temporary edges $e_s := b_s a_{s+1}$ (attributed to $P_{j_s}$) to form a simple cycle $\Gamma_0$ on $V(\mathcal{W})$ (Figure~\ref{fig:seq-absorption}): since $r \ge 2$ and ports are pairwise distinct, the temporary edges $A_i$ attributed to each core $P_i$ form a matching of size $p_i$ partitioning $U_i$, and no $e_s$ shares endpoints with any $W_t$.
+
+\smallskip\noindent\emph{Step 2: Sequential single-core replacement.}
+Process $P_1, \dots, P_N$ in order, maintaining a simple cycle $\Gamma_{i-1}$ spanning $V(\mathcal{W}) \cup \bigcup_{t < i} P_t$ that keeps $\mathcal{W}$ and the temporary matchings $A_t$ ($t \ge i$) intact and uses only real edges inside $\bigcup_{t < i} G[P_t]$ (so $V(\Gamma_{i-1}) \cap P_i = U_i$). At step $i$, every vertex of $U_i$ is incident in $\Gamma_{i-1}$ to one edge of $A_i$ and one edge outside $A_i$, so deleting the $p_i \ge 1$ matching edges $A_i$ breaks $\Gamma_{i-1}$ into $p_i$ pairwise vertex-disjoint positive-length simple paths $\mathcal{Q}_i$ with endpoints partitioning $U_i$ and internal vertices outside $P_i$ (preserving $\mathcal{W}$ and all $A_t$ for $t > i$). Applying the single-core absorption hypothesis at $P_i$ to $\mathcal{Q}_i$ replaces $A_i$ by real edges of $G[P_i]$ covering $P_i \setminus U_i$, yielding a simple cycle $\Gamma_i$ restoring all invariants. After step $N$, no temporary edges remain and $\Gamma_N$ is the desired Hamilton cycle.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[
+  >=Stealth,
+  corebox/.style={rounded corners=6pt, draw=darkblue!70, fill=darkblue!7, thick},
+  port/.style={circle, draw=darkblue, fill=darkblue, inner sep=1.4pt},
+  inner/.style={circle, draw=black!75, fill=white, inner sep=1.4pt},
+  extpath/.style={draw=black!80, thick},
+  temp/.style={draw=black!65, dashed, thick},
+  real/.style={draw=darkblue, line width=1.25pt}
+]
+  % Panel (a): Euler tour on M(W)
+  \begin{scope}[xshift=0cm]
+    \node[font=\footnotesize\bfseries] at (1.75, 2.25) {(a) Euler tour on $M(\mathcal{W})$};
+    \draw[corebox] (0.0, 0.0) rectangle (1.15, 1.55);
+    \draw[corebox] (2.35, 0.0) rectangle (3.5, 1.55);
+    \node[font=\scriptsize, darkblue] at (0.57, 1.75) {$P_1$};
+    \node[font=\scriptsize, darkblue] at (2.92, 1.75) {$P_2$};
+
+    \node[port] (p1a) at (0.85, 1.25) {};
+    \node[port] (p1b) at (0.85, 0.30) {};
+    \node[port] (p2a) at (2.65, 1.25) {};
+    \node[port] (p2b) at (2.65, 0.30) {};
+
+    \draw[extpath, ->] (p1a) to[bend left=22] node[above, font=\tiny] {$W_1$} (p2a);
+    \draw[extpath, ->] (p2b) to[bend left=22] node[below, font=\tiny] {$W_2$} (p1b);
+    \node[font=\scriptsize] at (1.75, -0.45) {connected, even quotient};
+  \end{scope}
+
+  \draw[->, thick, black!55] (3.85, 0.78) -- (4.45, 0.78);
+
+  % Panel (b): Temporary matching cycle Gamma_0
+  \begin{scope}[xshift=4.8cm]
+    \node[font=\footnotesize\bfseries] at (1.75, 2.25) {(b) Temporary cycle $\Gamma_0$};
+    \draw[corebox] (0.0, 0.0) rectangle (1.15, 1.55);
+    \draw[corebox] (2.35, 0.0) rectangle (3.5, 1.55);
+    \node[font=\scriptsize, darkblue] at (0.57, 1.75) {$P_1$};
+    \node[font=\scriptsize, darkblue] at (2.92, 1.75) {$P_2$};
+
+    \node[port] (p1a) at (0.76, 1.25) {};
+    \node[port] (p1b) at (0.76, 0.30) {};
+    \node[port] (p2a) at (2.74, 1.25) {};
+    \node[port] (p2b) at (2.74, 0.30) {};
+    \node[inner] (u1) at (0.28, 0.78) {};
+    \node[inner] (u2) at (3.22, 0.78) {};
+
+    \draw[extpath] (p1a) to[bend left=22] (p2a);
+    \draw[extpath] (p2b) to[bend left=22] (p1b);
+    \draw[temp] (p1b) -- node[right=1pt, font=\tiny] {$A_1$} (p1a);
+    \draw[temp] (p2a) -- node[left=1pt, font=\tiny] {$A_2$} (p2b);
+    \node[font=\scriptsize] at (1.75, -0.45) {dashed matchings $A_i$ on $U_i$};
+  \end{scope}
+
+  \draw[->, thick, black!55] (8.65, 0.78) -- (9.25, 0.78);
+
+  % Panel (c): Local absorption replacing A_1
+  \begin{scope}[xshift=9.6cm]
+    \node[font=\footnotesize\bfseries] at (1.75, 2.25) {(c) Absorb $P_1$ via $G[P_1]$};
+    \draw[corebox] (0.0, 0.0) rectangle (1.15, 1.55);
+    \draw[corebox] (2.35, 0.0) rectangle (3.5, 1.55);
+    \node[font=\scriptsize, darkblue] at (0.57, 1.75) {$P_1$};
+    \node[font=\scriptsize, darkblue] at (2.92, 1.75) {$P_2$};
+
+    \node[port] (p1a) at (0.76, 1.25) {};
+    \node[port] (p1b) at (0.76, 0.30) {};
+    \node[port] (p2a) at (2.74, 1.25) {};
+    \node[port] (p2b) at (2.74, 0.30) {};
+    \node[inner] (u1) at (0.28, 0.78) {};
+    \node[inner] (u2) at (3.22, 0.78) {};
+
+    \draw[extpath] (p1a) to[bend left=22] (p2a);
+    \draw[extpath] (p2b) to[bend left=22] (p1b);
+    \draw[real] (p1b) -- (u1) -- (p1a);
+    \draw[temp] (p2a) -- node[left=1pt, font=\tiny] {$A_2$} (p2b);
+    \node[font=\scriptsize] at (1.75, -0.45) {real edges in $G[P_1]$ cover $P_1 \setminus U_1$};
+  \end{scope}
+\end{tikzpicture}
+\caption{Lemma~\ref{lem:seq-core-absorption}: reducing multi-core absorption to sequential single-core absorption via an Euler tour of $M(\mathcal{W})$ and formal temporary matchings $A_i$.}\label{fig:seq-absorption}
+\end{figure}
+
+\subsection{Bounded-independence cores, reserves, and flexible absorption}\label{subsec:bounded-alpha-absorption}
+
+\begin{lemma}[Small connected dominating set]\label{lem:small-cds}
+Let $b \ge 1$. Every nonempty connected graph $H$ with $\alpha(H) \le b$ contains a connected dominating set $S \subseteq V(H)$ of size $|S| \le 2b - 1$.
+\end{lemma}
+
+\begin{proof}
+Start with $S_1 = I_1 := \{v_1\}$ ($v_1 \in V(H)$). While $S_k$ does not dominate $H$, a shortest path from $S_k$ to $V(H) \setminus N_H[S_k]$ has length $2$, giving $v_{k+1} \notin N_H[S_k]$ and $u_k \in N_H(S_k) \cap N_H(v_{k+1})$; set $S_{k+1} := S_k \cup \{u_k, v_{k+1}\}$ and $I_{k+1} := I_k \cup \{v_{k+1}\}$. Inductively $H[S_k]$ is connected, $|S_k| = 2k - 1$, and $I_k$ is independent, so termination occurs at some $k \le \alpha(H) \le b$.
+\end{proof}
+
+\begin{lemma}[CDS Reserve Extraction]\label{lem:cds-reserves}
+Let $b \ge 1$ be an integer, put $s := 4b + 4$, $A := 2(2b - 1)(4b + 5)$, and $B := (b + 1)A = (2b - 1)\frac{s(s + 1)}{2}$, and let $P \subseteq V(G)$ induce an $m$-connected subgraph $H := G[P]$ with $\alpha(H) \le b$.
+\begin{enumerate}
+  \item \emph{(Deterministic double reserve)} If $m > B$, then $P$ contains $s = 4b + 4$ pairwise disjoint connected dominating sets $D^{(1)}, \dots, D^{(s)}$ of $H$ whose union has size at most $B$; halving them yields two disjoint candidate reserves $R^0, R^1$ of $2b + 2$ disjoint connected dominating sets each, with $|R^0 \cup R^1| \le B$.
+  \item \emph{(Block-partitioned reserve at quadratic connectivity)} If $m \ge 5A$, then $P$ still contains $s = 4b + 4$ pairwise disjoint connected dominating sets $D^{(1)}, \dots, D^{(s)}$ of $H$ whose vertex union $\bigsqcup_{j=1}^s D^{(j)}$ has size at most $B = (b + 1)A$ and therefore partitions into at most $b + 1$ blocks of size at most $A$ (possibly splitting individual sets $D^{(j)}$ across blocks; consequently, hitting each block in at most one vertex intersects at most $b + 1$ of the sets $D^{(j)}$).
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\emph{Step 1: Sequential seed extraction.}
+Construct pairwise disjoint sets $S_1, \dots, S_s \subseteq P$ sequentially: given $U_{j-1} := \bigsqcup_{r=1}^{j-1} S_r$ of size at most $(2b - 1)(j - 1) < s(2b - 1) \le A < m$, the graph $H_j := H - U_{j-1}$ is connected and nonempty with $\alpha(H_j) \le b$, so Lemma~\ref{lem:small-cds} yields a connected dominating set $S_j$ of $H_j$ of size at most $2b - 1$. Put $S := \bigsqcup_{j=1}^s S_j$, so $|S| \le s(2b - 1) \le A$. Each $S_j$ already dominates $P \setminus (U_{j-1} \cup S_j)$; it remains to add vertices of $P \setminus S$ to each $S_j$ to dominate $U_{j-1}$.
+
+\smallskip\noindent\emph{Step 2: Greedy completion for~(1).}
+List all pairs $(u, j)$ with $j \in [s]$ and $u \in U_{j-1}$ (at most $(2b - 1)\frac{s(s - 1)}{2}$ pairs), and greedily assign each pair a fresh neighbor $w_{u, j} \in N_H(u) \setminus S$ outside previously chosen vertices $W$: since $|(S \setminus \{u\}) \cup W| \le (2b - 1)s + (2b - 1)\frac{s(s - 1)}{2} - 2 = B - 2 < m \le d_H(u)$, a choice always exists. Setting $D^{(j)} := S_j \cup \{w_{u, j} : u \in U_{j-1}\}$ gives $s$ pairwise disjoint connected dominating sets of total size at most $B$.
+
+\smallskip\noindent\emph{Step 3: Random-coloring completion for~(2).}
+Color $P \setminus S$ uniformly and independently with $s$ colors. Since $s^2 = 16b^2 + 32b + 16 \le 4A = 64b^2 + 48b - 40$ for all $b \ge 1$ and $|S| \le A$, every $u \in S$ has at least $m - |S| \ge 4A \ge s^2$ neighbors in $P \setminus S$. By a union bound, the probability that some $u \in S$ misses some color in $N_H(u) \setminus S$ is at most
+\[
+  |S|\, s\left(1 - \frac{1}{s}\right)^{s^2} \;\le\; (2b - 1)s^2 e^{-s} \;<\; \frac{s^3}{2}\, 2^{-s} \;\le\; 1,
+\]
+using $2b - 1 < s/2$, $e > 2$, and $s^3 / 2 \le 2^s$ for all $s \ge 8$ (checked at $s = 8$ and by $(1 + 1/s)^3 < 2$). Fix a coloring missing no color, and for each $j \in [s]$ and $u \in U_{j-1}$, add to $S_j$ one color-$j$ neighbor of $u$ in $P \setminus S$ (repeats within color $j$ allowed). The resulting sets $D^{(1)}, \dots, D^{(s)}$ are pairwise disjoint, connected (each added vertex lies in $V(H_j) \setminus S_j$, hence meets $S_j$), dominate $H$, and have vertex union of size at most $|S| + \sum_{j=1}^s |U_{j-1}| \le (2b - 1)\frac{s(s + 1)}{2} = (b + 1)A$, which partitions arbitrarily into at most $b + 1$ blocks of size at most $A$.
+\end{proof}
+
+\begin{theorem}[Flexible Bounded-Independence Core Absorption]\label{thm:flexible-absorption}
+Let $b \ge 1$, let $P_1, \dots, P_N$ ($N \ge 1$) be pairwise disjoint cores in $G$ with $\alpha(G[P_i]) \le b$, and let $\mathcal{W}$ be a nonempty prescribed path family whose core quotient $M(\mathcal{W})$ is connected and even, such that no path in $\mathcal{W}$ contains an edge with both endpoints in the same core $P_i$. If every core $P_i$ contains at least $2b$ pairwise disjoint connected dominating sets $D_i^{(1)}, \dots, D_i^{(2b)}$ of $G[P_i]$ disjoint from $V(\mathcal{W})$, then $G$ has a Hamilton cycle preserving every path of $\mathcal{W}$ intact and adding edges only inside $\bigcup_{i=1}^N G[P_i]$.
+\end{theorem}
+
+\begin{proof}
+By Lemma~\ref{lem:seq-core-absorption}, it suffices to verify the single-core absorption property for a single core $P = P_i$ with $p = p_i \ge 1$ (since $N \ge 2$ or $\mathcal{W} \ne \varnothing$), port set $U := P \cap V(\mathcal{W})$ ($|U| = 2p$), disjoint connected dominating sets $D^{(1)}, \dots, D^{(2b)} \subseteq P \setminus U$, and a family $\mathcal{Q}$ of $p$ pairwise vertex-disjoint positive-length simple paths with endpoints partitioning $U$ and internal vertices outside $P$. Put $R := \bigsqcup_{j=1}^{2b} D^{(j)}$ and initialize a path family $\mathcal{Q}_0 := \mathcal{Q} \cup \{(v) : v \in P \setminus (U \cup R)\}$.
+\begin{enumerate}
+  \item \emph{Greedy merging:} Repeatedly join two distinct paths whose endpoints are adjacent in $G[P]$ until $q \ge 1$ paths remain; picking one endpoint per path forms an independent set in $G[P]$, so $q \le \alpha(G[P]) \le b$.
+  \item \emph{CDS bridges:} While $q > 1$, merge two paths with endpoints $x, y \in P$ through the next unused set $D^{(j)}$ ($1 \le j \le q - 1 \le b - 1$) via neighbors $x', y' \in D^{(j)}$ and an $x'$-$y'$ path in $G[D^{(j)}]$, leaving one simple path $Q^*$ with distinct endpoints $u, v \in P$ (distinct since $p \ge 1$).
+  \item \emph{Chv\'atal--Erd\H{o}s absorption:} Put $W := \{u, v\} \cup (P \setminus V(Q^*))$ and $H := G[W]$. At least $2b - (q - 1) \ge b + 1$ of the sets $D^{(j)}$ lie inside $W \setminus \{u, v\}$, so $|W| \ge b + 3 \ge 4$ and deleting any at most $b$ vertices of $W$ leaves a dominating connected set untouched. Thus $\kappa(H) \ge b + 1 \ge \alpha(H) + 1$, so Lemma~\ref{lem:chvatal-erdos-hc} yields a spanning $u$-$v$ path $R^*$ in $H$ (of length $|W| - 1 \ge 3$, so $Q^* \cup R^*$ is simple), yielding a Hamilton cycle of $G[P] \cup \bigcup_{Q \in \mathcal{Q}} Q$ preserving $\mathcal{Q}$ intact. \qedhere
+\end{enumerate}
+\end{proof}
+
+\subsection{Exact complete multipartite and clique absorption}\label{subsec:multipartite-absorption}
+
+We next prove Theorem~\ref{thm:absorption-main}(1), removing both bounded independence and reserves for complete multipartite cores.
+
+\begin{lemma}[Rainbow perfect matching]\label{lem:color-matching}
+Let $2q$ labelled objects ($q \ge 1$) be partitioned into color classes. There exists a perfect matching pairing only differently colored objects if and only if every color class has size at most $q$.
+\end{lemma}
+
+\begin{proof}
+Necessity is immediate. For sufficiency, induct on $q$: pair one object from each of the two largest nonempty color classes (at least two exist since no class has size $2q$) and remove them; every remaining class has size at most $q - 1$ (an unselected class of size $q$ would force three classes of size at least $q$, exceeding $2q$).
+\end{proof}
+
+\begin{theorem}[Exact single-core multipartite absorption]\label{thm:exact-multipartite}
+Let $P$ be a complete multipartite graph of order $n \ge 3$ with parts $A_1, \dots, A_r$, and let $\mathcal{W}$ be a (possibly empty) family of $p \ge 0$ pairwise vertex-disjoint positive-length simple paths with distinct endpoints in $V(P)$ and internal vertices outside $V(P)$ (length-$1$ prescribed paths are permitted). Put $a_j := |A_j|$ and $e_j := |A_j \cap V(\mathcal{W})|$ ($\sum_j e_j = 2p$). Then $H := P \cup \bigcup_{W \in \mathcal{W}} W$ has a Hamilton cycle containing every path of $\mathcal{W}$ intact if and only if
+\begin{equation}\label{eq:exact-mp-single}
+  2a_j - e_j \;\le\; n - p \qquad (1 \le j \le r).
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1: Units and colored ends.}
+Form one \emph{unit} per prescribed path and one singleton unit per unused vertex of $P$, giving each unit two distinct labelled ends (the two endpoints of a path, or two copies of the vertex of a singleton). There are $q := p + (n - 2p) = n - p \ge \lceil n / 2 \rceil \ge 2$ units. Coloring each end by the part of $P$ containing its physical vertex gives color $j$ exactly $2(a_j - e_j) + e_j = 2a_j - e_j$ ends.
+
+\smallskip\noindent\emph{Step 2: Rainbow matching and cycle merging.}
+Assume~\eqref{eq:exact-mp-single}. Lemma~\ref{lem:color-matching} gives a rainbow perfect matching $M$ on the $2q$ ends. Let $F$ be the formal matching pairing the two ends of each unit, so $F \cup M$ is a $2$-regular multigraph of alternating cycles. If two components exist, pick an $M$-edge $ab$ in one and $cd$ in the other. Because $ab$ and $cd$ each join distinct colors, at least one of $\{ac, bd\}$ and $\{ad, bc\}$ has both pairs rainbow (if $a, c$ share a color then $a, d$ and $b, c$ differ; similarly if $b, d$ share a color); swapping merges the two components without altering $F$. Repeating produces a single connected alternating cycle $F \cup M$.
+
+\smallskip\noindent\emph{Step 3: Simplicity and necessity.}
+Expanding path units and contracting singleton units turns every $M$-edge into a real edge of $P$. Because $q \ge 2$ and $F \cup M$ is connected, no $M$-edge joins the two ends of one unit (else it forms an isolated $2$-cycle), so no length-$1$ prescribed path is duplicated, and no two $M$-edges join the same two singleton vertices (else those two units form an entire component, forcing $q = n = 2$, excluded). Thus $F \cup M$ expands to a simple Hamilton cycle of $H$ preserving $\mathcal{W}$. Conversely, deleting all edges of $\mathcal{W}$ from any such Hamilton cycle leaves a rainbow perfect matching of the $2q$ ends via edges of $P$, forcing $2a_j - e_j \le q = n - p$.
+\end{proof}
+
+\begin{remark}[Empty family and bipartite balance]\label{rem:multipartite-special}
+For $p = 0$, \eqref{eq:exact-mp-single} reduces to $2a_j \le n$ for every part. For a complete bipartite core $K_{a, b}$ ($a + b \ge 3$) with $e_A + e_B = 2p$, \eqref{eq:exact-mp-single} collapses to the exact integer balance $e_A - e_B = 2(a - b)$ (in particular, $e_A = e_B$ for balanced bicliques $K_{a, a}$).
+\end{remark}
+
+\begin{corollary}[Uniform multipartite absorption]\label{cor:uniform-multipartite}
+If every part of a complete multipartite graph $P$ of order $n \ge 3$ has size at most $n / 3$---in particular, if $P$ is a $2$-tough complete multipartite graph of order at least $3$---then $P$ absorbs every valid prescribed path family $\mathcal{W}$ without reserve vertices.
+\end{corollary}
+
+\begin{proof}
+For each part $A_j$ of size $a_j$ with $e_j$ ports, $2p - e_j \le n - a_j$, so $2(n - p - 2a_j + e_j) \ge n - 3a_j + e_j \ge 0$, verifying~\eqref{eq:exact-mp-single}. Any non-complete multipartite graph with largest part size $a \ge 2$ has $\tau(P) = (n - a)/a$ (every cut leaves $s \le a$ vertices in one part, giving ratio $(n - s)/s \ge (n - a)/a$), so $\tau(P) \ge 2$ forces $a \le n / 3$; complete graphs have $a = 1 \le n / 3$.
+\end{proof}
+
+\begin{theorem}[Sequential multipartite absorption]\label{thm:seq-multipartite}
+Let $P_1, \dots, P_N$ ($N \ge 1$) be pairwise disjoint complete multipartite cores of orders $n_i \ge 3$ with parts $A_{i, j}$, and let $\mathcal{W}$ be a prescribed path family whose core quotient $M(\mathcal{W})$ is connected and even (allowing $\mathcal{W} = \varnothing$ when $N = 1, E = \varnothing$). Writing $2p_i$ for the port count in $P_i$ and $e_{i, j} := |A_{i, j} \cap V(\mathcal{W})|$, if $2|A_{i, j}| - e_{i, j} \le n_i - p_i$ for all $i, j$, then $G$ has a Hamilton cycle preserving every path of $\mathcal{W}$ intact and adding edges only inside $\bigcup_{i=1}^N G[P_i]$.
+\end{theorem}
+
+\begin{proof}
+Immediate from Lemma~\ref{lem:seq-core-absorption} and Theorem~\ref{thm:exact-multipartite} (the condition depends only on the port counts $e_{i, j}$ and $p_i$).
+\end{proof}
+
+\begin{corollary}[$2$-tough multipartite and clique core absorption]\label{cor:2tough-multipartite}
+Under the structural hypotheses of Theorem~\ref{thm:seq-multipartite}, absorption succeeds without reserves or bounded independence whenever every core $G[P_i]$ is a $2$-tough complete multipartite graph of order at least $3$---in particular, whenever every $P_i$ is a clique of order at least $3$.
+\end{corollary}
+
+\begin{proof}
+Immediate from Corollary~\ref{cor:uniform-multipartite} and Theorem~\ref{thm:seq-multipartite}.
+\end{proof}
+
+For a single $2$-tough complete multipartite core, combining Corollary~\ref{cor:uniform-multipartite} with Lemma~\ref{lem:cyclic-binary-covers} yields a linear toughness threshold in $\chi(G[E])$ extending arbitrary prescribed matchings.
+
+\begin{lemma}[Chromatic exterior pools avoiding a forbidden set]\label{lem:linear-single-core-pools}
+Let $q \ge 1$ and $r \ge 0$ be integers, put $T_q := \max\{2, 2q - 1\}$ and $t := T_q + r$, let $G$ be a non-complete $t$-tough graph, let $E \subseteq V(G)$ satisfy $\chi(G[E]) \le q$, and let $R \subseteq V(G)$ satisfy $|R| \le 2r$. Then there exist pairwise disjoint $2$-element sets $Q(x) \subseteq N_G(x) \setminus R$ ($x \in E$).
+\end{lemma}
+
+\begin{proof}
+Write $\Gamma_G(X) := \bigcup_{x \in X} N_G(x)$. By Hall's theorem~\cite{Hall1935} (two copies of each $x \in E$ joined to $N_G(x) \setminus R$), it suffices to show $|\Gamma_G(X)| \ge 2|X| + 2r$ for every nonempty $X \subseteq E$. Let $Z$ be the isolated vertices of $G[X]$ ($z := |Z|$), and let $I \subseteq X$ be a maximum independent set of $G[X]$ ($a := |I| \ge 1$), so $Z \subseteq I$. Since $\chi(G[X \setminus Z]) \le q$, some independent $I' \subseteq X \setminus Z$ satisfies $q|I'| \ge |X| - z$, and $Z \cup I'$ gives $qa \ge |X| + (q - 1)z$.
+
+If $a = 1$, $G[X]$ is a clique of order $|X| \le q$; picking $x \in X$, Proposition~\ref{prop:toughness-basic}(1) gives $|\Gamma_G(X)| \ge d_G(x) \ge 2t = 2T_q + 2r \ge 2q + 2r \ge 2|X| + 2r$. If $a \ge 2$, removing $\Gamma_G(I)$ leaves at least $a$ components, so $|\Gamma_G(I)| \ge ta$. For $q = 1$, $X = I$ and $t = 2 + r$ give $|\Gamma_G(X)| \ge (2 + r)|X| \ge 2|X| + 2r$. For $q \ge 2$, $t + 1 = 2q + r$ and $I \setminus Z \subseteq \Gamma_G(X) \setminus \Gamma_G(I)$, whence
+\[
+  |\Gamma_G(X)| \;\ge\; |\Gamma_G(I)| + |I \setminus Z| \;\ge\; (t + 1)a - z \;=\; 2(qa) + ra - z \;\ge\; 2|X| + (2q - 3)z + ra \;\ge\; 2|X| + 2r,
+\]
+using $2q - 3 \ge 1$ and $ra \ge 2r$.
+\end{proof}
+
+\begin{theorem}[Linear single-core absorption and matching extension]\label{thm:linear-single-core}
+Let $q \ge 1$ and put $T_q := \max\{2, 2q - 1\}$. Suppose $V(G) = C \sqcup E$, where $G[C]$ contains a spanning complete multipartite graph $P$ of order $|C| \ge 3$ with every part of size at most $|C|/3$ (in particular, a $2$-tough complete multipartite graph or clique of order at least $3$), and $\chi(G[E]) \le q$. Then:
+\begin{enumerate}
+  \item if $\tau(G) \ge T_q$, then $G$ is Hamiltonian;
+  \item if $\tau(G) \ge T_q + 1$, then $G$ is Hamilton-connected;
+  \item for every $r \ge 0$, if $\tau(G) \ge T_q + r$, then for every matching $M$ of $r$ pairwise disjoint vertex pairs in $V(G)$ (not necessarily edges of $G$), $G + M$ contains a Hamilton cycle passing through every edge of $M$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Parts~(1) and~(2) are the cases $r = 0$ and $r = 1$ ($M = \{uv\}$, then deleting $uv$) of~(3). If $G$ is complete ($|V(G)| \ge 3$), linking the $r$ edges of $M$ and $|V(G)| - 2r$ singletons cyclically works directly ($|V(G)| - r \ge 2$ units, not both singletons since $|V(G)| \ge 3$). Otherwise put $R := V(M)$ ($|R| = 2r$), and use Lemma~\ref{lem:linear-single-core-pools} to choose pairwise disjoint $2$-element sets $Q(x) \subseteq N_G(x) \setminus R$ ($x \in E$). Direct arcs from each $x \in E$ to $Q(x)$ to form a loopless digraph $\mathcal{D}$ on $E \sqcup C$; every $x \in E$ has out-degree $2$, every $c \in C$ has out-degree $0$, every vertex has in-degree at most $1$, and every $v \in R$ has in-degree $0$.
+
+By Lemma~\ref{lem:cyclic-binary-covers}(2), the vertices of $R$ lie in distinct rooted binary tree components $T_v$ ($v \in R$) of $\mathcal{D}$. Give each $T_v$ an open cover $(\mathcal{C}_v, A_v)$ with $A_v$ running from $v$ to a core leaf $a_v \in C$ (the trivial path $(v)$ when $v \in R \cap C$), and give every remaining weak component a closed cover $\mathcal{C}_{\mathrm{rem}}$ via Lemma~\ref{lem:cyclic-binary-covers}(1). For each $e = uv \in M$, form $P_e := a_u A_u^{\mathrm{rev}} u - v A_v a_v$ in $G + M$ (length $\ge 1$, distinct endpoints $a_u \ne a_v$ in $C$, internal vertices in $E$), and set $\mathcal{W} := \{P_e : e \in M\} \cup \mathcal{C}_{\mathrm{rem}} \cup \bigcup_{v \in R} \mathcal{C}_v$. Then $\mathcal{W}$ is a (possibly empty) valid prescribed path family on $C$ containing $M$; applying Corollary~\ref{cor:uniform-multipartite} to $P \subseteq G[C]$ completes the proof.
+\end{proof}
+
+\begin{proposition}[Sharpness of the $2$-tough multipartite threshold]\label{prop:multipartite-sharpness}
+For every $a \ge 2$, the Hamiltonian complete multipartite core $P = K_{2a - 2} \vee I_a$ has order $3a - 2$ and toughness $2 - 2/a$, yet admits a prescribed matching of $p = a - 1$ edges belonging to no Hamilton cycle.
+\end{proposition}
+
+\begin{proof}
+Since $2a \le 3a - 2$, $P$ is Hamiltonian by Theorem~\ref{thm:exact-multipartite} ($p = 0$), with $\tau(P) = (2a - 2)/a = 2 - 2/a$. Pairing $K_{2a - 2}$ into $p = a - 1$ length-$1$ paths leaves $e_{I_a} = 0$ ports in $I_a$, violating~\eqref{eq:exact-mp-single} since $2a > (3a - 2) - (a - 1)$.
+\end{proof}
+
+\subsection{Dirac--Ore density core absorption and domination obstructions}\label{subsec:density-absorption}
+
+\begin{lemma}[Closure preserving a prescribed matching]\label{lem:matching-closure}
+Let $H$ be a simple graph on $n \ge 3$ vertices, let $M \subseteq E(H)$ be a (possibly empty) matching of size $p$, and let $xy \notin E(H)$. If $d_H(x) + d_H(y) \ge n + p$, then $H + xy$ has a Hamilton cycle containing $M$ if and only if $H$ does.
+\end{lemma}
+
+\begin{proof}
+Deleting $xy$ from a Hamilton cycle of $H + xy$ containing $M \cup \{xy\}$ yields a Hamilton path $(v_1 = x, \dots, v_n = y)$ containing $M$. Put $A := \{i \in [n - 1] : x v_{i+1} \in E(H)\}$ and $B := \{i \in [n - 1] : y v_i \in E(H)\}$. Then $|A \cap B| \ge d_H(x) + d_H(y) - (n - 1) \ge p + 1$, so some $i \in A \cap B$ has $v_i v_{i+1} \notin M$ (and $1 < i < n - 1$ as $xy \notin E(H)$); replacing $v_i v_{i+1}$ by $x v_{i+1}, y v_i$ yields a Hamilton cycle of $H$ containing $M$.
+\end{proof}
+
+\begin{lemma}[Local density absorption]\label{lem:local-density-absorption}
+Let $P$ be a simple graph on $n \ge 3$ vertices, and let $Q_1, \dots, Q_p$ ($p \ge 0$) be pairwise vertex-disjoint positive-length simple paths with distinct endpoints in $V(P)$ and internal vertices outside $V(P)$. If $\delta(P) \ge \lceil (n + p) / 2 \rceil$, then $P \cup \bigcup_{j=1}^p Q_j$ has a Hamilton cycle containing every $Q_j$ intact.
+\end{lemma}
+
+\begin{proof}
+Replacing each $Q_j$ by an edge between its endpoints yields a matching $M$ of size $p$ in $H := P + M$ on $V(P)$, where every non-edge $xy$ satisfies $d_H(x) + d_H(y) \ge 2\delta(P) \ge n + p$. Adding missing edges up to $K_n$ (which trivially has a Hamilton cycle containing $M$ for $n \ge 3$), reversing via Lemma~\ref{lem:matching-closure}, and expanding $M$ back to $\{Q_j\}$ yields the desired Hamilton cycle.
+\end{proof}
+
+\begin{theorem}[Sequential dense-core absorption]\label{thm:density-absorption}
+Let $P_1, \dots, P_N$ ($N \ge 1$) be pairwise disjoint cores of orders $n_i \ge 3$, and let $\mathcal{W}$ be a prescribed path family whose core quotient $M(\mathcal{W})$ is connected and even (allowing $\mathcal{W} = \varnothing$ when $N = 1, E = \varnothing$). Writing $2p_i$ for the port count in $P_i$, if $\delta(G[P_i]) \ge \lceil (n_i + p_i) / 2 \rceil$ for all $i \in [N]$, then $G$ has a Hamilton cycle preserving every path of $\mathcal{W}$ intact and adding edges only inside $\bigcup_{i=1}^N G[P_i]$.
+\end{theorem}
+
+\begin{proof}
+Immediate from Lemma~\ref{lem:seq-core-absorption} and Lemma~\ref{lem:local-density-absorption}.
+\end{proof}
+
+\begin{corollary}[Uniform $3/4$-density absorption]\label{cor:3-4-density}
+In Theorem~\ref{thm:density-absorption}, $\delta(G[P_i]) \ge \lceil 3n_i / 4 \rceil$ for every $i \in [N]$ suffices regardless of the port placement.
+\end{corollary}
+
+\begin{proof}
+Port distinctness gives $p_i \le n_i / 2$, so $\lceil (n_i + p_i) / 2 \rceil \le \lceil 3n_i / 4 \rceil$.
+\end{proof}
+
+Together with Proposition~\ref{prop:domination-obstruction} below, Theorems~\ref{thm:exact-multipartite}, \ref{thm:seq-multipartite}, and~\ref{thm:density-absorption}, Corollaries~\ref{cor:uniform-multipartite}, \ref{cor:2tough-multipartite}, and~\ref{cor:3-4-density}, and Proposition~\ref{prop:multipartite-sharpness} complete the proof of Theorem~\ref{thm:absorption-main}. Although connected $P_5$-free graphs admit a dominating clique or induced $P_3$~\cite{BacsoTuza1990} (and connected $P_h$-free graphs admit a dominating $P_{h-2}$-free or $P_{h-2}$ subgraph~\cite{CambySchaudt2016}), a dominating clique inside an arbitrarily tough $P_4$-free host still cannot absorb arbitrary exterior path families once $\delta(P)$ drops by even one unit below Theorem~\ref{thm:density-absorption}.
+
+\begin{proposition}[Sharpness of density absorption and domination obstruction]\label{prop:domination-obstruction}
+For all integers $p \ge 1$ and $N \ge p$, there is a Hamiltonian $P_4$-free graph $G$ of toughness $(N + 2p)/(p + 1)$, containing an induced core $P$ with a dominating clique, and a prescribed exterior path family $\mathcal{W}$ satisfying all structural hypotheses of Theorem~\ref{thm:density-absorption}, such that no Hamilton cycle of $G$ contains $\mathcal{W}$ intact, with $|P| = 3p + 1$, $\alpha(P) = p + 1$, and $\kappa(P) = \delta(P) = 2p = \lceil (|P| + p) / 2 \rceil - 1$.
+\end{proposition}
+
+\begin{proof}
+Set $P := K_{2p} \vee I_{p+1}$ (clique $B = K_{2p}$, independent set $A = I_{p+1}$) and $G := P \vee K_N = K_{N + 2p} \vee I_{p+1}$ ($E = K_N$). Both $P$ and $G$ are $P_4$-free (every induced subgraph meeting the clique has a universal vertex, and otherwise is independent) and Hamiltonian (since $N + 2p > 2p \ge p + 1$), and every vertex of $B$ dominates $P$. Every separating cut of $G$ deletes all of $K_{N + 2p}$ plus $0 \le r \le p - 1$ vertices of $A$, yielding ratio $(N + 2p + r)/(p + 1 - r)$, minimized at $r = 0$; hence $\tau(G) = (N + 2p)/(p + 1)$ and similarly $\kappa(P) = \delta(P) = 2p$. Partitioning $E$ into $p$ nonempty lists and pairing the $2p$ vertices of $B$ through them yields a valid one-core family $\mathcal{W}$ with port set $B$. Any Hamilton cycle containing $\mathcal{W}$ leaves only $2p$ free incidences on $B$ (none on $E$), insufficient for the $2p + 2$ incidences required by $A = I_{p+1}$. Finally $\lceil ((3p + 1) + p)/2 \rceil = 2p + 1$.
+\end{proof}

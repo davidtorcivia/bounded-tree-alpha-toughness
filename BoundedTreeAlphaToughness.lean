@@ -10,3 +10,9 @@ import BoundedTreeAlphaToughness.AlternatingComb
 import BoundedTreeAlphaToughness.FlexibleAbsorption
 import BoundedTreeAlphaToughness.Corollaries
 import BoundedTreeAlphaToughness.MainTheorem
+import BoundedTreeAlphaToughness.MultipartiteAbsorption
+import BoundedTreeAlphaToughness.CyclicBinaryCover
+import BoundedTreeAlphaToughness.StarFree
+import BoundedTreeAlphaToughness.PathFree
+import BoundedTreeAlphaToughness.ForkFree
+import BoundedTreeAlphaToughness.AllTheorems
