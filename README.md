@@ -6,6 +6,8 @@
 
 **Archival DOI (Zenodo concept DOI, always resolves to the latest release):** [10.5281/zenodo.25024188](https://doi.org/10.5281/zenodo.25024188)
 
+**Status:** No human has reviewed the Lean statement or proof, and the manuscript has not been refereed.
+
 ## Summary of Results
 
 This repository contains the manuscript [paper/main.pdf](paper/main.pdf) (76 pages, LaTeX sources in `paper/`) and its companion Lean 4 formalization (`BoundedTreeAlphaToughness/`). Using a shared core-routing, rounding, cyclic binary cover, and absorption method, the paper proves Chvátal's toughness conjecture (together with Hamilton-connectedness and $r$-deletion extensions) in four hereditary graph classes, resolving all ten five-vertex forbidden induced forests:
